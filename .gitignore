@@ -1,0 +1,138 @@
+# ---------------------------------------------------------------------------
+# PitchLens repository ignores
+#
+# Rule of thumb: source, lockfiles, schemas, migrations and hand-authored
+# resources are versioned. Build output, local databases, logs, secrets and
+# all user save files are never committed.
+# ---------------------------------------------------------------------------
+
+# --- Node / pnpm / Vite / test output -------------------------------------
+node_modules/
+.pnpm-store/
+.vite/
+.turbo/
+.cache/
+coverage/
+*.tsbuildinfo
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# --- Electron / electron-builder output ------------------------------------
+/apps/desktop/dist/
+/apps/desktop/dist-electron/
+/apps/desktop/release/
+/apps/desktop/out/
+dist/
+dist-electron/
+release/
+*.blockmap
+*.nsis
+*.nupkg
+*.appx
+*.appxbundle
+*.msix
+*.msixbundle
+
+# --- Python ----------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+ENV/
+.eggs/
+*.egg-info/
+.installed.cfg
+pip-wheel-metadata/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pyright/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+nosetests.xml
+
+# --- PyInstaller -----------------------------------------------------------
+# Keep the .spec file under version control; ignore build products only.
+/backend/build/
+/backend/dist/
+pyinstaller-build/
+pyinstaller-dist/
+*.manifest
+warn-*.txt
+xref-*.html
+
+# --- Local SQLite databases ------------------------------------------------
+*.db
+*.db3
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+/local_data/
+/runtime/
+
+# --- Football Manager saves and temporary copies ---------------------------
+# Never commit a user's save, an extracted archive or a working copy.
+*.fm
+*.fmf
+*.sav
+/tmp/
+/.tmp/
+/save_copies/
+/saves/
+/temp/
+/temp_saves/
+
+# --- Logs, crash dumps and local diagnostics -------------------------------
+*.log
+logs/
+*.dmp
+crashpad/
+*.pid
+
+# --- Secrets and local environment ----------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+!resources/**/*.key.example
+
+# --- IDE / editor / OS -----------------------------------------------------
+.idea/
+.vscode/
+.fleet/
+.vs/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# --- Generated documentation ----------------------------------------------
+/docs/_build/
+/docs/.vitepress/dist/
+/docs/.vitepress/cache/
+
+# --- Scratch files ---------------------------------------------------------
+*.tmp
+*.bak
+*.orig
+*.rej
