@@ -443,7 +443,7 @@ JSON 字典构造。删除索引不会把总耗时拉回 86 s，因此不采纳�
   是 86 s 本身只覆盖 `fmsave` 解码，未包含规范化、校验和落库；在不跳过的前提下无法压到 86 s 以内。
 
 本机 `player.search` 分页和 `player.compare` 尚未实现（Task 2B 范围），其 ≤300 ms / ≤1 s 的指标无法在
-2A 验收；本文件先把导入基线固定下来，供 2B 对照。
+2A 验收；本文件先把导入基线固定下来，供 2B 对照（2B 已实现并验收，见 §15）。
 
 ### 14.6 正确性与完整性检查
 
@@ -454,3 +454,68 @@ JSON 字典构造。删除索引不会把总耗时拉回 86 s，因此不采纳�
 - 导入只读复制件，源文件 SHA-256、大小和 mtime 不变；
 - Alembic 迁移 `fd106a8d56a1` 可在空库创建全部 12 张表（含 `schema_migrations`），重复 `upgrade head` 幂等；
 - `pytest -q`：32 passed。
+
+## 15. Task 2B RPC / 检索 / 比较性能验收
+
+测试时间 2026-12-04，环境与 §14 相同（Windows 11，AMD64，Python 3.12.14，SQLAlchemy 2.1.9，SQLite WAL）。
+数据为真实存档重新导入的 `backend/var/real.db`：导入 id `8bd76054-e4a6-40d8-81f8-d073f9eee900`，
+42,347 球员 / 25,898 俱乐部 / 251 国家；字段质量聚合 verified 59 / unconfirmed 25 / missing 1 /
+not_applicable 1（国家名未补全映射，因此姓名保持为空、状态 unconfirmed）。
+
+测量脚本为本地未跟踪的 `backend/var/measure_2b.py`：每个场景先预热 2 次，再取 8 次，报告 p50 / p95 /
+max（毫秒）。查询走 RPC handler 同款调用链（`SaveRepository`/`PlayerRepository` + `player_view`）。
+
+### 15.1 player.search（目标：单页 ≤300 ms）
+
+| 场景 | 命中 | p50 | p95 | max |
+| --- | --- | --- | --- | --- |
+| 默认按姓名，第 1 页/50 | 42,347 | 16.0 | 57.7 | 57.7 |
+| 默认按姓名，第 847 页/50（深分页） | 42,347 | 25.3 | 26.4 | 26.4 |
+| page_size=200，第 1 页 | 42,347 | 22.0 | 23.1 | 23.1 |
+| 关键词 “a” + 年龄 18–23 + CA 降序 | 13,131 | 153.9 | 194.0 | 194.0 |
+| 位置 STC/AMR + CA 140–180 | 352 | 22.8 | 28.6 | 28.6 |
+| 国家 170（6,337 人）按 CA 降序 | 6,337 | 60.6 | 62.6 | 62.6 |
+| 俱乐部名含 “United” + 后卫 | 1 | 84.3 | 90.4 | 90.4 |
+| 按年龄降序，第 10 页 | 42,347 | 15.5 | 18.4 | 18.4 |
+
+实现说明：
+
+- 新增迁移 `9c1f2a7b4d10`，为 `(save_import_id, name COLLATE NOCASE, player_uid)` 建有序索引，默认排序与
+  深分页走覆盖索引；
+- 无筛选时 SQL 排序 + `LIMIT/OFFSET`；有筛选时先取 `(player_uid, sort_key)`，在 Python 中按“NULL 最后、
+  uid 升序兜底”排序后切片，缩小 IN 查询回表（见 `PlayerRepository.search` 的两条路径）；
+- 名称排序不再 JOIN `nations`（JOIN 会让 42k 行逐行回表，深分页约 0.5 s），国家名由一次 `nation_names()`
+  查询补全；`nation_name` 筛选改为 `nation_id IN (SELECT …)`。
+
+### 15.2 player.compare（目标：2–6 人 ≤1 s）
+
+| 场景 | 指标数 | p50 | p95 | 单次 elapsed_ms |
+| --- | --- | --- | --- | --- |
+| 2 人 | 52 | 4.0 | 44.1 | 4.476 |
+| 4 人 | 52 | 5.2 | 6.6 | 4.720 |
+| 6 人 | 52 | 6.3 | 6.9 | 4.837 |
+| 6 人 + 自定义权重 | 52 | 8.2 | 8.9 | 7.832 |
+
+比较逻辑只在 `engines/comparison.py`；handler 只负责取快照、拼字段级状态并校验输出。
+
+### 15.3 其他 RPC 操作（无验收指标，供 UI 参考）
+
+| 操作 | 结果 |
+| --- | --- |
+| `player.get` | p50 2.6 ms（52 属性 + 位置 + 合同） |
+| `save.summary` | p50 641.6 ms（对 42k 行做计数/均值聚合） |
+| `export.players_csv`（42,347 行） | 2,659 ms，6,185,912 字节 |
+| `export.players_xlsx`（42,347 行） | 8,786 ms，3,121,287 字节 |
+
+### 15.4 导入重跑观察（不替换 §14 基线）
+
+为 2B 验收重新导入同一存档并启用有序索引：`players_ms` 24,740 ms，总耗时 30,487 ms（30.5 s），
+为热缓存、无 `--memory` 的一次观测。**正式导入基线仍按 §14 的 129.5 s 记录**，本节不改变既有口径。
+
+### 15.5 正确性检查
+
+- `pytest -q`：87 passed（含 4 项 `perf` 标记的真实数据验收）；无 `var/real.db` 时 4 项自动 skip；
+- `pitchlens rpc-serve` 独立启动，单行 NDJSON 请求/stdout 响应正常，日志全部在 stderr，退出码 0；
+- `save.import` 通过 RPC 触发时可收到单调不回退的 progress，cancel 后返回 `cancelled` 且不残留业务行；
+- 52 项属性字段级 verified、CA/PA 固定 unconfirmed、缺失值 → missing、potential_range_code → not_applicable；
+- 国家名 label 回退顺序 `name → #<nation_id> → "Unknown"`，不返回空字符串。

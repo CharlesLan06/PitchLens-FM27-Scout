@@ -247,6 +247,23 @@ class FmSaveAdapter:
                 )
             yield normalized
 
+    def player_count_hint(self) -> int | None:
+        """Best-effort player count for progress reporting.
+
+        fmsave exposes players as a fully decoded list, so asking for the length
+        does not add a second decode: the list is cached by fmsave and
+        :meth:`iter_players` reads the same cached table.  Returns ``None`` when
+        the section is unavailable; callers must treat progress as indeterminate.
+        """
+        try:
+            table = self._read_section("players", self._save.players)
+        except SectionDecodeError:
+            return None
+        try:
+            return len(table)
+        except TypeError:  # pragma: no cover - defensive for generator-like tables
+            return None
+
     def iter_players(self) -> Iterator[dict[str, Any]]:
         """Yield normalized player records without retaining a normalized list."""
         table = self._read_section("players", self._save.players)

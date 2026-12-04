@@ -250,6 +250,15 @@ class SavePlayerSnapshot(Base):
             "save_import_id",
             "nation_id",
         ),
+        # Ordered, case-insensitive listing (default table sort).  Without it
+        # SQLite sorts the whole 42k-row import on every first page and deep
+        # offset pages exceed the 300 ms budget.
+        Index(
+            "ix_save_player_snapshots_import_name",
+            "save_import_id",
+            text("name COLLATE NOCASE"),
+            "player_uid",
+        ),
     )
 
 

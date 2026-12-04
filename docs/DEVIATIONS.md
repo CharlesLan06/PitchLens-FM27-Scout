@@ -1,8 +1,9 @@
-# Task 2A 实现偏差与验收记录
+# Task 2A / 2B 实现偏差与验收记录
 
-**状态：** 2A 完成，等待 Task 2B。
-**范围：** Pydantic schema、SQLAlchemy 表、Alembic 迁移、fmsave 适配层、事务化导入服务、CLI 与测试。
-**不做：** RPC、前端、检索/比较 API、CA/PA 游戏内语义对拍（独立任务，3A 前完成）。
+**状态：** 2A、2B 完成；等待 Task 3A。
+**范围：** 2A：Pydantic schema、SQLAlchemy 表、Alembic 迁移、fmsave 适配层、事务化导入服务、CLI 与测试。
+2B：JSON-RPC（NDJSON over stdio）、Repository、比较/角色评分引擎、收藏夹/预设/导出、国家名外部映射、RPC 测试与性能验收。
+**不做：** 前端、Electron 集成、CA/PA 游戏内语义对拍（独立任务，3A 前完成）、实际 PyInstaller 打包。
 
 ---
 
@@ -57,7 +58,7 @@
 | 2. CA/PA 语义对拍是 3A 前独立任务 | 2A 只存 `ca/pa` 并标 `unconfirmed`；未做对拍 | `field_quality` ability 两行 `unconfirmed`；`docs/DEVIATIONS.md` 记录待办 |
 | 3. 状态枚举四值；`potential_range_code` 为 `not_applicable` | `FieldStatus` 四值；`mapping.NOT_APPLICABLE_FIELDS`；真实导入 1 行 `not_applicable` | `test_schemas.py`、`test_adapter.py`、`data_quality_report.json.task_2a_contract` |
 | 4. 流式写库；禁止全量 list；分块 + 单事务；峰值 ≤1.5× 解码 | `iter_players()` 逐条 yield；每 1,000 条一个 chunk；单事务；446.6 MB | `import_service.py`、`benchmark.md` §14.4 |
-| 5. 性能基线写 `docs/benchmark.md`；search ≤300 ms、compare ≤1 s 待 2B | 已写 §14；search/compare 未实现 | `benchmark.md` §14.5 |
+| 5. 性能基线写 `docs/benchmark.md`；search ≤300 ms、compare ≤1 s | §14 基线；2B 已实现 search/compare；真实数据验收 `player.search` p95 ≤194 ms、`player.compare` p95 ≤9 ms | `benchmark.md` §15；`tests/test_performance.py` 4 项通过 |
 | 6. 52 属性逐一列出且不在 unconfirmed 清单 | `task_2a_contract.attribute_field_names` 52 项；`all_status_verified=true`；`unconfirmed_attribute_names=[]` | `test_quality_report.py` |
 
 ---
@@ -67,14 +68,17 @@
 1. **CA/PA 游戏内对拍未做**：3A 前至少抽 20 名球员，确认 CA/PA 语义；结果决定 UI 上 verified 还是
    unconfirmed。这不是 2A 的缺陷，而是明确推迟的独立任务。
 2. **真实存档导入未纳入 CI**：`pytest` 用 fixture；真实存档 42k 球员导入需手工运行（约 129 s）。
-3. **国家名映射缺失**：存档无国家名，`nation.name` 当前为 NULL，3A 需要静态映射并记录来源/许可证。
+3. **国家名映射**：存档无国家名；2B 已实现外部 CSV 映射（`services/nation_name_resolver.py`），模板
+   `docs/nation_name_map.csv` 含真实存档全部 251 个 `nation_database_id`，`name` 列留空，需人工补全后
+   重新导入或提供 `--nation-map`。
 4. **字段级逐球员 provenance 未落库**：当前 `field_quality` 是导入级聚合；若 3A 要逐球员显示“该字段为何
    unconfirmed”，需要扩展明细表或从 `quality_status + note` 推导。
-5. **性能总耗时超 86 s 基线口径**：见偏差 #8；2B 若要压总耗时，应先做 profile，优先看 Pydantic 校验和
-   JSON 构造，而不是 SQLite 索引。
-6. **`role_profiles` 无种子数据**：表已建，角色画像内容和许可证记录留给后续 Task。
-7. **未实现 `init-db` 以外的迁移升级 UI**：CLI 支持 `init-db`（Alembic `upgrade head`）；应用启动时的迁移
-   策略属于 3A/sidecar 生命周期。
+5. **性能总耗时超 86 s 基线口径**：见偏差 #8；2B 已把写入路径继续压到 30.5 s（热缓存、无 tracemalloc），
+   但 §14 的正式基线仍按 129.5 s 记录，不替换已有基准口径。
+6. **`role_profiles` 种子数据**：2B 提供 8 组内置角色画像（`engines/role_scoring.py`，权重为项目编辑数据，
+   来源/许可证随代码记录）；仍不写入数据库表，`role_profiles` 表留给未来用户/第三方画像。
+7. **应用启动迁移**：2B 的 RPC 服务器与 `rpc-serve` 在启动时执行 Alembic `upgrade head`；`migrate.py`
+   已支持 PyInstaller `_MEIPASS` 路径。Electron sidecar 生命周期细节留 Task 3/4。
 8. **README 仍以 M0 为主**：本次仅做最小状态更新，完整里程碑状态在 2B/3A 收尾时统一整理。
 
 ---
@@ -84,7 +88,7 @@
 ```powershell
 cd "E:\DSH PitchLens Project\pitchlens\backend"
 
-# 测试（32 项，约 3 秒）
+# 测试（87 项，约 11 秒；其中 4 项性能验收需 var\real.db，否则 skip）
 .\.venv\Scripts\python.exe -m pytest -q
 
 # 空库迁移
@@ -101,3 +105,76 @@ cd "E:\DSH PitchLens Project\pitchlens\backend"
 
 真实存档路径和哈希见 `docs/benchmark.md` §14；不要提交存档文件或数据库文件（`.gitignore` 已覆盖
 `*.fm`、`*.db`）。
+
+---
+
+## 6. Task 2B 交付清单
+
+| 交付 | 路径 | 验收 |
+|---|---|---|
+| NDJSON RPC 协议 + 服务器 | `backend/pitchlens_backend/rpc/protocol.py`、`rpc/server.py`、`rpc/__main__.py` | stdio 交互、stdout 干净、进度/取消；`test_rpc_protocol` |
+| 19 个 RPC 方法 | `backend/pitchlens_backend/rpc/handlers/{save,player,shortlist,preset,export,role}.py` | `save.*`、`player.*`、`shortlist.*`、`comparison_preset.*`、`export.*`、`role.*` |
+| Repository 层 | `repositories/{save,player,shortlist,comparison_preset}_repository.py`、`base.py`、`errors.py` | 所有写操作经 Repository；`test_shortlist` 等 |
+| 比较/角色评分引擎 | `engines/comparison.py`、`engines/role_scoring.py`（8 组内置画像） | 2–6 人标准化对照；逻辑不进 handler |
+| 国家名外部映射 | `services/nation_name_resolver.py`、导入集成、`docs/nation_name_map.csv`（251 个 id） | 导入写 verified/unconfirmed + note；fmsave 适配层未改 |
+| 检索/导出视图 | `services/player_view.py`、`services/exporters.py` | 字段级三态；CSV/XLSX |
+| 有序名字索引 | `alembic/versions/9c1f2a7b4d10_ordered_name_index.py` | 默认排序与深分页 ≤300 ms |
+| 自动化测试 | `backend/tests/test_rpc_protocol.py` 等 7 个文件 | `pytest` 87 passed |
+| 契约/基准文档 | `docs/rpc_contract.md`、`docs/benchmark.md` §15、DECISIONS 019–024 | 见 §8 |
+| 独立启动 | `pitchlens rpc-serve` / `python -m pitchlens_backend.rpc` | stdio 冒烟通过，退出码 0 |
+
+## 7. Task 2B 偏差与口径说明
+
+| # | 指定做法 | 实现/偏差 | 原因 |
+|---|---|---|---|
+| 1 | PL-DEC-011 写 “JSON-RPC 2.0” | Task 2B 指令的消息形状更具体（`id/success/data/error`，无 `jsonrpc`）；2B 按指令实现，并新增 PL-DEC-019 修订该条 | 两者不可同时满足；以最新明确指令为准 |
+| 2 | 导出 | 后端把文件写到显式 `destination`，或数据库同目录 `exports/`；Electron 主进程仍应按 PL-DEC-018 决定最终保存路径并经 RPC 传入 | 便于独立测试；最终写盘职责不改变 |
+| 3 | `save.summary` 无性能要求 | 42,347 球员聚合约 0.64 s | 一次聚合多个统计；不属验收项 |
+| 4 | `nation.name` 缺失 | 来源为外部映射 CSV，不是 fmsave 解析；未补全时姓名留空、状态 unconfirmed、note 注明来源 | fmsave 能力边界（不读安装目录国家名） |
+| 5 | 属性 verified、CA/PA unconfirmed | 即使 `snapshot.quality_status=unconfirmed`，52 项属性仍按字段级 verified；CA/PA 固定 unconfirmed | 指令要求，且快照级状态不覆盖字段级证据 |
+| 6 | 契约放 `shared/contracts/` | 2B 写在 `docs/rpc_contract.md`；Task 3/4 应同步为 TypeScript 类型 | 本 Task 只动后端 |
+| 7 | 打包准备 | `alembic.ini`、`alembic/` 不在 wheel/包内（见 §9）；`migrate.py` 已支持 `_MEIPASS` | 无法在本 Task 实际打包 |
+| 8 | 性能验收 | 真实 42,347 人：search p95 ≤194 ms、compare p95 ≤9 ms | 达标（≤300 ms / ≤1 s） |
+| 9 | 导入耗时基线 | 重导入 30.5 s 为热缓存、无 `--memory` 的一次观测；**正式基线仍是 §14 的 129.5 s** | 不替换既有基准口径 |
+| 10 | 写操作全部经 Repository | `PlayerRepository` 只读（导入由 `SaveRepository` 经 `ImportService`）；其余写操作全部在 Repository | 业务边界 |
+
+## 8. Task 2B 验证
+
+```powershell
+cd "E:\DSH PitchLens Project\pitchlens\backend"
+
+# 全量测试（真实 var\real.db 存在时 87 passed，含 4 项性能验收）
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m pytest -m perf -q
+
+# RPC 独立启动（stdout 只应有 JSON 协议消息）
+'{"id":"list-1","method":"save.list","params":{"limit":1}}' |
+  .\.venv\Scripts\python.exe -m pitchlens_backend.cli --db var\real.db rpc-serve
+
+# 打包检查：wheel 中不应出现 alembic 资产
+.\.venv\Scripts\python.exe -m pip wheel . --no-deps --no-build-isolation -w dist
+```
+
+## 9. 打包（Task 2B.6）结论与 Task 4 方案
+
+**结论：不能自动包含。** `alembic.ini` 在 `backend/` 根、`alembic/` 在包外；实测 wheel 共 58 个条目，
+匹配 `alembic` 的条目为 0（`pip wheel` 于本 Task 执行）。PyInstaller 只收集 import 可达的代码与显式
+`datas`，因此 onedir 默认同样会缺失。
+
+**Task 4 处理方案（本 Task 只准备代码，不实际打包）：**
+
+1. PyInstaller spec 增加数据：
+   ```python
+   datas = [
+       (str(BACKEND / "alembic.ini"), "."),
+       (str(BACKEND / "alembic"), "alembic"),
+   ]
+   hiddenimports = [
+       "alembic.command", "alembic.config", "alembic.script",
+       "alembic.runtime.migration", "sqlalchemy.dialects.sqlite", "openpyxl",
+   ]
+   ```
+2. `database/migrate.py::alembic_root()` 在 `sys.frozen` 时返回 `sys._MEIPASS`，`alembic_config()`
+   从该目录取 `alembic.ini` 与 `alembic/`；非 frozen 仍用源码树路径。
+3. 验收：冻结产物运行 `init-db`，再启动 `rpc-serve` 执行 `save.list`/`player.search`，确认迁移与查询正常。
+4. 排除 `tests/`、`backend/var/`，避免把存档/数据库打进产物。

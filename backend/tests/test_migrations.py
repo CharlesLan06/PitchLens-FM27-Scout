@@ -38,7 +38,7 @@ def test_upgrade_builds_schema_and_indexes(tmp_path: Path, monkeypatch):
         }
         assert EXPECTED_TABLES <= tables
         assert connection.execute("select version_num from schema_migrations").fetchone() == (
-            "fd106a8d56a1",
+            "9c1f2a7b4d10",
         )
 
         snapshot_indexes = {

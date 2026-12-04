@@ -111,6 +111,9 @@
 - 需要维护跨语言类型/校验；M3 需确定代码生成或手写校验方案。
 - 大结果集不能无限塞进单帧，需要分页/流式设计。
 
+**修订（Task 2B，PL-DEC-019）**：NDJSON 分帧与“契约单一来源”不变；传输信封改按 Task 2B 指令的
+`id / success / data / error`，不发送 `jsonrpc` 成员。见下文 PL-DEC-019。
+
 ### PL-DEC-012：stdout 只走协议，stderr 走日志
 
 **决策**
@@ -237,6 +240,115 @@
 - 需要设计后端到 main 的数据传输方式（小结果直接传，大结果用受控临时文件）。
 - 导出失败的错误映射需要覆盖磁盘满、权限拒绝、文件被占用等情况。
 
+### PL-DEC-019：RPC 传输信封（Task 2B 定稿）
+
+**决策**
+
+- NDJSON：每行一个 JSON 对象。请求 `{"id","method","params"}`；成功 `{"id","success":true,"data"}`；
+  失败 `{"id","success":false,"error":{"code","message"}}`。
+- 进度通知 `{"method":"progress","params":{"request_id","stage","percent"}}`；取消
+  `{"method":"cancel","params":{"request_id"}}`，被取消请求返回 `success=false` / `code="cancelled"`。
+- 不发送 `jsonrpc` 成员；stdout 只写协议帧，日志全部 stderr；错误码表见 `docs/rpc_contract.md`。
+
+**理由**
+
+- Task 2B 指令给出了比 JSON-RPC 2.0 更具体、更小的信封，且明确要求这些字段形状。
+- 进度/取消是独立通知，不应塞进请求-响应模型；去掉 `jsonrpc` 字段可省去逐帧校验。
+
+**后果**
+
+- 本条修订 PL-DEC-011 的“JSON-RPC 2.0”表述；NDJSON 与契约单一来源不变。
+- 跨语言类型暂以 `docs/rpc_contract.md` 为准，Task 3/4 需镜像到 `shared/contracts/`。
+- 客户端必须容忍未知通知与未知 `id`。
+
+### PL-DEC-020：业务写操作只经 Repository
+
+**决策**
+
+- RPC handler 不直接开 session 写库；写操作只存在于 `repositories/`。
+- 导入统一走 `SaveRepository` → `ImportService`；`engines/` 不访问数据库，只做纯计算。
+
+**理由**
+
+- 事务边界、进程内写锁和错误映射集中在一处，便于测试与审计。
+- 引擎可脱离数据库单测，比较/评分逻辑不散落在 handler。
+
+**后果**
+
+- 新增写操作必须先加 Repository 方法。
+- 当前写锁为进程内 `RLock`，适用于单 sidecar 进程；多进程写同一 DB 仍需另行设计。
+
+### PL-DEC-021：检索/比较性能目标与索引（关闭 OPEN-009）
+
+**决策**
+
+- 真实 42,347 人数据集上：`player.search` 单页 ≤300 ms，`player.compare` 2–6 人 ≤1 s；以 warm cache、
+  8 次运行的 p95 为准。
+- 新增有序索引 `(save_import_id, name COLLATE NOCASE, player_uid)`（迁移 `9c1f2a7b4d10`）。
+
+**理由**
+
+- 实测 p95：search ≤194 ms、compare ≤9 ms（`benchmark.md` §15）。
+- 姓名排序 JOIN `nations` 会让 42k 行逐行回表，深分页约 0.5 s，因此排序路径不 JOIN。
+
+**后果**
+
+- 后续 schema/索引变更须保留该索引；新增排序字段要重新评估计划。
+- `save.summary`（约 0.64 s）和 XLSX 导出（约 8.8 s / 42k 行）不在本目标内，UI 需异步处理。
+
+### PL-DEC-022：`nation.name` 来自外部映射 CSV
+
+**决策**
+
+- fmsave 不读游戏安装目录的国家名；导入时由 `NationNameResolver` 读取
+  `nation_database_id,name` CSV（模板 `docs/nation_name_map.csv`，含本存档全部 251 个 id）。
+- 命中：写 `name`，`field_quality=verified`，note `source: external_map`；未命中：留空，
+  `unconfirmed`，note `source: external_map, missing in map`；未提供映射：保持 `missing`。
+
+**理由**
+
+- 诚实区分“解析失败”与“fmsave 能力边界”，不伪造名称。
+- 外部映射可替换、可审计，且不依赖游戏安装目录结构。
+
+**后果**
+
+- 用户需补全 CSV 后重新导入或使用 `--nation-map`；补全前 UI 显示 `#<id>` 占位。
+- `parser/fmsave_adapter.py` 不得为“尝试读取国家名”而修改。
+
+### PL-DEC-023：导入进度与取消契约
+
+**决策**
+
+- `ImportService` 接受 `progress(stage, percent)` 与 `cancel_check()`；RPC 把进度转为 `progress` 通知。
+- `cancel` 置位事件；导入在阶段/分块边界抛出 `ImportCancelledError`，事务回滚并记录一条 `failed`
+  导入；percent 单调不减、范围 0–100。
+
+**理由**
+
+- 真实导入是长任务，需要可观测、可中止；取消不能留下半套业务行。
+
+**后果**
+
+- 取消不是瞬时（等待当前 chunk 落库/解码）；UI 需显示“正在取消”。
+- 失败记录不包含球员/俱乐部快照，避免部分导入被误用。
+
+### PL-DEC-024：Task 2B 导出边界（PL-DEC-018 的落地）
+
+**决策**
+
+- 后端负责序列化与写文件：写到调用方显式 `destination`，缺省为数据库同目录 `exports/`；
+  已存在且 `overwrite=false` 返回 `conflict`。
+- 最终产品的保存路径仍由 Electron main 决定；main 把系统保存对话框的结果作为 `destination` 传入。
+
+**理由**
+
+- 后端可独立测试；同时不改变“Renderer 不接触文件系统、main 负责路径授权”的约束。
+
+**后果**
+
+- Task 3A 需要把 main 的保存路径透传给 RPC；部分写失败时后端已删除半成品文件。
+- 大导出（42k 行）耗时数秒，UI 需进度或禁用重复触发。
+
 ---
 
 ## 3. 尚未决策（OPEN）
@@ -248,12 +360,12 @@
 | OPEN-001 | JS 包管理器与 workspace 工具（pnpm/npm/yarn）的最终锁定 | M1 工程脚手架 |
 | OPEN-002 | Electron、React、Vite、Tailwind、TanStack、ECharts、fmsave 的具体版本与升级策略 | M1/M3 |
 | OPEN-003 | 受支持的 FM27 游戏构建清单与版本识别方式 | M1 解析验证 |
-| OPEN-004 | XLSX 是否进入 v1，还是只做 CSV | M5 |
-| OPEN-005 | 角色画像的数据来源、字段定义与许可证 | M5 前 |
+| OPEN-004 | XLSX 是否进入 v1，还是只做 CSV | M5（后端已同时提供 CSV/XLSX，产品取舍未定） |
+| OPEN-005 | 角色画像的数据来源、字段定义与许可证 | M5 前（2B 已提供 8 组内置画像；第三方来源/许可证仍待定） |
 | OPEN-006 | 安装包签名、SmartScreen 处理与发布渠道 | M6 |
 | OPEN-007 | 临时存档副本的保留时限、崩溃恢复与手动清理入口 | M2 |
 | OPEN-008 | 数据库备份/恢复策略与迁移失败的回退方式 | M2 |
-| OPEN-009 | 大规模球员集的查询性能目标与索引方案 | M2/M4 |
+| OPEN-009 | 大规模球员集的查询性能目标与索引方案 | 已关闭（PL-DEC-021） |
 | OPEN-010 | 日志落盘位置、轮转大小与用户导出诊断包的格式 | M3 |
 
 ---
@@ -273,3 +385,4 @@
 | 日期 | 变更 |
 | --- | --- |
 | 2026-12-03 | 创建初始决策记录：冻结 8 项技术与产品边界，新增 10 项初始化工程决策 |
+| 2026-12-04 | Task 2B 定稿：新增 PL-DEC-019～024（RPC 信封、Repository 写边界、性能目标与索引、国家名外部映射、导入进度/取消、导出边界）；修订 PL-DEC-011 的信封表述；关闭 OPEN-009，更新 OPEN-004/005 |

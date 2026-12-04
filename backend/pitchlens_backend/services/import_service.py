@@ -24,7 +24,7 @@ import tempfile
 import time
 import uuid
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Callable
@@ -44,6 +44,7 @@ from ..database.models import (
     SavePlayerSnapshot,
 )
 from ..parser.errors import (
+    ImportCancelledError,
     ImportFailedError,
     SaveChangedDuringCopyError,
     SaveNotFoundError,
@@ -53,7 +54,7 @@ from ..parser.errors import (
 from ..parser.fmsave_adapter import FmSaveAdapter
 from ..parser.version_detector import VersionInfo
 from ..schemas.club import ClubSchema
-from ..schemas.enums import FieldStatus, ImportStatus
+from ..schemas.enums import EntityType, FieldStatus, ImportStatus
 from ..schemas.imports import (
     ImportCountsSchema,
     ImportTimingsSchema,
@@ -63,11 +64,14 @@ from ..schemas.imports import (
 from ..schemas.nation import NationSchema
 from ..schemas.player import PlayerSchema
 from ..utils.memory import MemoryProbe, MemoryStats, elapsed_ms
+from .nation_name_resolver import NationNameResolver
 
 logger = logging.getLogger(__name__)
 
 SessionFactory = Callable[[], Session]
 AdapterFactory = Callable[[Path], FmSaveAdapter]
+ProgressCallback = Callable[[str, int], None]
+CancelCheck = Callable[[], bool]
 
 ZERO_COUNTS = {
     "players": 0,
@@ -121,6 +125,8 @@ class _ImportState:
     version: VersionInfo | None = None
     adapter: FmSaveAdapter | None = None
     memory: MemoryStats | None = None
+    # (nation_id, database_id) pairs, used to write per-nation name evidence.
+    nations: list[tuple[int, int | None]] = field(default_factory=list)
 
 
 class ImportService:
@@ -132,10 +138,36 @@ class ImportService:
         *,
         config: ImportConfig | None = None,
         adapter_factory: AdapterFactory | None = None,
+        progress: ProgressCallback | None = None,
+        cancel_check: CancelCheck | None = None,
+        nation_names: NationNameResolver | None = None,
     ) -> None:
         self._session_factory = session_factory
         self.config = config or ImportConfig()
         self._adapter_factory = adapter_factory or FmSaveAdapter.open
+        self._progress = progress
+        self._cancel_check = cancel_check
+        self._nation_names = nation_names
+
+    # -- progress / cancellation ------------------------------------------
+
+    def _emit(self, stage: str, percent: float) -> None:
+        if self._progress is None:
+            return
+        clamped = max(0, min(100, int(round(percent))))
+        self._progress(stage, clamped)
+
+    def _check_cancelled(self, *, stage: str | None = None) -> None:
+        if self._cancel_check is None or not self._cancel_check():
+            return
+        suffix = f" during {stage}" if stage else ""
+        raise ImportCancelledError(f"import cancelled by caller{suffix}")
+
+    def schema_from_row(
+        self, row: SaveImport, *, duplicate: bool = False
+    ) -> SaveImportSchema:
+        """Public adapter from an ORM row to the wire summary (used by repos)."""
+        return self._schema_from_row(row, duplicate=duplicate)
 
     # -- public API --------------------------------------------------------
 
@@ -167,11 +199,16 @@ class ImportService:
         if not source_path.is_file():
             raise SaveNotFoundError(f"save file does not exist: {source_path}")
 
+        self._check_cancelled(stage="start")
         source_stat = source_path.stat()
+        self._emit("hashing", 1)
         file_hash, file_size = hash_file(source_path, chunk_size=self.config.copy_chunk_bytes)
+        self._check_cancelled(stage="hashing")
         duplicate = self.find_ready_by_hash(file_hash)
         if duplicate is not None:
+            self._emit("done", 100)
             return duplicate
+        self._emit("checking", 4)
 
         state = _ImportState(
             import_id=str(uuid.uuid4()),
@@ -189,6 +226,8 @@ class ImportService:
             temp_dir = self._make_temp_dir(state.import_id)
             temp_path = temp_dir / "source.fm"
 
+            self._check_cancelled(stage="copy")
+            self._emit("copying", 6)
             copy_start = time.perf_counter()
             copied_hash, copied_size = copy_and_hash(
                 source_path, temp_path, chunk_size=self.config.copy_chunk_bytes
@@ -204,11 +243,14 @@ class ImportService:
                 raise SaveChangedDuringCopyError(
                     "source save changed while it was being copied; import aborted"
                 )
+            self._emit("copying", 10)
 
             if self.config.measure_memory:
                 probe = MemoryProbe()
                 probe.__enter__()
 
+            self._check_cancelled(stage="version detection")
+            self._emit("detecting", 12)
             detect_start = time.perf_counter()
             state.adapter = self._adapter_factory(temp_path)
             state.version = state.adapter.version
@@ -220,23 +262,35 @@ class ImportService:
                     game=state.version.game,
                     build=state.version.build,
                 )
+            self._emit("detecting", 16)
 
             with self._session_factory() as session:
                 with session.begin():
                     self._insert_import_row(session, state)
 
+                    self._check_cancelled(stage="nations")
+                    self._emit("nations", 18)
                     nations_start = time.perf_counter()
                     nations = self._insert_nations(session, state)
                     state.timings.nations_ms = elapsed_ms(nations_start)
+                    self._emit("nations", 22)
 
+                    self._check_cancelled(stage="clubs")
+                    self._emit("clubs", 24)
                     clubs_start = time.perf_counter()
                     clubs = self._insert_clubs(session, state)
                     state.timings.clubs_ms = elapsed_ms(clubs_start)
+                    self._emit("clubs", 28)
 
+                    self._check_cancelled(stage="players")
+                    self._emit("players", 30)
                     players_start = time.perf_counter()
                     players, snapshots = self._insert_players(session, state)
                     state.timings.players_ms = elapsed_ms(players_start)
+                    self._emit("players", 86)
 
+                    self._check_cancelled(stage="field quality")
+                    self._emit("quality", 90)
                     finalize_start = time.perf_counter()
                     field_quality_rows, quality = self._insert_field_quality(
                         session, state
@@ -245,6 +299,7 @@ class ImportService:
                         state.memory = probe.stop()
                     state.timings.finalize_ms = elapsed_ms(finalize_start)
                     state.timings.total_ms = elapsed_ms(total_start)
+                    self._emit("quality", 96)
 
                     counts = ImportCountsSchema(
                         players=players,
@@ -253,17 +308,24 @@ class ImportService:
                         snapshots=snapshots,
                         field_quality_rows=field_quality_rows,
                     )
+                    self._check_cancelled(stage="finalizing")
+                    self._emit("finalizing", 98)
                     self._mark_ready(session, state, counts, quality)
 
+            self._emit("done", 100)
             return self._load_required(state.import_id)
         except IntegrityError as exc:
             # A concurrent import may have won the partial-unique-hash race.
             existing = self.find_ready_by_hash(file_hash)
             if existing is not None:
+                self._emit("done", 100)
                 return existing
             message = self._error_message(exc)
             self._record_failure(state, message)
             raise ImportFailedError(state.import_id, message) from exc
+        except ImportCancelledError as exc:
+            self._record_failure(state, self._error_message(exc))
+            raise
         except ImportFailedError:
             raise
         except Exception as exc:  # noqa: BLE001 - convert to a domain failure
@@ -376,15 +438,21 @@ class ImportService:
         now = utc_now()
         for raw in adapter.iter_nations():
             nation = NationSchema.model_validate(raw)
+            name = (
+                self._nation_names.resolve(nation.database_id)
+                if self._nation_names is not None
+                else nation.name
+            )
             buffer.append(
                 {
                     "nation_id": nation.nation_id,
                     "database_id": nation.database_id,
-                    "name": nation.name,
+                    "name": name,
                     "last_seen_import_id": state.import_id,
                     "updated_at": now,
                 }
             )
+            state.nations.append((nation.nation_id, nation.database_id))
             count += 1
             if len(buffer) >= self.config.chunk_size:
                 self._upsert_nations(session, state, buffer)
@@ -487,6 +555,8 @@ class ImportService:
         players = 0
         snapshots = 0
         now = utc_now()
+        hint = getattr(adapter, "player_count_hint", None)
+        total_hint = hint() if callable(hint) else None
         for raw in adapter.iter_players():
             try:
                 player = PlayerSchema.model_validate(raw)
@@ -517,6 +587,9 @@ class ImportService:
                 )
                 player_rows.clear()
                 snapshot_rows.clear()
+                self._check_cancelled(stage="players")
+                if total_hint:
+                    self._emit("players", 30 + 55 * players / total_hint)
         if player_rows:
             self._flush_player_chunk(session, state, player_rows, snapshot_rows)
         return players, snapshots
@@ -579,6 +652,14 @@ class ImportService:
         rows: list[dict[str, Any]] = []
         counts: Counter[str] = Counter()
         for item in evidence:
+            # fmsave cannot decode nation names at all.  Replace its aggregate
+            # "missing" row with evidence derived from the external name map.
+            if (
+                self._nation_names is not None
+                and item.entity == EntityType.NATION
+                and item.field_name == "name"
+            ):
+                continue
             counts[item.status.value] += 1
             rows.append(
                 {
@@ -590,6 +671,16 @@ class ImportService:
                     "note": (item.note or "")[:1000] or None,
                 }
             )
+        if self._nation_names is not None:
+            for row in self._nation_name_quality_rows(state):
+                counts[row["status"]] += 1
+                rows.append(
+                    {
+                        "save_import_id": state.import_id,
+                        "entity_type": EntityType.NATION.value,
+                        **row,
+                    }
+                )
         if rows:
             session.execute(insert(FieldQuality), rows)
         quality = QualitySummarySchema(
@@ -599,6 +690,47 @@ class ImportService:
             not_applicable=counts.get(FieldStatus.NOT_APPLICABLE.value, 0),
         )
         return len(rows), quality
+
+    def _nation_name_quality_rows(self, state: _ImportState) -> list[dict[str, Any]]:
+        """Per-nation ``name`` evidence plus one aggregate row (external map).
+
+        Only called when an external name map is configured.  Without one the
+        adapter's single aggregate ``missing`` row is kept (Task 2A behaviour).
+        """
+        rows: list[dict[str, Any]] = []
+        resolved = 0
+        total = len(state.nations)
+        for nation_id, database_id in state.nations:
+            name = self._nation_names.resolve(database_id)  # type: ignore[union-attr]
+            if name is not None:
+                resolved += 1
+                status = FieldStatus.VERIFIED
+                note = "source: external_map"
+            else:
+                status = FieldStatus.UNCONFIRMED
+                note = "source: external_map, missing in map"
+            rows.append(
+                {
+                    "entity_uid": str(nation_id),
+                    "field_name": "name",
+                    "status": status.value,
+                    "note": note,
+                }
+            )
+        all_resolved = total > 0 and resolved == total
+        rows.append(
+            {
+                "entity_uid": "*",
+                "field_name": "name",
+                "status": (
+                    FieldStatus.VERIFIED.value
+                    if all_resolved
+                    else FieldStatus.UNCONFIRMED.value
+                ),
+                "note": f"source: external_map ({resolved}/{total} resolved)",
+            }
+        )
+        return rows
 
     # -- phase: failure ----------------------------------------------------
 

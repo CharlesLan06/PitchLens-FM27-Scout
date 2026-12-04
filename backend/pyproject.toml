@@ -13,6 +13,7 @@ dependencies = [
     "SQLAlchemy>=2.0,<2.2",
     "alembic>=1.13,<2",
     "psutil>=5.9",
+    "openpyxl>=3.1,<4",
 ]
 
 [project.optional-dependencies]
@@ -20,6 +21,7 @@ dev = ["pytest>=8.2,<9"]
 
 [project.scripts]
 pitchlens = "pitchlens_backend.cli:main"
+pitchlens-rpc = "pitchlens_backend.rpc.__main__:main"
 
 [tool.setuptools.packages.find]
 include = ["pitchlens_backend*"]
@@ -29,4 +31,5 @@ testpaths = ["tests"]
 addopts = "-ra"
 markers = [
     "slow: tests that decode a real 42k-player save",
+    "perf: performance acceptance tests (need the full real dataset)",
 ]

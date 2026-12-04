@@ -70,3 +70,24 @@ def real_save() -> Path:
     if not REAL_SAVE.is_file():
         pytest.skip(f"real save not available: {REAL_SAVE}")
     return REAL_SAVE
+
+
+# -- Task 2B: seeded RPC databases (no save file involved) ------------------
+
+
+@pytest.fixture
+def rpc_app(tmp_path: Path):
+    from rpc_support import make_app
+
+    app = make_app(tmp_path)
+    yield app
+    app.close()
+
+
+@pytest.fixture
+def rpc_app_named(tmp_path: Path):
+    from rpc_support import make_app
+
+    app = make_app(tmp_path, named_nations=True)
+    yield app
+    app.close()

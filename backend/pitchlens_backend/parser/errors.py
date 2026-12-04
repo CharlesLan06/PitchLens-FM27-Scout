@@ -59,3 +59,15 @@ class ImportFailedError(PitchLensError):
     def __init__(self, import_id: str, message: str):
         super().__init__(message)
         self.import_id = import_id
+
+
+class ImportCancelledError(PitchLensError):
+    """The caller cancelled the import before it committed.
+
+    The partial transaction is rolled back and the import is recorded as
+    ``failed`` with a ``cancelled`` marker in its error message, so a cancelled
+    import can never be mistaken for a ready one.
+    """
+
+    def __init__(self, message: str = "import cancelled by caller"):
+        super().__init__(message)

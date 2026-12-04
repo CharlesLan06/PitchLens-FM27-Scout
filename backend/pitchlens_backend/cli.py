@@ -17,15 +17,15 @@ import sys
 from pathlib import Path
 from typing import Any, Sequence
 
-from alembic import command
-from alembic.config import Config as AlembicConfig
 from sqlalchemy import select
 
 from .database.models import SaveImport
+from .database.migrate import alembic_config, upgrade_database  # noqa: F401 (re-export)
 from .database.session import create_db_engine, create_session_factory, sqlite_url_for_path
 from .parser.errors import PitchLensError
 from .schemas.imports import SaveImportSchema
 from .services.import_service import ImportConfig, ImportService, import_summary_dict
+from .services.nation_name_resolver import NationNameResolver
 
 BACKEND_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DB = Path(os.environ.get("PITCHLENS_DB", "pitchlens.db"))
@@ -33,28 +33,17 @@ DEFAULT_ALEMBIC_INI = BACKEND_ROOT / "alembic.ini"
 DEFAULT_ALEMBIC_DIR = BACKEND_ROOT / "alembic"
 
 
-def alembic_config(db_path: Path) -> AlembicConfig:
-    cfg = AlembicConfig(str(DEFAULT_ALEMBIC_INI))
-    cfg.set_main_option("script_location", str(DEFAULT_ALEMBIC_DIR))
-    cfg.set_main_option("sqlalchemy.url", sqlite_url_for_path(db_path))
-    return cfg
-
-
-def upgrade_database(db_path: str | Path) -> Path:
-    """Run all Alembic migrations (idempotent).  Returns the resolved path."""
-    resolved = Path(db_path).expanduser().resolve()
-    resolved.parent.mkdir(parents=True, exist_ok=True)
-    # env.py prefers this variable, which keeps the running process consistent
-    # even when a caller supplies a relative path.
-    os.environ["PITCHLENS_DATABASE_URL"] = sqlite_url_for_path(resolved)
-    command.upgrade(alembic_config(resolved), "head")
-    return resolved
-
-
-def make_service(db_path: str | Path, config: ImportConfig) -> ImportService:
+def make_service(
+    db_path: str | Path,
+    config: ImportConfig,
+    *,
+    nation_names: NationNameResolver | None = None,
+) -> ImportService:
     resolved = upgrade_database(db_path)
     engine = create_db_engine(sqlite_url_for_path(resolved))
-    return ImportService(create_session_factory(engine), config=config)
+    return ImportService(
+        create_session_factory(engine), config=config, nation_names=nation_names
+    )
 
 
 def _print_human(summary: SaveImportSchema) -> None:
@@ -110,13 +99,27 @@ def cmd_import_save(args: argparse.Namespace) -> int:
         keep_temp=args.keep_temp,
         temp_root=Path(args.temp_root) if args.temp_root else None,
     )
-    service = make_service(args.db, config)
+    resolver = (
+        NationNameResolver.from_csv(args.nation_map) if args.nation_map else None
+    )
+    service = make_service(args.db, config, nation_names=resolver)
     summary = service.import_save(args.save)
     if args.json:
         _json_dump(import_summary_dict(summary))
     else:
         _print_human(summary)
     return 0
+
+
+def cmd_rpc_serve(args: argparse.Namespace) -> int:
+    from .rpc.server import serve
+
+    db_path = upgrade_database(args.db)
+    return serve(
+        db_path=db_path,
+        export_dir=Path(args.export_dir) if args.export_dir else None,
+        max_workers=args.workers,
+    )
 
 
 def cmd_list_imports(args: argparse.Namespace) -> int:
@@ -195,8 +198,24 @@ def build_parser() -> argparse.ArgumentParser:
     )
     import_cmd.add_argument("--keep-temp", action="store_true")
     import_cmd.add_argument("--temp-root", default=None)
+    import_cmd.add_argument(
+        "--nation-map",
+        default=None,
+        help="CSV mapping nation_database_id,name for nation.name enrichment",
+    )
     import_cmd.add_argument("--json", action="store_true")
     import_cmd.set_defaults(func=cmd_import_save)
+
+    serve = sub.add_parser(
+        "rpc-serve", help="run the JSON-RPC NDJSON server on stdio"
+    )
+    serve.add_argument(
+        "--export-dir",
+        default=None,
+        help="directory for default export paths (default: <db-dir>/exports)",
+    )
+    serve.add_argument("--workers", type=int, default=4)
+    serve.set_defaults(func=cmd_rpc_serve)
 
     listing = sub.add_parser("list-imports", help="list recent imports")
     listing.add_argument("--limit", type=int, default=20)
