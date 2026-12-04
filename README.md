@@ -3,8 +3,8 @@
 **本地优先的 Windows 11 足球经理球探分析桌面工具。**
 读取 Football Manager 27 本地存档中的可解析球员，在一个离线工作台里完成检索、横向比较、收藏与导出。
 
-> **项目状态：M0 初始化**
-> 当前仓库只有工程骨架、架构约束和决策记录，尚无可运行的桌面应用、数据导入流程或已验证的解析能力。项目曾用名 **FMPC**，现统一使用 **PitchLens / 球场透镜**。
+> **项目状态：M1 Gate 1 已通过；M2 数据底座（Task 2A）已完成**
+> 已用真实 FM27 存档验证 42,347 名球员可解析，并完成 Pydantic 契约、SQLite 表、Alembic 迁移、事务化流式导入和 CLI。27.1.1 是未注册 build，按实验性导入处理；CA/PA 语义仍待游戏内抽样对拍。桌面应用、RPC 与前端尚未创建。
 
 ---
 
@@ -38,7 +38,7 @@ PitchLens 面向只玩单机、重视数据主权、希望快速筛选球员的 
 
 ---
 
-## 2. 当前状态（M0）
+## 2. 当前状态（M1 已完成；M2 数据底座进行中）
 
 | 项目 | 状态 |
 | --- | --- |
@@ -47,11 +47,14 @@ PitchLens 面向只玩单机、重视数据主权、希望快速筛选球员的 
 | 非官方与许可证声明 | ✅ 已建立 |
 | Electron / React 应用 | ❌ 尚未创建 |
 | Python sidecar 与 RPC | ❌ 尚未创建 |
-| fmsave 接入与 FM27 解析 | ❌ **尚未验证** |
-| SQLite 数据库与迁移 | ❌ 尚未创建 |
+| fmsave 接入与 FM27 解析 | ✅ Gate 1 通过（真实存档 42,347 球员；27.1.1 实验性 build） |
+| SQLite 数据库与迁移 | ✅ 12 张表 + Alembic 初始迁移 |
+| 事务化导入与 CLI | ✅ 流式写入、单事务、重复导入幂等 |
 | 可执行安装包 | ❌ 尚未创建 |
 
-**M0 不提供任何解析成功、字段覆盖、FM27 版本兼容或性能承诺。** 在真实存档上完成验证前，请把本项目视为“仅有设计文档的工程骨架”。
+当前只验证了**单个真实 FM27 存档**的解析与导入。27.1.1 未在 fmsave 注册，结构检查通过不代表语义正确；
+CA/PA、姓名、合同等 unconfirmed 字段在游戏内对拍前不得视为 verified。导入性能与内存基线见
+[`docs/benchmark.md`](docs/benchmark.md) §14。
 
 ---
 
@@ -107,7 +110,7 @@ pitchlens/
 └── .gitignore
 ```
 
-M0 阶段除文档与占位文件外不包含业务实现。`apps/desktop` 与 `backend` 的构建清单、依赖版本和启动脚本将在 M1–M3 按决策记录逐步补齐。
+当前阶段已包含 `backend` 的解析适配、schema、数据库、导入服务与测试；`apps/desktop` 仍未创建，构建清单和启动脚本在后续 Task 补齐。
 
 ---
 
@@ -167,6 +170,11 @@ PitchLens 自身采用 **MIT License**，全文见 [LICENSE](LICENSE)。
 
 - [架构设计](docs/ARCHITECTURE.md)
 - [决策记录](docs/DECISIONS.md)
+- [字段映射](docs/field_mapping.md)
+- [解析器评估与版本策略](docs/parser_recommendation.md)
+- [性能基线](docs/benchmark.md)
+- [数据质量报告](docs/data_quality_report.json)
+- [Task 2A 偏差与验收记录](docs/DEVIATIONS.md)
 - [第三方许可证与署名](THIRD_PARTY_NOTICES.md)
 
 ---

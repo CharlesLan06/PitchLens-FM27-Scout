@@ -1,0 +1,22 @@
+{
+  "save": "E:\\DSH PitchLens Project\\pitchlens\\backend\\tests\\poc_parser\\tmp_saves\\Lan Charles-阿斯顿维拉 (v03).fm",
+  "game": "FM27",
+  "build": "27.1.1+2511875",
+  "known_build": false,
+  "counts": {
+    "clubs": 25898,
+    "players": 42347,
+    "contracts": 40962
+  },
+  "timings_ms": {
+    "open": 73.66,
+    "clubs": 14669.36,
+    "players": 71549.61,
+    "contracts": 0.02,
+    "decode_total": 86292.65
+  },
+  "tracemalloc_peak_mb": 424.318,
+  "tracemalloc_current_mb": 185.32,
+  "rss_start_mb": 37.88,
+  "rss_end_mb": 536.3
+}

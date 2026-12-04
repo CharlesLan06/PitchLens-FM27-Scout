@@ -1,0 +1,249 @@
+{
+  "schema": "pitchlens.fm27_poc.error_tests/1",
+  "generated_at": "2026-12-03T19:52:22+08:00",
+  "fmsave_version": "0.17.0",
+  "note": "全部用例均基于合成 fixture；不代表真实 FM27 存档的失败模式已被穷尽。",
+  "summary": {
+    "total": 12,
+    "passed": 12,
+    "failed": 0
+  },
+  "cases": [
+    {
+      "id": "file_not_found",
+      "purpose": "不存在的路径",
+      "setup": "path never created",
+      "expected": "FileNotFoundError",
+      "actual": {
+        "outcome": "raised",
+        "error_type": "FileNotFoundError",
+        "message": "[Errno 2] No such file or directory: 'C:\\\\Users\\\\CHARLE~1\\\\AppData\\\\Local\\\\Temp\\\\pitchlens_err_mbrnyd2e\\\\does_not_exist.fm'"
+      },
+      "passed": true,
+      "elapsed_ms": 0.24,
+      "test_class": "模拟数据测试 / 代码级测试（非真实 FM27 存档）"
+    },
+    {
+      "id": "not_a_save",
+      "purpose": "普通文本伪装成 .fm",
+      "setup": "12-byte UTF-8 text file",
+      "expected": "NotAFmSaveError",
+      "actual": {
+        "outcome": "raised",
+        "error_type": "NotAFmSaveError",
+        "message": "not_a_save.fm is not a Football Manager save"
+      },
+      "passed": true,
+      "elapsed_ms": 0.43,
+      "test_class": "模拟数据测试 / 代码级测试（非真实 FM27 存档）"
+    },
+    {
+      "id": "empty_file",
+      "purpose": "0 字节文件",
+      "setup": "empty file",
+      "expected": "NotAFmSaveError",
+      "actual": {
+        "outcome": "raised",
+        "error_type": "NotAFmSaveError",
+        "message": "empty.fm is not a Football Manager save"
+      },
+      "passed": true,
+      "elapsed_ms": 0.42,
+      "test_class": "模拟数据测试 / 代码级测试（非真实 FM27 存档）"
+    },
+    {
+      "id": "truncated_container",
+      "purpose": "截断 trailer 的存档",
+      "setup": "last 40 bytes removed",
+      "expected": "CorruptSaveError",
+      "actual": {
+        "outcome": "raised",
+        "error_type": "CorruptSaveError",
+        "message": "truncated.fm: the save directory is truncated. If the game was saving, wait for it to finish or copy the file, then try again."
+      },
+      "passed": true,
+      "elapsed_ms": 0.9,
+      "test_class": "模拟数据测试 / 代码级测试（非真实 FM27 存档）"
+    },
+    {
+      "id": "corrupted_frame",
+      "purpose": "压缩帧内容被破坏",
+      "setup": "bytes 120..160 flipped",
+      "expected": "CorruptSaveError",
+      "actual": {
+        "outcome": "raised",
+        "error_type": "CorruptSaveError",
+        "message": "corrupted.fm: section 'save_game_summary' could not be decompressed. If the game was saving, wait for it to finish or copy the file, then try again."
+      },
+      "passed": true,
+      "elapsed_ms": 1.29,
+      "test_class": "模拟数据测试 / 代码级测试（非真实 FM27 存档）"
+    },
+    {
+      "id": "unsupported_game_version",
+      "purpose": "FM25 版本号",
+      "setup": "summary says 25.3.0+1234567",
+      "expected": "UnsupportedGameError",
+      "actual": {
+        "outcome": "raised",
+        "error_type": "UnsupportedGameError",
+        "message": "fm25.fm is an FM25 save (25.3.0+1234567). fmsave 0.17.0 reads FM26 and FM27 saves; FM25 build 25.3.0+1234567 is not supported. See https://github.com/rhiever/fmsave/issues"
+      },
+      "passed": true,
+      "elapsed_ms": 2.27,
+      "test_class": "模拟数据测试 / 代码级测试（非真实 FM27 存档）"
+    },
+    {
+      "id": "unverified_fm27_build",
+      "purpose": "FM27 未注册 build（27.1.0+3000001）",
+      "setup": "summary says 27.1.0+3000001",
+      "expected": "opens",
+      "actual": {
+        "outcome": "returned",
+        "value": {
+          "info": {
+            "game": "FM27",
+            "build": "27.1.0+3000001",
+            "build_number": 3000001,
+            "known_build": false,
+            "db_version": "26.2.0+0",
+            "game_date": "2031-03-02",
+            "time_slot": 12,
+            "save_name": "Example Career",
+            "section_count": 2,
+            "section_schemas": {
+              "save_game_summary": 31,
+              "game_info": 47
+            },
+            "summary_strings": [
+              "EXAMPLE,SETUP",
+              "27.1.0+3000001",
+              "Example Division",
+              "Manager Example 0",
+              "Club Example 0"
+            ],
+            "file_name": "fm27_unverified.fm"
+          },
+          "warnings": [
+            {
+              "category": "UnknownBuildWarning",
+              "message": "fm27_unverified.fm was saved by FM27 build 27.1.0+3000001, an unverified build: fmsave 0.17.0 has no full set of layouts for it. It borrows matching layouts from 27.0.0+2486695 where it has no build-specific layout, and tries an available FM27 layout when the schema differs. Readers warn about failed checks by default. Please report problems at https://github.com/rhiever/fmsave/issues. FM27 coverage: structural checks are not semantic or in-game verification. Run fmsave validate SAVE --json for FM27 field statuses."
+            }
+          ],
+          "elapsed_ms": 2.54
+        }
+      },
+      "passed": true,
+      "elapsed_ms": 2.56,
+      "test_class": "模拟数据测试 / 代码级测试（非真实 FM27 存档）"
+    },
+    {
+      "id": "incomplete_save_no_game_db",
+      "purpose": "只有元数据、没有 game_db 的 FM27",
+      "setup": "summary + game_info only",
+      "expected": "CorruptSaveError",
+      "actual": {
+        "outcome": "returned",
+        "value": {
+          "info": {
+            "game": "FM27",
+            "build": "27.0.0+2486695",
+            "build_number": 2486695,
+            "known_build": true,
+            "db_version": "26.2.0+0",
+            "game_date": "2031-03-02",
+            "time_slot": 12,
+            "save_name": "Example Career",
+            "section_count": 2,
+            "section_schemas": {
+              "save_game_summary": 31,
+              "game_info": 47
+            },
+            "summary_strings": [
+              "EXAMPLE,SETUP",
+              "27.0.0+2486695",
+              "Example Division",
+              "Manager Example 0",
+              "Club Example 0"
+            ],
+            "file_name": "metadata_only.fm"
+          },
+          "warning_categories": [
+            "UnknownBuildWarning"
+          ],
+          "reader_error": "CorruptSaveError",
+          "reader_message": "metadata_only.fm has no 'game_db' section"
+        }
+      },
+      "passed": true,
+      "elapsed_ms": 3.1,
+      "test_class": "模拟数据测试 / 代码级测试（非真实 FM27 存档）"
+    },
+    {
+      "id": "changed_while_open",
+      "purpose": "打开后文件被追加写入",
+      "setup": "one byte appended to a copy after open()",
+      "expected": "SaveChangedError",
+      "actual": {
+        "outcome": "returned",
+        "value": {
+          "clubs_before": 3,
+          "cached_clubs_after_append": 3,
+          "error_type": "SaveChangedError",
+          "fresh_reader_error": "SaveChangedError",
+          "message": "career.fm changed on disk after it was opened. Open it again; if the game is running, copy the file first.",
+          "note": "Save 按 size+mtime 指纹校验，但已解码的 Table 直接返回缓存，只有新的 reader 才会重读并发现变化"
+        }
+      },
+      "passed": true,
+      "elapsed_ms": 12.38,
+      "test_class": "模拟数据测试 / 代码级测试（非真实 FM27 存档）"
+    },
+    {
+      "id": "locked_by_another_process",
+      "purpose": "文件被独占持有（模拟游戏正在写入）",
+      "setup": "CreateFileW(dwShareMode=0) held, then copy2",
+      "expected": "PermissionError",
+      "actual": {
+        "outcome": "returned",
+        "value": {
+          "error_type": "PermissionError",
+          "winerror": 32,
+          "message": "[WinError 32] 另一个程序正在使用此文件，进程无法访问。",
+          "copy_blocked": true
+        }
+      },
+      "passed": true,
+      "elapsed_ms": 1.34,
+      "test_class": "模拟数据测试 / 代码级测试（非真实 FM27 存档）"
+    },
+    {
+      "id": "large_section_open_memory",
+      "purpose": "64 MiB 解压 section 的打开内存",
+      "setup": "FM27 metadata container + 64 MiB compressible section",
+      "expected": "opens",
+      "actual": {
+        "outcome": "returned",
+        "value": {
+          "file_size_bytes": 67110838,
+          "decompressed_section_mb": 64,
+          "open_elapsed_ms": 5.18,
+          "tracemalloc_peak_mb": 0.137,
+          "game": "FM27",
+          "sections": 3
+        }
+      },
+      "passed": true,
+      "elapsed_ms": 5.44,
+      "test_class": "模拟数据测试 / 代码级测试（非真实 FM27 存档）"
+    },
+    {
+      "id": "source_integrity",
+      "purpose": "所有用例结束后原始 fixture 未被修改",
+      "checked_files": 3,
+      "changed": [],
+      "passed": true,
+      "test_class": "模拟数据测试 / 代码级测试（非真实 FM27 存档）"
+    }
+  ]
+}

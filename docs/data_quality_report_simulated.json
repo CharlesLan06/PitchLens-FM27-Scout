@@ -1,0 +1,3331 @@
+{
+  "schema": "pitchlens.data_quality_report/1",
+  "generated_at": "2026-12-03T20:21:55+08:00",
+  "test_class": "simulated",
+  "test_class_note": "代码级测试 + 模拟数据测试；未在真实 FM27 存档上验证",
+  "fmsave_version": "0.17.0",
+  "python_version": "3.12.14",
+  "game": "FM26",
+  "build": "26.3.2+2329565",
+  "known_build": true,
+  "game_date": "2031-03-01",
+  "source_run": "E:\\DSH PitchLens Project\\pitchlens\\backend\\tests\\poc_parser\\results\\fm26-simulated\\run_report.json",
+  "evidence": {},
+  "legends": {
+    "verified": "fmsave 注册为已在游戏内验证语义，且本次运行观察到该字段",
+    "unconfirmed": "fmsave 能读出但未在游戏内验证语义（或未注册状态，按未验证处理）",
+    "missing": "本次运行中该字段在所有记录上都为空/不可读"
+  },
+  "summary": {
+    "verified": 83,
+    "unconfirmed": 42,
+    "missing": 8
+  },
+  "run_context": {
+    "source": {
+      "path": "E:\\DSH PitchLens Project\\pitchlens\\backend\\tests\\poc_parser\\fixtures_demo\\fm26_synthetic_career.fm",
+      "file_name": "fm26_synthetic_career.fm",
+      "size_bytes": 8953,
+      "mtime": "2026-12-03T19:52:35+08:00",
+      "sha256": "b6efb42aa157f0220f412c6039505405a7d2aecfe21901a386a03903cd84d04f",
+      "read_only_mode": "original opened read-only for hashing, never written",
+      "copy_path": "C:\\Users\\CHARLE~1\\AppData\\Local\\Temp\\pitchlens_poc_5m45otbd\\copy.fm",
+      "copy_sha256": "b6efb42aa157f0220f412c6039505405a7d2aecfe21901a386a03903cd84d04f",
+      "copy_matches_source": true,
+      "sha256_after": "b6efb42aa157f0220f412c6039505405a7d2aecfe21901a386a03903cd84d04f",
+      "unchanged": true
+    },
+    "version_detection": {
+      "game": "FM26",
+      "build": "26.3.2+2329565",
+      "build_number": 2329565,
+      "known_build": true,
+      "db_version": "26.2.0+0",
+      "game_date": "2031-03-01",
+      "time_slot": 66,
+      "save_name": "Example Career",
+      "section_count": 13,
+      "section_schemas": {
+        "game_info": 46,
+        "memory_pools": 3,
+        "save_game_summary": 29,
+        "game_db": 4000,
+        "non_pl_hist_ls": 5,
+        "humans": 21,
+        "tc_history_dt": 7,
+        "player_stats_hist_dt": 6,
+        "feeder_man": 5,
+        "job_centre": 1,
+        "injury_manager": 8,
+        "tactics_man": 26,
+        "training_man": 31
+      },
+      "summary_strings": [
+        "Example League",
+        "26.3.2+2329565",
+        "Example Cup",
+        "Alex Manager",
+        "Northbridge"
+      ],
+      "file_name": "copy.fm"
+    },
+    "counts": {
+      "clubs": 3,
+      "nations": 251,
+      "players": 4,
+      "contracts": 4,
+      "suspensions": 2
+    },
+    "positions": {
+      "natural_counts": {
+        "GK": 0,
+        "SW": 0,
+        "DL": 4,
+        "DC": 4,
+        "DR": 0,
+        "DM": 4,
+        "ML": 0,
+        "MC": 0,
+        "MR": 0,
+        "AML": 0,
+        "AMC": 0,
+        "AMR": 0,
+        "STC": 0,
+        "WBL": 0,
+        "WBR": 0
+      },
+      "rating_ge_15_counts": {
+        "GK": 0,
+        "SW": 0,
+        "DL": 4,
+        "DC": 4,
+        "DR": 4,
+        "DM": 4,
+        "ML": 0,
+        "MC": 4,
+        "MR": 0,
+        "AML": 0,
+        "AMC": 0,
+        "AMR": 0,
+        "STC": 0,
+        "WBL": 0,
+        "WBR": 0
+      },
+      "primary_group_counts": {
+        "goalkeeper": 0,
+        "defender": 4,
+        "midfielder": 0,
+        "attacker": 0,
+        "unknown": 0
+      }
+    },
+    "timings_ms": {
+      "copy": 3.7,
+      "open_and_detect": 9.89,
+      "open": 4.06,
+      "clubs": 28.64,
+      "nations": 22.13,
+      "players": 30.93,
+      "contracts": 0.01,
+      "suspensions": 0.0,
+      "total": 387.15
+    },
+    "memory": {
+      "tracemalloc_peak_mb": 4.746,
+      "tracemalloc_current_mb": 4.58,
+      "rss_start_mb": 43.14,
+      "rss_peak_sampled_mb": 49.3,
+      "psutil_available": true
+    },
+    "warnings": [],
+    "errors": [],
+    "missing_fields": [
+      {
+        "field": "morale",
+        "missing": 4,
+        "rate": 0.0
+      },
+      {
+        "field": "loan_parent_club_name",
+        "missing": 4,
+        "rate": 0.0
+      },
+      {
+        "field": "loan_start",
+        "missing": 4,
+        "rate": 0.0
+      },
+      {
+        "field": "loan_end",
+        "missing": 4,
+        "rate": 0.0
+      },
+      {
+        "field": "common_name",
+        "missing": 3,
+        "rate": 0.25
+      },
+      {
+        "field": "second_nation_ids",
+        "missing": 3,
+        "rate": 0.25
+      },
+      {
+        "field": "ability.potential_range_code",
+        "missing": 3,
+        "rate": 0.25
+      },
+      {
+        "field": "transfer_value",
+        "missing": 3,
+        "rate": 0.25
+      },
+      {
+        "field": "traits",
+        "missing": 3,
+        "rate": 0.25
+      },
+      {
+        "field": "legal_name",
+        "missing": 2,
+        "rate": 0.5
+      },
+      {
+        "field": "club_uid",
+        "missing": 2,
+        "rate": 0.5
+      },
+      {
+        "field": "club_name",
+        "missing": 2,
+        "rate": 0.5
+      },
+      {
+        "field": "club_short_name",
+        "missing": 2,
+        "rate": 0.5
+      },
+      {
+        "field": "team_id",
+        "missing": 2,
+        "rate": 0.5
+      },
+      {
+        "field": "on_loan",
+        "missing": 2,
+        "rate": 0.5
+      },
+      {
+        "field": "contract.end",
+        "missing": 2,
+        "rate": 0.5
+      },
+      {
+        "field": "contract.squad_status",
+        "missing": 2,
+        "rate": 0.5
+      },
+      {
+        "field": "contract.kind",
+        "missing": 2,
+        "rate": 0.5
+      },
+      {
+        "field": "first_name",
+        "missing": 1,
+        "rate": 0.75
+      },
+      {
+        "field": "full_name",
+        "missing": 1,
+        "rate": 0.75
+      },
+      {
+        "field": "ability.potential",
+        "missing": 1,
+        "rate": 0.75
+      },
+      {
+        "field": "contract.club_name",
+        "missing": 1,
+        "rate": 0.75
+      },
+      {
+        "field": "contract.wage",
+        "missing": 1,
+        "rate": 0.75
+      }
+    ],
+    "unconfirmed_fields": [
+      {
+        "field": "uid",
+        "present": 4,
+        "total": 4
+      },
+      {
+        "field": "unique_id",
+        "present": 4,
+        "total": 4
+      },
+      {
+        "field": "name",
+        "present": 4,
+        "total": 4
+      },
+      {
+        "field": "first_name",
+        "present": 3,
+        "total": 4
+      },
+      {
+        "field": "last_name",
+        "present": 4,
+        "total": 4
+      },
+      {
+        "field": "common_name",
+        "present": 1,
+        "total": 4
+      },
+      {
+        "field": "full_name",
+        "present": 3,
+        "total": 4
+      },
+      {
+        "field": "legal_name",
+        "present": 2,
+        "total": 4
+      },
+      {
+        "field": "birth_date",
+        "present": 4,
+        "total": 4
+      },
+      {
+        "field": "age",
+        "present": 4,
+        "total": 4
+      },
+      {
+        "field": "nation_id",
+        "present": 4,
+        "total": 4
+      },
+      {
+        "field": "nation_database_id",
+        "present": 4,
+        "total": 4
+      },
+      {
+        "field": "height_cm",
+        "present": 4,
+        "total": 4
+      },
+      {
+        "field": "club_uid",
+        "present": 2,
+        "total": 4
+      },
+      {
+        "field": "club_name",
+        "present": 2,
+        "total": 4
+      },
+      {
+        "field": "club_short_name",
+        "present": 2,
+        "total": 4
+      },
+      {
+        "field": "team_id",
+        "present": 2,
+        "total": 4
+      },
+      {
+        "field": "club_join_date",
+        "present": 4,
+        "total": 4
+      },
+      {
+        "field": "ability.current",
+        "present": 4,
+        "total": 4
+      },
+      {
+        "field": "ability.potential",
+        "present": 3,
+        "total": 4
+      },
+      {
+        "field": "ability.potential_range_code",
+        "present": 1,
+        "total": 4
+      },
+      {
+        "field": "morale",
+        "present": 0,
+        "total": 4
+      },
+      {
+        "field": "transfer_value_state",
+        "present": 4,
+        "total": 4
+      },
+      {
+        "field": "loan_parent_club_name",
+        "present": 0,
+        "total": 4
+      },
+      {
+        "field": "contract.club_name",
+        "present": 3,
+        "total": 4
+      },
+      {
+        "field": "contract.wage",
+        "present": 3,
+        "total": 4
+      },
+      {
+        "field": "contract.start",
+        "present": 4,
+        "total": 4
+      }
+    ]
+  },
+  "fields": [
+    {
+      "pitchlens_field": "players.uid",
+      "field": "uid",
+      "section": "players",
+      "fmsave_class": "Player",
+      "fmsave_field": "uid",
+      "kind": "identity",
+      "fmsave_status": "unconfirmed",
+      "status": "unconfirmed",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "missing": 0,
+        "rate": 1.0,
+        "fmsave_status": "unconfirmed",
+        "kind": "identity"
+      }
+    },
+    {
+      "pitchlens_field": "players.unique_id",
+      "field": "unique_id",
+      "section": "players",
+      "fmsave_class": "Player",
+      "fmsave_field": "unique_id",
+      "kind": "identity",
+      "fmsave_status": "unconfirmed",
+      "status": "unconfirmed",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "missing": 0,
+        "rate": 1.0,
+        "fmsave_status": "unconfirmed",
+        "kind": "identity"
+      }
+    },
+    {
+      "pitchlens_field": "players.name",
+      "field": "name",
+      "section": "players",
+      "fmsave_class": "Player",
+      "fmsave_field": "name",
+      "kind": "identity",
+      "fmsave_status": "unconfirmed",
+      "status": "unconfirmed",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "missing": 0,
+        "rate": 1.0,
+        "fmsave_status": "unconfirmed",
+        "kind": "identity"
+      }
+    },
+    {
+      "pitchlens_field": "players.first_name",
+      "field": "first_name",
+      "section": "players",
+      "fmsave_class": "Player",
+      "fmsave_field": "first_name",
+      "kind": "identity",
+      "fmsave_status": "unconfirmed",
+      "status": "unconfirmed",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 3,
+        "missing": 1,
+        "rate": 0.75,
+        "fmsave_status": "unconfirmed",
+        "kind": "identity"
+      }
+    },
+    {
+      "pitchlens_field": "players.last_name",
+      "field": "last_name",
+      "section": "players",
+      "fmsave_class": "Player",
+      "fmsave_field": "last_name",
+      "kind": "identity",
+      "fmsave_status": "unconfirmed",
+      "status": "unconfirmed",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "missing": 0,
+        "rate": 1.0,
+        "fmsave_status": "unconfirmed",
+        "kind": "identity"
+      }
+    },
+    {
+      "pitchlens_field": "players.common_name",
+      "field": "common_name",
+      "section": "players",
+      "fmsave_class": "Player",
+      "fmsave_field": "common_name",
+      "kind": "identity",
+      "fmsave_status": "unconfirmed",
+      "status": "unconfirmed",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 1,
+        "missing": 3,
+        "rate": 0.25,
+        "fmsave_status": "unconfirmed",
+        "kind": "identity"
+      }
+    },
+    {
+      "pitchlens_field": "players.full_name",
+      "field": "full_name",
+      "section": "players",
+      "fmsave_class": "Player",
+      "fmsave_field": "full_name",
+      "kind": "identity",
+      "fmsave_status": "unconfirmed",
+      "status": "unconfirmed",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 3,
+        "missing": 1,
+        "rate": 0.75,
+        "fmsave_status": "unconfirmed",
+        "kind": "identity"
+      }
+    },
+    {
+      "pitchlens_field": "players.legal_name",
+      "field": "legal_name",
+      "section": "players",
+      "fmsave_class": "Player",
+      "fmsave_field": "legal_name",
+      "kind": "identity",
+      "fmsave_status": "unconfirmed",
+      "status": "unconfirmed",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 2,
+        "missing": 2,
+        "rate": 0.5,
+        "fmsave_status": "unconfirmed",
+        "kind": "identity"
+      }
+    },
+    {
+      "pitchlens_field": "players.birth_date",
+      "field": "birth_date",
+      "section": "players",
+      "fmsave_class": "Player",
+      "fmsave_field": "birth_date",
+      "kind": "identity",
+      "fmsave_status": "unconfirmed",
+      "status": "unconfirmed",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "missing": 0,
+        "rate": 1.0,
+        "fmsave_status": "unconfirmed",
+        "kind": "identity"
+      }
+    },
+    {
+      "pitchlens_field": "players.age",
+      "field": "age",
+      "section": "players",
+      "fmsave_class": "Player",
+      "fmsave_field": "age",
+      "kind": "identity",
+      "fmsave_status": "unconfirmed",
+      "status": "unconfirmed",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "missing": 0,
+        "rate": 1.0,
+        "fmsave_status": "unconfirmed",
+        "kind": "identity"
+      }
+    },
+    {
+      "pitchlens_field": "players.nation_id",
+      "field": "nation_id",
+      "section": "players",
+      "fmsave_class": "Player",
+      "fmsave_field": "nation_id",
+      "kind": "identity",
+      "fmsave_status": "unconfirmed",
+      "status": "unconfirmed",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "missing": 0,
+        "rate": 1.0,
+        "fmsave_status": "unconfirmed",
+        "kind": "identity"
+      }
+    },
+    {
+      "pitchlens_field": "players.nation_database_id",
+      "field": "nation_database_id",
+      "section": "players",
+      "fmsave_class": "Nation",
+      "fmsave_field": "database_id",
+      "kind": "identity",
+      "fmsave_status": "unconfirmed",
+      "status": "unconfirmed",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "missing": 0,
+        "rate": 1.0,
+        "fmsave_status": "unconfirmed",
+        "kind": "identity"
+      }
+    },
+    {
+      "pitchlens_field": "players.second_nation_ids",
+      "field": "second_nation_ids",
+      "section": "players",
+      "fmsave_class": "Player",
+      "fmsave_field": "second_nation_ids",
+      "kind": "identity",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 1,
+        "missing": 3,
+        "rate": 0.25,
+        "fmsave_status": "verified",
+        "kind": "identity"
+      }
+    },
+    {
+      "pitchlens_field": "players.height_cm",
+      "field": "height_cm",
+      "section": "players",
+      "fmsave_class": "Player",
+      "fmsave_field": "height_cm",
+      "kind": "identity",
+      "fmsave_status": "unconfirmed",
+      "status": "unconfirmed",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "missing": 0,
+        "rate": 1.0,
+        "fmsave_status": "unconfirmed",
+        "kind": "identity"
+      }
+    },
+    {
+      "pitchlens_field": "players.club_uid",
+      "field": "club_uid",
+      "section": "players",
+      "fmsave_class": "Player",
+      "fmsave_field": "club_uid",
+      "kind": "context",
+      "fmsave_status": "unconfirmed",
+      "status": "unconfirmed",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 2,
+        "missing": 2,
+        "rate": 0.5,
+        "fmsave_status": "unconfirmed",
+        "kind": "context"
+      }
+    },
+    {
+      "pitchlens_field": "players.club_name",
+      "field": "club_name",
+      "section": "players",
+      "fmsave_class": "Player",
+      "fmsave_field": "club_name",
+      "kind": "context",
+      "fmsave_status": "unconfirmed",
+      "status": "unconfirmed",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 2,
+        "missing": 2,
+        "rate": 0.5,
+        "fmsave_status": "unconfirmed",
+        "kind": "context"
+      }
+    },
+    {
+      "pitchlens_field": "players.club_short_name",
+      "field": "club_short_name",
+      "section": "players",
+      "fmsave_class": "Player",
+      "fmsave_field": "club_short_name",
+      "kind": "context",
+      "fmsave_status": "unconfirmed",
+      "status": "unconfirmed",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 2,
+        "missing": 2,
+        "rate": 0.5,
+        "fmsave_status": "unconfirmed",
+        "kind": "context"
+      }
+    },
+    {
+      "pitchlens_field": "players.team_id",
+      "field": "team_id",
+      "section": "players",
+      "fmsave_class": "Player",
+      "fmsave_field": "team_id",
+      "kind": "context",
+      "fmsave_status": "unconfirmed",
+      "status": "unconfirmed",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 2,
+        "missing": 2,
+        "rate": 0.5,
+        "fmsave_status": "unconfirmed",
+        "kind": "context"
+      }
+    },
+    {
+      "pitchlens_field": "players.club_join_date",
+      "field": "club_join_date",
+      "section": "players",
+      "fmsave_class": "Player",
+      "fmsave_field": "club_join_date",
+      "kind": "context",
+      "fmsave_status": "unconfirmed",
+      "status": "unconfirmed",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "missing": 0,
+        "rate": 1.0,
+        "fmsave_status": "unconfirmed",
+        "kind": "context"
+      }
+    },
+    {
+      "pitchlens_field": "players.ability.current",
+      "field": "ability.current",
+      "section": "players",
+      "fmsave_class": "Ability",
+      "fmsave_field": "current",
+      "kind": "ability",
+      "fmsave_status": "unconfirmed",
+      "status": "unconfirmed",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "missing": 0,
+        "rate": 1.0,
+        "fmsave_status": "unconfirmed",
+        "kind": "ability"
+      }
+    },
+    {
+      "pitchlens_field": "players.ability.potential",
+      "field": "ability.potential",
+      "section": "players",
+      "fmsave_class": "Ability",
+      "fmsave_field": "potential",
+      "kind": "ability",
+      "fmsave_status": "unconfirmed",
+      "status": "unconfirmed",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 3,
+        "missing": 1,
+        "rate": 0.75,
+        "fmsave_status": "unconfirmed",
+        "kind": "ability"
+      }
+    },
+    {
+      "pitchlens_field": "players.ability.potential_range_code",
+      "field": "ability.potential_range_code",
+      "section": "players",
+      "fmsave_class": "Ability",
+      "fmsave_field": "potential_range_code",
+      "kind": "ability",
+      "fmsave_status": "unconfirmed",
+      "status": "unconfirmed",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 1,
+        "missing": 3,
+        "rate": 0.25,
+        "fmsave_status": "unconfirmed",
+        "kind": "ability"
+      }
+    },
+    {
+      "pitchlens_field": "players.reputation.current",
+      "field": "reputation.current",
+      "section": "players",
+      "fmsave_class": "Reputation",
+      "fmsave_field": "current",
+      "kind": "context",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "missing": 0,
+        "rate": 1.0,
+        "fmsave_status": "verified",
+        "kind": "context"
+      }
+    },
+    {
+      "pitchlens_field": "players.reputation.world",
+      "field": "reputation.world",
+      "section": "players",
+      "fmsave_class": "Reputation",
+      "fmsave_field": "world",
+      "kind": "context",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "missing": 0,
+        "rate": 1.0,
+        "fmsave_status": "verified",
+        "kind": "context"
+      }
+    },
+    {
+      "pitchlens_field": "players.positions.natural",
+      "field": "positions.natural",
+      "section": "players",
+      "fmsave_class": "Player",
+      "fmsave_field": "natural_positions",
+      "kind": "position",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "missing": 0,
+        "rate": 1.0,
+        "fmsave_status": "verified",
+        "kind": "position"
+      }
+    },
+    {
+      "pitchlens_field": "players.positions.accomplished",
+      "field": "positions.accomplished",
+      "section": "players",
+      "fmsave_class": "Player",
+      "fmsave_field": "accomplished_positions",
+      "kind": "position",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "missing": 0,
+        "rate": 1.0,
+        "fmsave_status": "verified",
+        "kind": "position"
+      }
+    },
+    {
+      "pitchlens_field": "players.positions.group",
+      "field": "positions.group",
+      "section": "players",
+      "fmsave_class": "Player",
+      "fmsave_field": "natural_positions",
+      "kind": "position",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "missing": 0,
+        "rate": 1.0,
+        "fmsave_status": "verified",
+        "kind": "position"
+      }
+    },
+    {
+      "pitchlens_field": "players.left_foot",
+      "field": "left_foot",
+      "section": "players",
+      "fmsave_class": "Player",
+      "fmsave_field": "left_foot",
+      "kind": "attribute",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "missing": 0,
+        "rate": 1.0,
+        "fmsave_status": "verified",
+        "kind": "attribute"
+      }
+    },
+    {
+      "pitchlens_field": "players.right_foot",
+      "field": "right_foot",
+      "section": "players",
+      "fmsave_class": "Player",
+      "fmsave_field": "right_foot",
+      "kind": "attribute",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "missing": 0,
+        "rate": 1.0,
+        "fmsave_status": "verified",
+        "kind": "attribute"
+      }
+    },
+    {
+      "pitchlens_field": "players.morale",
+      "field": "morale",
+      "section": "players",
+      "fmsave_class": "Player",
+      "fmsave_field": "morale",
+      "kind": "context",
+      "fmsave_status": "unconfirmed",
+      "status": "missing",
+      "reason": "observed absent in every record of the run",
+      "observed": {
+        "present": 0,
+        "missing": 4,
+        "rate": 0.0,
+        "fmsave_status": "unconfirmed",
+        "kind": "context"
+      }
+    },
+    {
+      "pitchlens_field": "players.raw_condition",
+      "field": "raw_condition",
+      "section": "players",
+      "fmsave_class": "Player",
+      "fmsave_field": "raw_condition",
+      "kind": "context",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "missing": 0,
+        "rate": 1.0,
+        "fmsave_status": "verified",
+        "kind": "context"
+      }
+    },
+    {
+      "pitchlens_field": "players.raw_match_sharpness",
+      "field": "raw_match_sharpness",
+      "section": "players",
+      "fmsave_class": "Player",
+      "fmsave_field": "raw_match_sharpness",
+      "kind": "context",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "missing": 0,
+        "rate": 1.0,
+        "fmsave_status": "verified",
+        "kind": "context"
+      }
+    },
+    {
+      "pitchlens_field": "players.transfer_value",
+      "field": "transfer_value",
+      "section": "players",
+      "fmsave_class": "Player",
+      "fmsave_field": "transfer_value",
+      "kind": "context",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 1,
+        "missing": 3,
+        "rate": 0.25,
+        "fmsave_status": "verified",
+        "kind": "context"
+      }
+    },
+    {
+      "pitchlens_field": "players.transfer_value_state",
+      "field": "transfer_value_state",
+      "section": "players",
+      "fmsave_class": "Player",
+      "fmsave_field": "transfer_value_state",
+      "kind": "context",
+      "fmsave_status": "unconfirmed",
+      "status": "unconfirmed",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "missing": 0,
+        "rate": 1.0,
+        "fmsave_status": "unconfirmed",
+        "kind": "context"
+      }
+    },
+    {
+      "pitchlens_field": "players.traits",
+      "field": "traits",
+      "section": "players",
+      "fmsave_class": "Player",
+      "fmsave_field": "traits",
+      "kind": "context",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 1,
+        "missing": 3,
+        "rate": 0.25,
+        "fmsave_status": "verified",
+        "kind": "context"
+      }
+    },
+    {
+      "pitchlens_field": "players.on_loan",
+      "field": "on_loan",
+      "section": "players",
+      "fmsave_class": "Player",
+      "fmsave_field": "on_loan",
+      "kind": "context",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 2,
+        "missing": 2,
+        "rate": 0.5,
+        "fmsave_status": "verified",
+        "kind": "context"
+      }
+    },
+    {
+      "pitchlens_field": "players.loan_parent_club_name",
+      "field": "loan_parent_club_name",
+      "section": "players",
+      "fmsave_class": "Player",
+      "fmsave_field": "loan_parent_club_name",
+      "kind": "context",
+      "fmsave_status": "unconfirmed",
+      "status": "missing",
+      "reason": "observed absent in every record of the run",
+      "observed": {
+        "present": 0,
+        "missing": 4,
+        "rate": 0.0,
+        "fmsave_status": "unconfirmed",
+        "kind": "context"
+      }
+    },
+    {
+      "pitchlens_field": "players.loan_start",
+      "field": "loan_start",
+      "section": "players",
+      "fmsave_class": "Player",
+      "fmsave_field": "loan_start",
+      "kind": "context",
+      "fmsave_status": "verified",
+      "status": "missing",
+      "reason": "observed absent in every record of the run",
+      "observed": {
+        "present": 0,
+        "missing": 4,
+        "rate": 0.0,
+        "fmsave_status": "verified",
+        "kind": "context"
+      }
+    },
+    {
+      "pitchlens_field": "players.loan_end",
+      "field": "loan_end",
+      "section": "players",
+      "fmsave_class": "Player",
+      "fmsave_field": "loan_end",
+      "kind": "context",
+      "fmsave_status": "verified",
+      "status": "missing",
+      "reason": "observed absent in every record of the run",
+      "observed": {
+        "present": 0,
+        "missing": 4,
+        "rate": 0.0,
+        "fmsave_status": "verified",
+        "kind": "context"
+      }
+    },
+    {
+      "pitchlens_field": "players.suspensions_count",
+      "field": "suspensions_count",
+      "section": "players",
+      "fmsave_class": "Player",
+      "fmsave_field": "suspensions",
+      "kind": "context",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "missing": 0,
+        "rate": 1.0,
+        "fmsave_status": "verified",
+        "kind": "context"
+      }
+    },
+    {
+      "pitchlens_field": "players.contract.club_name",
+      "field": "contract.club_name",
+      "section": "players",
+      "fmsave_class": "Contract",
+      "fmsave_field": "club_name",
+      "kind": "contract",
+      "fmsave_status": "unconfirmed",
+      "status": "unconfirmed",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 3,
+        "missing": 1,
+        "rate": 0.75,
+        "fmsave_status": "unconfirmed",
+        "kind": "contract"
+      }
+    },
+    {
+      "pitchlens_field": "players.contract.wage",
+      "field": "contract.wage",
+      "section": "players",
+      "fmsave_class": "Contract",
+      "fmsave_field": "wage",
+      "kind": "contract",
+      "fmsave_status": "unconfirmed",
+      "status": "unconfirmed",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 3,
+        "missing": 1,
+        "rate": 0.75,
+        "fmsave_status": "unconfirmed",
+        "kind": "contract"
+      }
+    },
+    {
+      "pitchlens_field": "players.contract.start",
+      "field": "contract.start",
+      "section": "players",
+      "fmsave_class": "Contract",
+      "fmsave_field": "start",
+      "kind": "contract",
+      "fmsave_status": "unconfirmed",
+      "status": "unconfirmed",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "missing": 0,
+        "rate": 1.0,
+        "fmsave_status": "unconfirmed",
+        "kind": "contract"
+      }
+    },
+    {
+      "pitchlens_field": "players.contract.end",
+      "field": "contract.end",
+      "section": "players",
+      "fmsave_class": "Contract",
+      "fmsave_field": "end",
+      "kind": "contract",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 2,
+        "missing": 2,
+        "rate": 0.5,
+        "fmsave_status": "verified",
+        "kind": "contract"
+      }
+    },
+    {
+      "pitchlens_field": "players.contract.squad_status",
+      "field": "contract.squad_status",
+      "section": "players",
+      "fmsave_class": "Contract",
+      "fmsave_field": "squad_status",
+      "kind": "contract",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 2,
+        "missing": 2,
+        "rate": 0.5,
+        "fmsave_status": "verified",
+        "kind": "contract"
+      }
+    },
+    {
+      "pitchlens_field": "players.contract.kind",
+      "field": "contract.kind",
+      "section": "players",
+      "fmsave_class": "Contract",
+      "fmsave_field": "kind",
+      "kind": "contract",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 2,
+        "missing": 2,
+        "rate": 0.5,
+        "fmsave_status": "verified",
+        "kind": "contract"
+      }
+    },
+    {
+      "pitchlens_field": "players.contract.clauses_count",
+      "field": "contract.clauses_count",
+      "section": "players",
+      "fmsave_class": "Contract",
+      "fmsave_field": "clauses",
+      "kind": "contract",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "missing": 0,
+        "rate": 1.0,
+        "fmsave_status": "verified",
+        "kind": "contract"
+      }
+    },
+    {
+      "pitchlens_field": "players.personality.adaptability",
+      "field": "personality.adaptability",
+      "section": "players",
+      "fmsave_class": "Personality",
+      "fmsave_field": "adaptability",
+      "kind": "personality",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "missing": 0,
+        "rate": 1.0,
+        "fmsave_status": "verified",
+        "kind": "personality"
+      }
+    },
+    {
+      "pitchlens_field": "players.personality.ambition",
+      "field": "personality.ambition",
+      "section": "players",
+      "fmsave_class": "Personality",
+      "fmsave_field": "ambition",
+      "kind": "personality",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "missing": 0,
+        "rate": 1.0,
+        "fmsave_status": "verified",
+        "kind": "personality"
+      }
+    },
+    {
+      "pitchlens_field": "players.personality.loyalty",
+      "field": "personality.loyalty",
+      "section": "players",
+      "fmsave_class": "Personality",
+      "fmsave_field": "loyalty",
+      "kind": "personality",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "missing": 0,
+        "rate": 1.0,
+        "fmsave_status": "verified",
+        "kind": "personality"
+      }
+    },
+    {
+      "pitchlens_field": "players.personality.professionalism",
+      "field": "personality.professionalism",
+      "section": "players",
+      "fmsave_class": "Personality",
+      "fmsave_field": "professionalism",
+      "kind": "personality",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "missing": 0,
+        "rate": 1.0,
+        "fmsave_status": "verified",
+        "kind": "personality"
+      }
+    },
+    {
+      "pitchlens_field": "players.personality.temperament",
+      "field": "personality.temperament",
+      "section": "players",
+      "fmsave_class": "Personality",
+      "fmsave_field": "temperament",
+      "kind": "personality",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "missing": 0,
+        "rate": 1.0,
+        "fmsave_status": "verified",
+        "kind": "personality"
+      }
+    },
+    {
+      "pitchlens_field": "clubs.uid",
+      "field": "uid",
+      "section": "clubs",
+      "fmsave_class": "Club",
+      "fmsave_field": "uid",
+      "kind": "club",
+      "fmsave_status": "unconfirmed",
+      "status": "unconfirmed",
+      "reason": "fmsave field registry",
+      "observed": {
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "clubs.unique_id",
+      "field": "unique_id",
+      "section": "clubs",
+      "fmsave_class": "Club",
+      "fmsave_field": "unique_id",
+      "kind": "club",
+      "fmsave_status": "unconfirmed",
+      "status": "unconfirmed",
+      "reason": "fmsave field registry",
+      "observed": {
+        "rate": 0.3333
+      }
+    },
+    {
+      "pitchlens_field": "clubs.name",
+      "field": "name",
+      "section": "clubs",
+      "fmsave_class": "Club",
+      "fmsave_field": "name",
+      "kind": "club",
+      "fmsave_status": "unconfirmed",
+      "status": "unconfirmed",
+      "reason": "fmsave field registry",
+      "observed": {
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "clubs.short_name",
+      "field": "short_name",
+      "section": "clubs",
+      "fmsave_class": "Club",
+      "fmsave_field": "short_name",
+      "kind": "club",
+      "fmsave_status": "unconfirmed",
+      "status": "unconfirmed",
+      "reason": "fmsave field registry",
+      "observed": {
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "clubs.nation_id",
+      "field": "nation_id",
+      "section": "clubs",
+      "fmsave_class": "Club",
+      "fmsave_field": "nation_id",
+      "kind": "club",
+      "fmsave_status": "unconfirmed",
+      "status": "unconfirmed",
+      "reason": "fmsave field registry",
+      "observed": {
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "clubs.fa_nation_id",
+      "field": "fa_nation_id",
+      "section": "clubs",
+      "fmsave_class": "Club",
+      "fmsave_field": "fa_nation_id",
+      "kind": "club",
+      "fmsave_status": "unconfirmed",
+      "status": "unconfirmed",
+      "reason": "fmsave field registry",
+      "observed": {
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "clubs.city_id",
+      "field": "city_id",
+      "section": "clubs",
+      "fmsave_class": "Club",
+      "fmsave_field": "city_id",
+      "kind": "club",
+      "fmsave_status": "unconfirmed",
+      "status": "unconfirmed",
+      "reason": "fmsave field registry",
+      "observed": {
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "clubs.reputation",
+      "field": "reputation",
+      "section": "clubs",
+      "fmsave_class": "Club",
+      "fmsave_field": "reputation",
+      "kind": "club",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "rate": 0.6667
+      }
+    },
+    {
+      "pitchlens_field": "clubs.last_league_position",
+      "field": "last_league_position",
+      "section": "clubs",
+      "fmsave_class": "Club",
+      "fmsave_field": "last_league_position",
+      "kind": "club",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "rate": 0.6667
+      }
+    },
+    {
+      "pitchlens_field": "clubs.teams_count",
+      "field": "teams_count",
+      "section": "clubs",
+      "fmsave_class": "Club",
+      "fmsave_field": "teams",
+      "kind": "club",
+      "fmsave_status": "unconfirmed",
+      "status": "unconfirmed",
+      "reason": "fmsave field registry",
+      "observed": {
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "clubs.parent_club_uid",
+      "field": "parent_club_uid",
+      "section": "clubs",
+      "fmsave_class": "Club",
+      "fmsave_field": "parent_club_uid",
+      "kind": "club",
+      "fmsave_status": "unconfirmed",
+      "status": "missing",
+      "reason": "observed absent in every record of the run",
+      "observed": {
+        "rate": 0.0
+      }
+    },
+    {
+      "pitchlens_field": "clubs.parent_club_name",
+      "field": "parent_club_name",
+      "section": "clubs",
+      "fmsave_class": "Club",
+      "fmsave_field": "parent_club_name",
+      "kind": "club",
+      "fmsave_status": "unconfirmed",
+      "status": "missing",
+      "reason": "observed absent in every record of the run",
+      "observed": {
+        "rate": 0.0
+      }
+    },
+    {
+      "pitchlens_field": "clubs.gender",
+      "field": "gender",
+      "section": "clubs",
+      "fmsave_class": "Club",
+      "fmsave_field": "gender",
+      "kind": "club",
+      "fmsave_status": "unconfirmed",
+      "status": "unconfirmed",
+      "reason": "fmsave field registry",
+      "observed": {
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "contracts.player_uid",
+      "field": "player_uid",
+      "section": "contracts",
+      "fmsave_class": "Contract",
+      "fmsave_field": "player_uid",
+      "kind": "contract",
+      "fmsave_status": "unconfirmed",
+      "status": "unconfirmed",
+      "reason": "fmsave field registry",
+      "observed": {
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "contracts.player_name",
+      "field": "player_name",
+      "section": "contracts",
+      "fmsave_class": "Contract",
+      "fmsave_field": "player_name",
+      "kind": "contract",
+      "fmsave_status": "unconfirmed",
+      "status": "unconfirmed",
+      "reason": "fmsave field registry",
+      "observed": {
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "contracts.club_uid",
+      "field": "club_uid",
+      "section": "contracts",
+      "fmsave_class": "Contract",
+      "fmsave_field": "club_uid",
+      "kind": "contract",
+      "fmsave_status": "unconfirmed",
+      "status": "unconfirmed",
+      "reason": "fmsave field registry",
+      "observed": {
+        "rate": 0.75
+      }
+    },
+    {
+      "pitchlens_field": "contracts.club_name",
+      "field": "club_name",
+      "section": "contracts",
+      "fmsave_class": "Contract",
+      "fmsave_field": "club_name",
+      "kind": "contract",
+      "fmsave_status": "unconfirmed",
+      "status": "unconfirmed",
+      "reason": "fmsave field registry",
+      "observed": {
+        "rate": 0.75
+      }
+    },
+    {
+      "pitchlens_field": "contracts.team_id",
+      "field": "team_id",
+      "section": "contracts",
+      "fmsave_class": "Contract",
+      "fmsave_field": "team_id",
+      "kind": "contract",
+      "fmsave_status": "unconfirmed",
+      "status": "unconfirmed",
+      "reason": "fmsave field registry",
+      "observed": {
+        "rate": 0.75
+      }
+    },
+    {
+      "pitchlens_field": "contracts.wage",
+      "field": "wage",
+      "section": "contracts",
+      "fmsave_class": "Contract",
+      "fmsave_field": "wage",
+      "kind": "contract",
+      "fmsave_status": "unconfirmed",
+      "status": "unconfirmed",
+      "reason": "fmsave field registry",
+      "observed": {
+        "rate": 0.75
+      }
+    },
+    {
+      "pitchlens_field": "contracts.start",
+      "field": "start",
+      "section": "contracts",
+      "fmsave_class": "Contract",
+      "fmsave_field": "start",
+      "kind": "contract",
+      "fmsave_status": "unconfirmed",
+      "status": "unconfirmed",
+      "reason": "fmsave field registry",
+      "observed": {
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "contracts.end",
+      "field": "end",
+      "section": "contracts",
+      "fmsave_class": "Contract",
+      "fmsave_field": "end",
+      "kind": "contract",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "rate": 0.5
+      }
+    },
+    {
+      "pitchlens_field": "contracts.end_source",
+      "field": "end_source",
+      "section": "contracts",
+      "fmsave_class": "Contract",
+      "fmsave_field": "end_source",
+      "kind": "contract",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "contracts.squad_status",
+      "field": "squad_status",
+      "section": "contracts",
+      "fmsave_class": "Contract",
+      "fmsave_field": "squad_status",
+      "kind": "contract",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "rate": 0.5
+      }
+    },
+    {
+      "pitchlens_field": "contracts.kind",
+      "field": "kind",
+      "section": "contracts",
+      "fmsave_class": "Contract",
+      "fmsave_field": "kind",
+      "kind": "contract",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "rate": 0.5
+      }
+    },
+    {
+      "pitchlens_field": "contracts.clauses_count",
+      "field": "clauses_count",
+      "section": "contracts",
+      "fmsave_class": "Contract",
+      "fmsave_field": "clauses",
+      "kind": "contract",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "contracts.on_loan",
+      "field": "on_loan",
+      "section": "contracts",
+      "fmsave_class": "Contract",
+      "fmsave_field": "on_loan",
+      "kind": "contract",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "rate": 0.5
+      }
+    },
+    {
+      "pitchlens_field": "contracts.loan_start",
+      "field": "loan_start",
+      "section": "contracts",
+      "fmsave_class": "Contract",
+      "fmsave_field": "loan_start",
+      "kind": "contract",
+      "fmsave_status": "verified",
+      "status": "missing",
+      "reason": "observed absent in every record of the run",
+      "observed": {
+        "rate": 0.0
+      }
+    },
+    {
+      "pitchlens_field": "contracts.loan_end",
+      "field": "loan_end",
+      "section": "contracts",
+      "fmsave_class": "Contract",
+      "fmsave_field": "loan_end",
+      "kind": "contract",
+      "fmsave_status": "verified",
+      "status": "missing",
+      "reason": "observed absent in every record of the run",
+      "observed": {
+        "rate": 0.0
+      }
+    },
+    {
+      "pitchlens_field": "contracts.chain_length",
+      "field": "chain_length",
+      "section": "contracts",
+      "fmsave_class": "Contract",
+      "fmsave_field": "chain",
+      "kind": "contract",
+      "fmsave_status": "unconfirmed",
+      "status": "unconfirmed",
+      "reason": "fmsave field registry",
+      "observed": {
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.crossing",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "crossing",
+      "kind": "attribute",
+      "attribute_group": "technical",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.dribbling",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "dribbling",
+      "kind": "attribute",
+      "attribute_group": "technical",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.finishing",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "finishing",
+      "kind": "attribute",
+      "attribute_group": "technical",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.heading",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "heading",
+      "kind": "attribute",
+      "attribute_group": "technical",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.long_shots",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "long_shots",
+      "kind": "attribute",
+      "attribute_group": "technical",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.marking",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "marking",
+      "kind": "attribute",
+      "attribute_group": "technical",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.off_the_ball",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "off_the_ball",
+      "kind": "attribute",
+      "attribute_group": "technical",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.passing",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "passing",
+      "kind": "attribute",
+      "attribute_group": "technical",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.penalty_taking",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "penalty_taking",
+      "kind": "attribute",
+      "attribute_group": "technical",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.tackling",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "tackling",
+      "kind": "attribute",
+      "attribute_group": "technical",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.first_touch",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "first_touch",
+      "kind": "attribute",
+      "attribute_group": "technical",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.technique",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "technique",
+      "kind": "attribute",
+      "attribute_group": "technical",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.corners",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "corners",
+      "kind": "attribute",
+      "attribute_group": "technical",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.free_kick_taking",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "free_kick_taking",
+      "kind": "attribute",
+      "attribute_group": "technical",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.long_throws",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "long_throws",
+      "kind": "attribute",
+      "attribute_group": "technical",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.handling",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "handling",
+      "kind": "attribute",
+      "attribute_group": "goalkeeping",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.aerial_reach",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "aerial_reach",
+      "kind": "attribute",
+      "attribute_group": "goalkeeping",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.command_of_area",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "command_of_area",
+      "kind": "attribute",
+      "attribute_group": "goalkeeping",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.communication",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "communication",
+      "kind": "attribute",
+      "attribute_group": "goalkeeping",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.kicking",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "kicking",
+      "kind": "attribute",
+      "attribute_group": "goalkeeping",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.throwing",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "throwing",
+      "kind": "attribute",
+      "attribute_group": "goalkeeping",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.one_on_ones",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "one_on_ones",
+      "kind": "attribute",
+      "attribute_group": "goalkeeping",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.reflexes",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "reflexes",
+      "kind": "attribute",
+      "attribute_group": "goalkeeping",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.eccentricity",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "eccentricity",
+      "kind": "attribute",
+      "attribute_group": "goalkeeping",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.rushing_out",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "rushing_out",
+      "kind": "attribute",
+      "attribute_group": "goalkeeping",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.punching",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "punching",
+      "kind": "attribute",
+      "attribute_group": "goalkeeping",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.vision",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "vision",
+      "kind": "attribute",
+      "attribute_group": "mental",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.anticipation",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "anticipation",
+      "kind": "attribute",
+      "attribute_group": "mental",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.decisions",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "decisions",
+      "kind": "attribute",
+      "attribute_group": "mental",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.positioning",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "positioning",
+      "kind": "attribute",
+      "attribute_group": "mental",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.flair",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "flair",
+      "kind": "attribute",
+      "attribute_group": "mental",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.teamwork",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "teamwork",
+      "kind": "attribute",
+      "attribute_group": "mental",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.work_rate",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "work_rate",
+      "kind": "attribute",
+      "attribute_group": "mental",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.leadership",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "leadership",
+      "kind": "attribute",
+      "attribute_group": "mental",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.bravery",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "bravery",
+      "kind": "attribute",
+      "attribute_group": "mental",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.aggression",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "aggression",
+      "kind": "attribute",
+      "attribute_group": "mental",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.determination",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "determination",
+      "kind": "attribute",
+      "attribute_group": "mental",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.composure",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "composure",
+      "kind": "attribute",
+      "attribute_group": "mental",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.concentration",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "concentration",
+      "kind": "attribute",
+      "attribute_group": "mental",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.acceleration",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "acceleration",
+      "kind": "attribute",
+      "attribute_group": "physical",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.strength",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "strength",
+      "kind": "attribute",
+      "attribute_group": "physical",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.stamina",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "stamina",
+      "kind": "attribute",
+      "attribute_group": "physical",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.pace",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "pace",
+      "kind": "attribute",
+      "attribute_group": "physical",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.jumping_reach",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "jumping_reach",
+      "kind": "attribute",
+      "attribute_group": "physical",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.balance",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "balance",
+      "kind": "attribute",
+      "attribute_group": "physical",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.agility",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "agility",
+      "kind": "attribute",
+      "attribute_group": "physical",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.natural_fitness",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "natural_fitness",
+      "kind": "attribute",
+      "attribute_group": "physical",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.dirtiness",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "dirtiness",
+      "kind": "attribute",
+      "attribute_group": "hidden",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.consistency",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "consistency",
+      "kind": "attribute",
+      "attribute_group": "hidden",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.important_matches",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "important_matches",
+      "kind": "attribute",
+      "attribute_group": "hidden",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.injury_proneness",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "injury_proneness",
+      "kind": "attribute",
+      "attribute_group": "hidden",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    {
+      "pitchlens_field": "attributes.versatility",
+      "section": "players",
+      "fmsave_class": "Attributes",
+      "fmsave_field": "versatility",
+      "kind": "attribute",
+      "attribute_group": "hidden",
+      "fmsave_status": "verified",
+      "status": "verified",
+      "reason": "fmsave field registry",
+      "observed": {
+        "present": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    }
+  ],
+  "fmsave_registry": {
+    "Player": {
+      "uid": {
+        "status": "unconfirmed",
+        "annotation": "int"
+      },
+      "unique_id": {
+        "status": "unconfirmed",
+        "annotation": "int | None"
+      },
+      "name": {
+        "status": "unconfirmed",
+        "annotation": "str | None"
+      },
+      "first_name": {
+        "status": "unconfirmed",
+        "annotation": "str | None"
+      },
+      "last_name": {
+        "status": "unconfirmed",
+        "annotation": "str | None"
+      },
+      "common_name": {
+        "status": "unconfirmed",
+        "annotation": "str | None"
+      },
+      "full_name": {
+        "status": "unconfirmed",
+        "annotation": "str | None"
+      },
+      "legal_name": {
+        "status": "unconfirmed",
+        "annotation": "str | None"
+      },
+      "birth_date": {
+        "status": "unconfirmed",
+        "annotation": "date | None"
+      },
+      "age": {
+        "status": "unconfirmed",
+        "annotation": "int | None"
+      },
+      "nation_id": {
+        "status": "unconfirmed",
+        "annotation": "int | None"
+      },
+      "second_nation_ids": {
+        "status": "verified",
+        "annotation": "tuple[int, ...]"
+      },
+      "home_grown_nation_ids": {
+        "status": "verified",
+        "annotation": "tuple[int, ...]"
+      },
+      "home_grown_club_uids": {
+        "status": "unconfirmed",
+        "annotation": "tuple[int | None, ...]"
+      },
+      "home_grown_club_names": {
+        "status": "unconfirmed",
+        "annotation": "tuple[str | None, ...]"
+      },
+      "height_cm": {
+        "status": "unconfirmed",
+        "annotation": "int"
+      },
+      "ability": {
+        "status": "unregistered",
+        "annotation": "Ability"
+      },
+      "reputation": {
+        "status": "unregistered",
+        "annotation": "Reputation"
+      },
+      "club_uid": {
+        "status": "unconfirmed",
+        "annotation": "int | None"
+      },
+      "club_name": {
+        "status": "unconfirmed",
+        "annotation": "str | None"
+      },
+      "club_short_name": {
+        "status": "unconfirmed",
+        "annotation": "str | None"
+      },
+      "club_nation_id": {
+        "status": "unconfirmed",
+        "annotation": "int | None"
+      },
+      "club_fa_nation_id": {
+        "status": "unconfirmed",
+        "annotation": "int | None"
+      },
+      "club_reputation": {
+        "status": "verified",
+        "annotation": "int | None"
+      },
+      "club_last_league_position": {
+        "status": "verified",
+        "annotation": "int | None"
+      },
+      "team_id": {
+        "status": "unconfirmed",
+        "annotation": "int | None"
+      },
+      "team_slot": {
+        "status": "unconfirmed",
+        "annotation": "int | None"
+      },
+      "team_club_uid": {
+        "status": "unconfirmed",
+        "annotation": "int | None"
+      },
+      "team_club_name": {
+        "status": "unconfirmed",
+        "annotation": "str | None"
+      },
+      "club_join_date": {
+        "status": "unconfirmed",
+        "annotation": "date | None"
+      },
+      "natural_positions": {
+        "status": "verified",
+        "annotation": "tuple[str, ...]"
+      },
+      "accomplished_positions": {
+        "status": "verified",
+        "annotation": "tuple[str, ...]"
+      },
+      "personality": {
+        "status": "unregistered",
+        "annotation": "Personality | None"
+      },
+      "attributes": {
+        "status": "unregistered",
+        "annotation": "Attributes"
+      },
+      "raw_attributes": {
+        "status": "unregistered",
+        "annotation": "Attributes"
+      },
+      "left_foot": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "right_foot": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "raw_left_foot": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "raw_right_foot": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "positions": {
+        "status": "unregistered",
+        "annotation": "Positions"
+      },
+      "transfer_value": {
+        "status": "verified",
+        "annotation": "int | None"
+      },
+      "transfer_value_state": {
+        "status": "unconfirmed",
+        "annotation": "TransferValueState"
+      },
+      "raw_condition": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "raw_match_sharpness": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "traits": {
+        "status": "verified",
+        "annotation": "tuple[CodedValue[Trait], ...]"
+      },
+      "trait_bits": {
+        "status": "verified",
+        "annotation": "int | None"
+      },
+      "on_loan": {
+        "status": "verified",
+        "annotation": "bool | None"
+      },
+      "loan_parent_club_uid": {
+        "status": "unconfirmed",
+        "annotation": "int | None"
+      },
+      "loan_parent_club_name": {
+        "status": "unconfirmed",
+        "annotation": "str | None"
+      },
+      "loan_start": {
+        "status": "verified",
+        "annotation": "date | None"
+      },
+      "loan_end": {
+        "status": "verified",
+        "annotation": "date | None"
+      },
+      "contract": {
+        "status": "unregistered",
+        "annotation": "Contract | None"
+      },
+      "suspensions": {
+        "status": "verified",
+        "annotation": "tuple[PlayerSuspension, ...] | None"
+      },
+      "raw_morale": {
+        "status": "unconfirmed",
+        "annotation": "int | None"
+      }
+    },
+    "Club": {
+      "uid": {
+        "status": "unconfirmed",
+        "annotation": "int"
+      },
+      "name": {
+        "status": "unconfirmed",
+        "annotation": "str"
+      },
+      "short_name": {
+        "status": "unconfirmed",
+        "annotation": "str"
+      },
+      "nation_id": {
+        "status": "unconfirmed",
+        "annotation": "int | None"
+      },
+      "fa_nation_id": {
+        "status": "unconfirmed",
+        "annotation": "int"
+      },
+      "city_id": {
+        "status": "unconfirmed",
+        "annotation": "int | None"
+      },
+      "teams": {
+        "status": "unconfirmed",
+        "annotation": "tuple[Team, ...]"
+      },
+      "parent_club_uid": {
+        "status": "unconfirmed",
+        "annotation": "int | None"
+      },
+      "parent_club_name": {
+        "status": "unconfirmed",
+        "annotation": "str | None"
+      },
+      "reputation": {
+        "status": "verified",
+        "annotation": "int | None"
+      },
+      "last_league_position": {
+        "status": "verified",
+        "annotation": "int | None"
+      },
+      "unique_id": {
+        "status": "unconfirmed",
+        "annotation": "int | None"
+      },
+      "gender": {
+        "status": "unconfirmed",
+        "annotation": "CodedValue[ClubGender] | None"
+      }
+    },
+    "Contract": {
+      "player_uid": {
+        "status": "unconfirmed",
+        "annotation": "int"
+      },
+      "player_name": {
+        "status": "unconfirmed",
+        "annotation": "str | None"
+      },
+      "club_uid": {
+        "status": "unconfirmed",
+        "annotation": "int | None"
+      },
+      "club_name": {
+        "status": "unconfirmed",
+        "annotation": "str | None"
+      },
+      "team_id": {
+        "status": "unconfirmed",
+        "annotation": "int | None"
+      },
+      "wage": {
+        "status": "unconfirmed",
+        "annotation": "int | None"
+      },
+      "start": {
+        "status": "unconfirmed",
+        "annotation": "date | None"
+      },
+      "end": {
+        "status": "verified",
+        "annotation": "date | None"
+      },
+      "end_source": {
+        "status": "verified",
+        "annotation": "ContractEndSource"
+      },
+      "squad_status": {
+        "status": "verified",
+        "annotation": "CodedValue[SquadStatus] | None"
+      },
+      "kind": {
+        "status": "verified",
+        "annotation": "CodedValue[ContractType] | None"
+      },
+      "clauses": {
+        "status": "verified",
+        "annotation": "tuple[Clause, ...]"
+      },
+      "on_loan": {
+        "status": "verified",
+        "annotation": "bool | None"
+      },
+      "loan_parent_club_uid": {
+        "status": "unconfirmed",
+        "annotation": "int | None"
+      },
+      "loan_parent_club_name": {
+        "status": "unconfirmed",
+        "annotation": "str | None"
+      },
+      "loan_start": {
+        "status": "verified",
+        "annotation": "date | None"
+      },
+      "loan_end": {
+        "status": "verified",
+        "annotation": "date | None"
+      },
+      "event_count": {
+        "status": "unconfirmed",
+        "annotation": "int | None"
+      },
+      "chain": {
+        "status": "unconfirmed",
+        "annotation": "tuple[ContractChainEntry, ...]"
+      },
+      "chain_club_uids": {
+        "status": "unconfirmed",
+        "annotation": "tuple[int | None, ...]"
+      },
+      "chain_club_names": {
+        "status": "unconfirmed",
+        "annotation": "tuple[str | None, ...]"
+      },
+      "chain_club_uids_with_terms": {
+        "status": "unconfirmed",
+        "annotation": "tuple[int, ...]"
+      },
+      "chain_club_names_with_terms": {
+        "status": "unconfirmed",
+        "annotation": "tuple[str | None, ...]"
+      },
+      "unknown": {
+        "status": "unconfirmed",
+        "annotation": "Mapping[str, int]"
+      },
+      "competition_bonuses": {
+        "status": "unconfirmed",
+        "annotation": "tuple[ContractBonus, ...]"
+      },
+      "award_bonuses": {
+        "status": "unconfirmed",
+        "annotation": "tuple[ContractBonus, ...]"
+      }
+    },
+    "Attributes": {
+      "crossing": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "dribbling": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "finishing": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "heading": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "long_shots": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "marking": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "off_the_ball": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "passing": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "penalty_taking": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "tackling": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "vision": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "handling": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "aerial_reach": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "command_of_area": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "communication": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "kicking": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "throwing": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "anticipation": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "decisions": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "one_on_ones": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "positioning": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "reflexes": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "first_touch": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "technique": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "flair": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "corners": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "teamwork": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "work_rate": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "long_throws": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "eccentricity": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "rushing_out": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "punching": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "acceleration": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "free_kick_taking": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "strength": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "stamina": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "pace": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "jumping_reach": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "leadership": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "dirtiness": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "balance": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "bravery": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "consistency": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "aggression": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "agility": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "important_matches": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "injury_proneness": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "versatility": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "natural_fitness": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "determination": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "composure": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "concentration": {
+        "status": "verified",
+        "annotation": "int"
+      }
+    },
+    "Positions": {
+      "gk": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "sw": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "dl": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "dc": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "dr": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "dm": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "ml": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "mc": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "mr": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "aml": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "amc": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "amr": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "stc": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "wbl": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "wbr": {
+        "status": "verified",
+        "annotation": "int"
+      }
+    },
+    "Personality": {
+      "adaptability": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "ambition": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "loyalty": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "pressure": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "professionalism": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "sportsmanship": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "temperament": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "controversy": {
+        "status": "verified",
+        "annotation": "int"
+      }
+    },
+    "Ability": {
+      "current": {
+        "status": "unconfirmed",
+        "annotation": "int"
+      },
+      "potential": {
+        "status": "unconfirmed",
+        "annotation": "int | None"
+      },
+      "potential_range_code": {
+        "status": "unconfirmed",
+        "annotation": "int | None"
+      }
+    },
+    "Reputation": {
+      "bucket": {
+        "status": "unconfirmed",
+        "annotation": "int"
+      },
+      "home": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "current": {
+        "status": "verified",
+        "annotation": "int"
+      },
+      "world": {
+        "status": "verified",
+        "annotation": "int"
+      }
+    },
+    "Team": {
+      "team_id": {
+        "status": "unconfirmed",
+        "annotation": "int"
+      },
+      "slot": {
+        "status": "unconfirmed",
+        "annotation": "int"
+      },
+      "club_uid": {
+        "status": "unconfirmed",
+        "annotation": "int"
+      },
+      "is_affiliate": {
+        "status": "unconfirmed",
+        "annotation": "bool"
+      }
+    }
+  },
+  "known_gaps": [
+    {
+      "gap": "ca/pa",
+      "detail": "Ability.current / Ability.potential 在 fmsave 注册表中为 unconfirmed：结构上可读，语义未在游戏内验证。"
+    },
+    {
+      "gap": "nationality_name",
+      "detail": "存档不存国家名；fmsave 只给 nation_id 与 Nation.database_id，需要外部映射表才能显示国籍名称。"
+    },
+    {
+      "gap": "competition_name",
+      "detail": "存档不存赛事名；fmsave 需要外部 competition_names 映射，否则为 None。"
+    },
+    {
+      "gap": "uid_vs_unique_id",
+      "detail": "Player.uid 是 fmsave 的连接键（其前一条 person 记录的 Unique ID），不是游戏 Unique ID；跨生涯匹配应使用 unique_id，但 unique_id 亦为 unconfirmed。"
+    },
+    {
+      "gap": "contract_chain",
+      "detail": "合同由多条注册记录组装；wage/start/club 为 unconfirmed，只有 end/squad_status/kind/clauses 为 verified。"
+    }
+  ]
+}

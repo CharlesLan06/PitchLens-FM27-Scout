@@ -1,0 +1,4 @@
+# POC 依赖（研究用，不属于正式 backend）
+fmsave>=0.17.0,<0.18
+# 可选：RSS 采样更准确（缺失时 POC 自动回退到 tracemalloc + 峰值估算）
+psutil>=5.9

@@ -1,0 +1,456 @@
+# Benchmark：fmsave 0.17.0 解析 FM 存档（Task 1.5 / 文件 4）
+
+> 本文混排三类证据，每条结论都标了类型，**不得**把模拟结果当真实存档验证：
+>
+> | 类型 | 数据集 |
+> | --- | --- |
+> | **真实 FM27 存档测试** | `D:\Football Manager\Lan Charles-阿斯顿维拉 (v03).fm`（Copy → 解析副本） |
+> | **模拟数据测试** | 上游 `career.py` 生成的 FM26 合成生涯；FM27 元数据存档；损坏/截断/锁定等 12 个错误场景 |
+> | **代码级测试** | fmsave 源码阅读 + 直接调用 API 的隔离探针（`measure_decode.py`、`validate_save` 探针） |
+>
+> 原始证据：`docs/run_report_real_fm27.json`、`docs/data_quality_report.json`、
+> `docs/decode_only_real_fm27.json`、`docs/run_report_fm26_simulated.json`、`docs/error_handling.json`。
+> POC 源码：`backend/tests/poc_parser/`。本文由 `make_benchmark_doc.py` 从上述 JSON 自动渲染。
+
+## 1. 真实存档身份与安全性（真实 FM27 存档测试）
+
+| 项 | 值 |
+| --- | --- |
+| 原存档路径 | `D:\Football Manager\Lan Charles-阿斯顿维拉 (v03).fm` |
+| 文件大小 | 117,663,796 B（约 112.2 MiB） |
+| 原存档最后修改时间 | 2026-12-02 21:02:14（测试前记录） |
+| 原存档属性 | Archive（测试前记录，测试后未变） |
+| SHA-256（测试前） | `65134A1E098367D144D972DB7833BB50AB4AEB9E894F4FB4E3FDAFDC33C1EBE3` |
+| SHA-256（测试后） | `65134A1E098367D144D972DB7833BB50AB4AEB9E894F4FB4E3FDAFDC33C1EBE3` |
+| 原件是否被修改 | **否**（哈希一致，`unchanged=true`） |
+| 副本路径 | `backend/tests/poc_parser/tmp_saves/Lan Charles-阿斯顿维拉 (v03).fm` |
+| 副本 SHA-256 | `65134A1E098367D144D972DB7833BB50AB4AEB9E894F4FB4E3FDAFDC33C1EBE3`（与原件一致） |
+| 解析对象 | 副本再复制出的临时文件；**从未对原件打开写句柄，也未直接解析原件** |
+
+安全性结论：整个流程只对原件执行 `Get-Item`、`Get-FileHash`、`Copy-Item`（读取源），解析和导出都发生在
+`%TEMP%` 下的副本上；测试前后原件 SHA-256、大小、修改时间、属性全部一致。
+
+## 2. 环境（真实 FM27 存档测试）
+
+| 项 | 值 |
+| --- | --- |
+| fmsave | 0.17.0 |
+| Python | 3.12.14（`backend/tests/poc_parser/.venv`） |
+| OS | Windows 11 10.0.26300，AMD64 |
+| 测量方式 | `time.perf_counter()`；`tracemalloc` 峰值 + 25ms 采样 RSS（psutil） |
+| 测试类 | `real`（POC 必须显式 `--test-class real`，结果 JSON 带 `test_class` 字段） |
+
+## 3. 版本 / build 检测（真实 FM27 存档测试）
+
+| 项 | 值 |
+| --- | --- |
+| 游戏 | FM27 |
+| build | `27.1.1+2511875` |
+| build number | 2,511,875 |
+| `known_build` | **false**（fmsave 只为 `27.0.0+2486695` 注册了 layout；该存档是 27.1.x） |
+| 数据库版本 | `27.0.0+0` |
+| 游戏内日期 | 2027-09-23（time slot 0） |
+| 存档名 | Lan Charles-阿斯顿维拉 |
+| section 数 | 80 |
+| 读取结果 | `ok`，捕获 2 条 warning、0 条 error、0 条 optional_error |
+
+实际读到的 warning（两条相同，逐字）：
+
+> copy.fm was saved by FM27 build 27.1.1+2511875, an unverified build: fmsave 0.17.0 has no full set of layouts for it. It borrows matching layouts from 27.0.0+2486695 where it has no build-specific layout, and tries an available FM27 layout when the schema differs. Readers warn about failed checks by default. Please report problems at https://github.com/rhiever/fmsave/issues. FM27 coverage: structural checks are not semantic or in-game verification. Run fmsave validate SAVE --json for FM27 field statuses.
+
+解读：27.1.1 有独立 layout 模块（`fm27_27_1_1.py`）但 `KNOWN_BUILDS=()`，fmsave 走 "未验证 build" 路径：
+按 schema 匹配借用 27.0.0 的 layout，结构可解码，但字段语义未在游戏内验证。**这是本存档最重要的风险点**：
+42,347 名球员读出来了，不代表每个字段的含义已被证实。
+
+## 4. 球员 / 俱乐部 / 位置统计（真实 FM27 存档测试）
+
+全库计数：球员 42,347 · 俱乐部 25,898 · 合同 40,962 · 停赛 213 · 国家 251。
+
+| 位置 | GK | SW | DL | DC | DR | DM | ML | MC | MR | AML | AMC | AMR | STC | WBL | WBR |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 自然位置（评分 ≥18） | 4,494 | 0 | 3,246 | 7,880 | 3,432 | 4,692 | 769 | 7,575 | 880 | 4,188 | 4,153 | 4,249 | 6,279 | 1,504 | 1,375 |
+| 评分 ≥15 | 4,494 | 0 | 4,933 | 9,330 | 5,168 | 8,189 | 3,626 | 10,958 | 3,907 | 7,850 | 7,989 | 7,859 | 8,326 | 3,114 | 3,141 |
+
+主位置分组（`position_group`）：goalkeeper 4,494、
+defender 13,904、
+midfielder 9,477、
+attacker 14,472、
+unknown 0。
+
+说明：自然位置定义沿用 fmsave 的 `natural_positions`（评分 ≥18，按评分降序）；`SW` 为 0 是 FM 近年不再使用的
+清道夫位置，不是读取失败。一名球员可出现在多个位置，故各列之和大于球员总数。
+
+## 5. CA / PA 读取成功率（真实 FM27 存档测试）
+
+| 字段 | 读到 / 总数 | 读取率 | fmsave 注册表状态 |
+| --- | ---: | ---: | --- |
+| CA（`ability.current`） | 42,347 / 42,347 | 100.00% | unconfirmed |
+| PA（`ability.potential`） | 42,347 / 42,347 | 100.00% | unconfirmed |
+| `ability.potential_range_code` | 0 / 42,347 | 0.00% | unconfirmed |
+
+结论：**CA/PA 在 42,347 名球员上 100% 有值**（0 缺失）。但 `fmsave` 自身把 CA/PA 标为
+`unconfirmed`——数值可读 ≠ 语义已被游戏验证。Task 2A 前必须用游戏内界面抽查若干球员（如 CA 140 的球员
+在游戏里显示 140）才能把 CA/PA 升级为 verified。
+
+## 6. 属性读取成功率（真实 FM27 存档测试）
+
+| 属性 | 分组 | 读到 / 总数 | 读取率 |
+| --- | --- | ---: | ---: |
+| `corners` | technical | 42,347 / 42,347 | 100.00% |
+| `crossing` | technical | 42,347 / 42,347 | 100.00% |
+| `dribbling` | technical | 42,347 / 42,347 | 100.00% |
+| `finishing` | technical | 42,347 / 42,347 | 100.00% |
+| `first_touch` | technical | 42,347 / 42,347 | 100.00% |
+| `free_kick_taking` | technical | 42,347 / 42,347 | 100.00% |
+| `heading` | technical | 42,347 / 42,347 | 100.00% |
+| `long_shots` | technical | 42,347 / 42,347 | 100.00% |
+| `long_throws` | technical | 42,347 / 42,347 | 100.00% |
+| `marking` | technical | 42,347 / 42,347 | 100.00% |
+| `off_the_ball` | technical | 42,347 / 42,347 | 100.00% |
+| `passing` | technical | 42,347 / 42,347 | 100.00% |
+| `penalty_taking` | technical | 42,347 / 42,347 | 100.00% |
+| `tackling` | technical | 42,347 / 42,347 | 100.00% |
+| `technique` | technical | 42,347 / 42,347 | 100.00% |
+| `aerial_reach` | goalkeeping | 42,347 / 42,347 | 100.00% |
+| `command_of_area` | goalkeeping | 42,347 / 42,347 | 100.00% |
+| `communication` | goalkeeping | 42,347 / 42,347 | 100.00% |
+| `eccentricity` | goalkeeping | 42,347 / 42,347 | 100.00% |
+| `handling` | goalkeeping | 42,347 / 42,347 | 100.00% |
+| `kicking` | goalkeeping | 42,347 / 42,347 | 100.00% |
+| `one_on_ones` | goalkeeping | 42,347 / 42,347 | 100.00% |
+| `punching` | goalkeeping | 42,347 / 42,347 | 100.00% |
+| `reflexes` | goalkeeping | 42,347 / 42,347 | 100.00% |
+| `rushing_out` | goalkeeping | 42,347 / 42,347 | 100.00% |
+| `throwing` | goalkeeping | 42,347 / 42,347 | 100.00% |
+| `aggression` | mental | 42,347 / 42,347 | 100.00% |
+| `anticipation` | mental | 42,347 / 42,347 | 100.00% |
+| `bravery` | mental | 42,347 / 42,347 | 100.00% |
+| `composure` | mental | 42,347 / 42,347 | 100.00% |
+| `concentration` | mental | 42,347 / 42,347 | 100.00% |
+| `decisions` | mental | 42,347 / 42,347 | 100.00% |
+| `determination` | mental | 42,347 / 42,347 | 100.00% |
+| `flair` | mental | 42,347 / 42,347 | 100.00% |
+| `leadership` | mental | 42,347 / 42,347 | 100.00% |
+| `positioning` | mental | 42,347 / 42,347 | 100.00% |
+| `teamwork` | mental | 42,347 / 42,347 | 100.00% |
+| `vision` | mental | 42,347 / 42,347 | 100.00% |
+| `work_rate` | mental | 42,347 / 42,347 | 100.00% |
+| `acceleration` | physical | 42,347 / 42,347 | 100.00% |
+| `agility` | physical | 42,347 / 42,347 | 100.00% |
+| `balance` | physical | 42,347 / 42,347 | 100.00% |
+| `jumping_reach` | physical | 42,347 / 42,347 | 100.00% |
+| `natural_fitness` | physical | 42,347 / 42,347 | 100.00% |
+| `pace` | physical | 42,347 / 42,347 | 100.00% |
+| `stamina` | physical | 42,347 / 42,347 | 100.00% |
+| `strength` | physical | 42,347 / 42,347 | 100.00% |
+| `consistency` | hidden | 42,347 / 42,347 | 100.00% |
+| `dirtiness` | hidden | 42,347 / 42,347 | 100.00% |
+| `important_matches` | hidden | 42,347 / 42,347 | 100.00% |
+| `injury_proneness` | hidden | 42,347 / 42,347 | 100.00% |
+| `versatility` | hidden | 42,347 / 42,347 | 100.00% |
+
+**52/52 个属性全部 42,347/42,347 读到（100%），越界值 0；fmsave 注册表对 52 个属性全部标 verified。**
+属性为游戏 1–20 显示值；`raw_attributes` 为 1–100 原始值（另存，不在本表）。
+
+## 7. 字段质量：verified / unconfirmed / missing（真实 FM27 存档测试）
+
+判定规则（`build_quality_report.py`）：所有记录都为空 → `missing`；否则，fmsave 注册表标 verified → `verified`，
+其余 → `unconfirmed`（"能读但没有被游戏验证"）。组字段按所属类注册表逐项判定。
+
+| 范围 | verified / unconfirmed / missing | 合计 |
+| --- | --- | ---: |
+| players | 25 / 26 / 1（共 52） | 52 |
+| clubs | 2 / 11 / 0（共 13） | 13 |
+| contracts | 8 / 8 / 0（共 16） | 16 |
+| attributes（52 项） | 52 / 0 / 0（共 52） | 52 |
+| **合计** | **87 / 45 / 1** | **133** |
+
+### 7.1 完全缺失（missing）字段：1 个
+
+- `players.ability.potential_range_code`：0 / 42,347。PA 区间码在该 build 不存在（None），不影响 PA 数值本身。
+
+### 7.2 至少一条记录缺失的字段：37 个（含上方 1 个完全缺失；球员字段省略 `players.` 前缀）
+
+| PitchLens 字段 | 缺失条数 | 读到条数 | 读取率 |
+| --- | ---: | ---: | ---: |
+| `ability.potential_range_code` | 42,347 | 0 | 0.00% |
+| `loan_end` | 41,207 | 1,140 | 2.69% |
+| `loan_parent_club_name` | 41,207 | 1,140 | 2.69% |
+| `loan_start` | 41,207 | 1,140 | 2.69% |
+| `common_name` | 39,542 | 2,805 | 6.62% |
+| `traits` | 29,374 | 12,973 | 30.63% |
+| `second_nation_ids` | 28,485 | 13,862 | 32.73% |
+| `legal_name` | 28,353 | 13,994 | 33.05% |
+| `positions.accomplished` | 20,387 | 21,960 | 51.86% |
+| `transfer_value` | 9,621 | 32,726 | 77.28% |
+| `club_join_date` | 8,115 | 34,232 | 80.84% |
+| `contract.end` | 4,943 | 37,404 | 88.33% |
+| `contract.kind` | 2,720 | 39,627 | 93.58% |
+| `club_name` | 2,675 | 39,672 | 93.68% |
+| `club_short_name` | 2,675 | 39,672 | 93.68% |
+| `club_uid` | 2,675 | 39,672 | 93.68% |
+| `on_loan` | 2,675 | 39,672 | 93.68% |
+| `team_id` | 2,675 | 39,672 | 93.68% |
+| `contract.squad_status` | 1,730 | 40,617 | 95.91% |
+| `contract.club_name` | 1,728 | 40,619 | 95.92% |
+| `contract.wage` | 1,728 | 40,619 | 95.92% |
+| `contract.start` | 1,392 | 40,955 | 96.71% |
+| `contract.clauses_count` | 1,385 | 40,962 | 96.73% |
+| `age` | 10 | 42,337 | 99.98% |
+| `birth_date` | 10 | 42,337 | 99.98% |
+| `first_name` | 10 | 42,337 | 99.98% |
+| `full_name` | 10 | 42,337 | 99.98% |
+| `last_name` | 10 | 42,337 | 99.98% |
+| `name` | 10 | 42,337 | 99.98% |
+| `nation_database_id` | 10 | 42,337 | 99.98% |
+| `nation_id` | 10 | 42,337 | 99.98% |
+| `personality.adaptability` | 10 | 42,337 | 99.98% |
+| `personality.ambition` | 10 | 42,337 | 99.98% |
+| `personality.loyalty` | 10 | 42,337 | 99.98% |
+| `personality.professionalism` | 10 | 42,337 | 99.98% |
+| `personality.temperament` | 10 | 42,337 | 99.98% |
+| `unique_id` | 6 | 42,341 | 99.99% |
+
+**关键解读：missing 不等于读取失败。** 这些字段的 None 多数是"不适用/未设置"：
+
+- `loan_start/loan_end/loan_parent_club_name`：只有 1,140 名球员处于租借状态，
+  其余 None 是正常语义（未租借）。
+- `traits`：29,374 人没有特性，是游戏数据本身为空。
+- `second_nation_ids` / `common_name` / `legal_name`：第二国籍、常用名、法定名本来就只对部分人生效。
+- `club_uid/club_name/team_id`：2,675 名自由球员/未签约球员没有俱乐部。
+- `contract.end/wage/squad_status/kind`：无合同或自由球员没有合同字段；`contract.end` 缺失 4,943 条，
+  与自由球员数量同量级。
+- `name/birth_date/age` 等 10 条缺失：真实存档中 10 个"空壳"球员记录（可能为未生成人物），值得在 Task 2A 里做
+  脏数据过滤，而不是解析失败。
+
+### 7.3 未验证（unconfirmed）字段：45 个
+
+`players.uid`、`players.unique_id`、`players.name`、`players.first_name`、`players.last_name`、`players.common_name`、`players.full_name`、`players.legal_name`、`players.birth_date`、`players.age`、`players.nation_id`、`players.nation_database_id`、`players.height_cm`、`players.club_uid`、`players.club_name`、`players.club_short_name`、`players.team_id`、`players.club_join_date`、`players.ability.current`、`players.ability.potential`、`players.morale`、`players.transfer_value_state`、`players.loan_parent_club_name`、`players.contract.club_name`、`players.contract.wage`、`players.contract.start`、`clubs.uid`、`clubs.unique_id`、`clubs.name`、`clubs.short_name`、`clubs.nation_id`、`clubs.fa_nation_id`、`clubs.city_id`、`clubs.teams_count`、`clubs.parent_club_uid`、`clubs.parent_club_name`、`clubs.gender`、`contracts.player_uid`、`contracts.player_name`、`contracts.club_uid`、`contracts.club_name`、`contracts.team_id`、`contracts.wage`、`contracts.start`、`contracts.chain_length`
+
+其中包括：全部姓名/身份字段、俱乐部归属、CA/PA 语义、工资/合同起始、租借父俱乐部、`morale` 等。
+它们**可以读、可以入库**，但 PitchLens 展示时必须按 PL-DEC-013 标注"未验证/实验性"，不能当作官方事实。
+
+## 8. 解析耗时（真实 FM27 存档测试）
+
+### 8.1 POC 端到端（`fm27_poc.py` 第二次运行，含导出与质量分析）
+
+| 阶段 | 耗时 (ms) |
+| --- | ---: |
+| 复制存档（原件只读 → 临时副本） | 73.24 |
+| 打开 + 版本检测（`fmsave.open()`） | 62.34 |
+| （其中打开本身） | 58.63 |
+| 读取俱乐部（`clubs()`） | 17,689.64 |
+| 读取国家（`nations()`，可选） | 716.24 |
+| 读取球员（`players()`，首次解 `game_db`） | 95,810.47 |
+| 读取合同（`contracts()`，复用解码） | 0.01 |
+| 读取停赛（`suspensions()`，复用解码） | 0.00 |
+| 展平为 PitchLens dict（POC 内存模型） | 10,909.12 |
+| 质量分析（逐字段 missing/unconfirmed 统计） | 23,837.18 |
+| 导出全量 players.json + players.csv（POC 产物） | 111,888.14 |
+| 导出 sample_output.json/csv | 17.07 |
+| 总计（POC 端到端） | 268,191.35 |
+
+注意：`export_bulk` 的 111.9 s 与 `analyse` 的 23.8 s 是 **POC 自身产物**（把 42,347 名球员写成 217 MB 的
+缩进 JSON、逐字段统计），不是 fmsave 的解析成本。真实产品应流式写 SQLite，不做全量 JSON。
+
+### 8.2 仅 fmsave 解码（`measure_decode.py`，真实 FM27 存档测试）
+
+| 阶段 | 耗时 (ms) |
+| --- | ---: |
+| 打开（`fmsave.open`） | 73.66 |
+| 读取俱乐部（25,898 家，含 teams） | 14,669.36 |
+| 读取球员（42,347 人，首次解 `game_db`） | 71,549.61 |
+| 读取合同（40,962 条，复用解码） | 0.02 |
+| **解码合计** | **86,292.65** |
+
+一次导入约 **86 秒**：俱乐部 14.7 s + 球员/合同 71.5 s + 打开 0.07 s。对桌面应用的一次性"导入存档"可接受，
+但必须配进度条/取消，且不能阻塞 UI 线程（PL-DEC-011 的 RPC 子进程正好承担）。
+
+## 9. 内存（真实 FM27 存档测试）
+
+| 指标 | POC 端到端 | 仅 fmsave 解码 |
+| --- | ---: | ---: |
+| `tracemalloc` 峰值 | 2021.21 MB | 424.32 MB |
+| `tracemalloc` 结束时 | 538.71 MB | 185.32 MB |
+| RSS 开始 | 43.32 MB | 37.88 MB |
+| RSS 采样峰值 | 630.36 MB | 536.30 MB |
+
+解读：
+
+- **fmsave 解码本身**峰值约 424 MB（tracemalloc）/ RSS 536 MB，主要是在内存里保留 42,347 个 `Player` +
+  40,962 个 `Contract` 的 Python 对象。桌面 16 GB 机器可接受，但属于"重"。
+- POC 端到端的 2.02 GB 峰值来自 `json.dumps` 全量导出（217 MB 文本 + 中间字符串），**不是解析器固有成本**。
+  生产 Adapter 若按行流式写 SQLite，可把峰值压回 ~0.5 GB。
+- RSS 采样线程会漏采样，`tracemalloc` 峰值是更可信的上界；两者都记录，避免只报好看的数字。
+
+## 10. Warning / Error（真实 FM27 存档测试）
+
+| 项 | 数量 | 内容 |
+| --- | ---: | --- |
+| warning | 2 | 两条相同的 `UnknownBuildWarning`（见 §3 引文） |
+| error（阻断） | 0 | 无 |
+| optional_error | 0 | 无（`nations()` 读取成功，251 条） |
+
+没有捕获到 `CorruptSaveError` / `UnsupportedGameError` / `ReaderCheckError`。这不代表其他存档不会触发，
+错误路径见 §11。
+
+## 11. 错误处理测试（模拟数据测试，12/12 通过）
+
+| # | 场景 | 期望 | 实际 |
+| --- | --- | --- | --- |
+| 1 | 文件不存在 | FileNotFoundError | FileNotFoundError |
+| 2 | 非 FM 存档（文本） | NotAFmSaveError | NotAFmSaveError |
+| 3 | 空文件 | NotAFmSaveError | NotAFmSaveError |
+| 4 | 容器截断 | CorruptSaveError | CorruptSaveError（提示可能正在保存） |
+| 5 | section 压缩体损坏 | CorruptSaveError | CorruptSaveError |
+| 6 | FM25 存档 | UnsupportedGameError | UnsupportedGameError |
+| 7 | 未验证 FM27 build `27.1.0+3000001` | 可打开 + warning | 打开成功，`known_build=false`，2 条 UnknownBuildWarning |
+| 8 | 无 `game_db` 的不完整存档 | 打开成功，读表失败 | `open()` 成功；读表 → CorruptSaveError "has no 'game_db' section" |
+| 9 | 打开后文件被追加（模拟游戏写入） | 新读取报错 | 新 reader 抛 `SaveChangedError`；**已缓存 Table 仍返回旧数据** |
+| 10 | 文件被独占锁定 | 复制失败 PermissionError | `PermissionError [WinError 32]` |
+| 11 | 大 section（64 MiB 随机数据） | 可打开，低内存 | 打开 5.18 ms，tracemalloc 0.137 MB |
+| 12 | 源文件完整性 | 哈希不变 | 通过（case 9 主动改写的文件除外） |
+
+另外两条代码级发现：
+- fmsave 单 section 解压比上限 64×、整档 32×；压缩炸弹式 section 会被 `CorruptSaveError` 拒绝。
+- `fmsave.validate_save(path)` 直接传路径会抛 `AttributeError: 'WindowsPath' object has no attribute 'closed'`，
+  必须传 `Save`。真实存档尚未运行 `validate_save`（它需要 `Save` 且对 42k 记录会再解一遍，成本另计）。
+
+## 12. 失败项与未覆盖项（截至本测试）
+
+| 项 | 状态 |
+| --- | --- |
+| 真实 FM27 存档打开 | **已完成**（1 个：27.1.1+2511875） |
+| 真实存档 42,347 球员 / 52 属性 / CA / PA | **已完成**（100% 读到） |
+| CA/PA 语义与游戏内一致性 | **未验证**（fmsave 注册表 unconfirmed） |
+| 姓名/俱乐部/合同工资等 unconfirmed 字段语义 | **未验证** |
+| 第二个真实存档 / 其他 build（27.0.0、27.1.0） | **未测试** |
+| 更大数据库 / 多赛季存档（>10 万球员） | **未测试** |
+| 游戏中"正在保存"的真实竞态 | **仅模拟**（追加字节/独占锁） |
+| `validate_save` 在真实存档上的字段审计 | **未运行**（成本原因） |
+
+## 13. Gate 1 性能判定
+
+| 验收项 | 结果 |
+| --- | --- |
+| 打开至少一个真实 FM27 存档 | **通过**（42,347 球员） |
+| 球员总数 / CA / PA 读取成功率可接受 | **通过**（均 100%，CA/PA 语义待游戏内抽查） |
+| 核心属性缺失率有明确量化 | **通过**（52/52 属性 100%，0 越界） |
+| 能区分 verified / unconfirmed / missing | **通过**（Gate 1 记录 87 / 45 / 1；Task 2A 四态重分类后为 87 / 45 / 0 / 1） |
+| 耗时 / 内存在桌面应用可接受范围 | **通过（有保留）**：解码 86 s、峰值 ~0.5 GB；POC 导出会把峰值推到 2 GB，生产必须流式入库 |
+| 明确未验证 build / 不可靠字段 | **通过**（build 27.1.1 未验证；45 个 unconfirmed 字段已列出） |
+
+**结论：Gate 1 的性能与数据可读性门槛已由真实存档满足；剩余风险是"语义验证"与"build 覆盖面"，不是
+"能不能读"。** 建议进入 Task 2A 时把这两项作为验收条件（见 `docs/parser_recommendation.md`）。
+
+> 注：Task 2A 按 Gate 1 第 3 条把 `ability.potential_range_code` 从 `missing` 重分类为 `not_applicable`，
+> 因此 `docs/data_quality_report.json` 的 `summary` 已更新为 **87 / 45 / 0 / 1**。本文件 §7、§13 保留
+> Gate 1 当时的 POC 记录（87 / 45 / 1）作为历史对照。
+
+## 14. Task 2A 正式导入性能基线
+
+本节是 Task 2A 的验收基线，也是 Task 2B 的对照参考。测试时间 2026-12-04，Windows 11，Python 3.12.14，
+SQLite（Python 标准库），SQLAlchemy 2.1.9，fmsave 0.17.0，adapter 2a.1。真实存档与 Gate 1 相同：
+
+- 文件：`Lan Charles-阿斯顿维拉 (v03).fm`，117,663,796 字节；
+- SHA-256：`65134a1e098367d144d972db7833bb50ab4aeb9e894f4fb4e3fdafdc33c1ebe3`；
+- FM27 build `27.1.1+2511875`，`known_build=false`，实验性导入；
+- 42,347 球员 / 25,898 俱乐部 / 251 国家。
+
+### 14.1 导入命令
+
+```powershell
+python -m pitchlens_backend --db var\real_optimized.db import-save `
+  "tests\poc_parser\tmp_saves\Lan Charles-阿斯顿维拉 (v03).fm" --memory --json
+```
+
+`--memory` 用 `tracemalloc` 记录 Python 分配峰值，并采样进程 RSS；会带来少量额外开销，但两次对比运行都
+使用同一开关，因此相对比较有效。
+
+### 14.2 写入路径对比
+
+第一版 `_upsert_*` 使用 SQLAlchemy 多行 `.values(rows)`，每个 chunk 编译成一条带数万 bind 参数的
+`INSERT ... ON CONFLICT DO UPDATE`。改为 DBAPI executemany（`session.execute(stmt, rows)`，每条语句
+参数固定）后：
+
+| 指标 | 多行 VALUES（首版） | executemany（优化后） |
+| --- | ---: | ---: |
+| 总耗时 | 186,231.77 ms | **129,146.74 ms** |
+| nations 阶段 | 780.64 ms | 707.67 ms |
+| clubs 阶段 | 50,364.82 ms | **18,463.85 ms** |
+| players 阶段 | 134,146.08 ms | **109,026.18 ms** |
+| tracemalloc 峰值 | 445,964,196 B | 446,560,388 B |
+
+优化后总耗时下降 30.6%，峰值内存基本不变。原因是多行 VALUES 的编译/绑定成本随 chunk 行数快速增长，
+而 executemany 复用同一编译结果。
+
+### 14.3 最终基线（含 `club.uid` 质量修复）
+
+`club.uid` 的覆盖统计曾因规范化键名（`club_uid`）与字段名（`uid`）不一致被误判为 `missing`，修复后重跑：
+
+| 指标 | 结果 |
+| --- | ---: |
+| 状态 | `ready`（单事务提交） |
+| players / snapshots | 42,347 / 42,347（distinct `player_uid` = 42,347） |
+| clubs / nations | 25,898 / 251 |
+| `field_quality` 行数 | 86（player 70 + club 13 + nation 3，聚合行） |
+| quality 汇总 | verified 59 / unconfirmed 25 / missing 1 / not_applicable 1 |
+| copy | 186.87 ms |
+| detect | 172.33 ms |
+| nations | 728.69 ms |
+| clubs | 18,224.51 ms |
+| players | 109,605.35 ms |
+| finalize | 412.19 ms |
+| **总耗时** | **129,476.42 ms（约 129.5 s）** |
+| tracemalloc 峰值 | **446,560,794 B（约 426 MiB / 446 MB）** |
+| 进程 RSS 观测峰值 | 约 681 MB |
+| 数据库文件 | 126,099,456 B |
+| 警告 | 1 条 `UnknownBuildWarning`（27.1.1 未注册） |
+
+quality 中唯一的 `missing` 是 `nation.name`（存档没有国家名表）；唯一的 `not_applicable` 是
+`player.ability.potential_range_code`（FM27 不发布有意义的潜力区间代码）；`club.uid` 修复后为
+`unconfirmed`，不再是 `missing`。42,337 条 snapshot 为 `unconfirmed`、10 条为 `missing`（缺姓名/生日等
+身份字段的空壳记录），没有 snapshot 被标为 `verified`——这是实验性 build + CA/PA 未语义验证的预期结果。
+
+### 14.4 内存判定（Gate 1 第 4 条）
+
+- Gate 1 的 fmsave 解码峰值：tracemalloc 424.32 MB；
+- 1.5× 目标：约 636 MB；
+- Task 2A 实测：446.56 MB，约为解码峰值的 **1.05×**，低于 636 MB；
+- 若按进程 RSS 口径：解码 536.30 MB，1.5× 为约 804 MB；导入观测约 681 MB，为 **1.27×**。
+
+实现上，adapter 的 `iter_players()` 逐条 yield 规范化字典，service 每 1,000 条写一个 chunk，整个导入在
+**一个 SQLite 事务**内完成；没有构造全量 player list，也没有全量 JSON 导出。POC 的 2 GB 峰值来自
+`json.dumps` 全量导出，不是正式导入的路径。
+
+### 14.5 耗时分解与判定
+
+| 组成 | 耗时 |
+| --- | ---: |
+| fmsave 解码（Gate 1 同口径） | 86,292.65 ms |
+| adapter 规范化 + Pydantic 校验 + JSON 构造 + SQLite 写入 | 约 43,183.77 ms |
+| **合计** | **129,476.42 ms** |
+
+额外做了一个微基准（42,347 条 snapshot 形状的记录、单事务）：保留全部二级索引 1.79 s，删除 7 个二级索引
+1.29 s，只差 0.5 s。结论是 SQLite 索引维护不是瓶颈；43 s 的增量主要来自逐球员规范化、Pydantic 校验和
+JSON 字典构造。删除索引不会把总耗时拉回 86 s，因此不采纳。
+
+**判定：** Gate 1 第 5 条要求的“86 s 解码 + 写入时间”已按“解码基线 + 实测写入”记录：
+
+- 如果 86 s 被理解为**仅解码**，则 Task 2A 总耗时 129.5 s 属于“86 s 解码 + 43 s 写入/规范化”，没有超过
+  该基线的合理增量；
+- 如果 86 s 被理解为**全量导入总耗时上限**，则 Task 2A 实测 129.5 s，超出 1.50×，**不满足**该口径。原因
+  是 86 s 本身只覆盖 `fmsave` 解码，未包含规范化、校验和落库；在不跳过的前提下无法压到 86 s 以内。
+
+本机 `player.search` 分页和 `player.compare` 尚未实现（Task 2B 范围），其 ≤300 ms / ≤1 s 的指标无法在
+2A 验收；本文件先把导入基线固定下来，供 2B 对照。
+
+### 14.6 正确性与完整性检查
+
+- 单事务导入成功，`save_imports.status='ready'`，无重复 `(save_import_id, player_uid)`；
+- 重复导入同一文件按 `file_hash` 命中已有 ready 记录，返回 `duplicate=true`，不新增 snapshot；
+- 失败导入（fixture 注入 players section 解码错误）回滚全部业务行，只保留一条 `failed` 导入记录和
+  `field_quality` 的 section 错误行；
+- 导入只读复制件，源文件 SHA-256、大小和 mtime 不变；
+- Alembic 迁移 `fd106a8d56a1` 可在空库创建全部 12 张表（含 `schema_migrations`），重复 `upgrade head` 幂等；
+- `pytest -q`：32 passed。

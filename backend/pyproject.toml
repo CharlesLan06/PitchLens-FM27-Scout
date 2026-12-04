@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pitchlens-backend"
+version = "0.1.0"
+description = "PitchLens backend: read-only Football Manager save import into SQLite"
+requires-python = ">=3.12"
+dependencies = [
+    "fmsave==0.17.0",
+    "pydantic>=2.8,<3",
+    "SQLAlchemy>=2.0,<2.2",
+    "alembic>=1.13,<2",
+    "psutil>=5.9",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.2,<9"]
+
+[project.scripts]
+pitchlens = "pitchlens_backend.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["pitchlens_backend*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+    "slow: tests that decode a real 42k-player save",
+]

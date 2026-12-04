@@ -1,0 +1,1641 @@
+{
+  "schema": "pitchlens.fm27_poc.report/1",
+  "generated_at": "2026-12-03T20:12:24+08:00",
+  "test_class": "real",
+  "test_class_note": "真实 FM27 存档测试",
+  "strict": false,
+  "environment": {
+    "fmsave_version": "0.17.0",
+    "python_version": "3.12.14",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "executable": "E:\\DSH PitchLens Project\\pitchlens\\backend\\tests\\poc_parser\\.venv\\Scripts\\python.exe"
+  },
+  "source": {
+    "path": "E:\\DSH PitchLens Project\\pitchlens\\backend\\tests\\poc_parser\\tmp_saves\\Lan Charles-阿斯顿维拉 (v03).fm",
+    "file_name": "Lan Charles-阿斯顿维拉 (v03).fm",
+    "size_bytes": 117663796,
+    "mtime": "2026-12-02T21:02:14+08:00",
+    "sha256": "65134a1e098367d144d972db7833bb50ab4aeb9e894f4fb4e3fdafdc33c1ebe3",
+    "read_only_mode": "original opened read-only for hashing, never written",
+    "copy_path": "C:\\Users\\CHARLE~1\\AppData\\Local\\Temp\\pitchlens_poc_9h7wopdk\\copy.fm",
+    "copy_sha256": "65134a1e098367d144d972db7833bb50ab4aeb9e894f4fb4e3fdafdc33c1ebe3",
+    "copy_matches_source": true,
+    "sha256_after": "65134a1e098367d144d972db7833bb50ab4aeb9e894f4fb4e3fdafdc33c1ebe3",
+    "unchanged": true
+  },
+  "version_detection": {
+    "game": "FM27",
+    "build": "27.1.1+2511875",
+    "build_number": 2511875,
+    "known_build": false,
+    "db_version": "27.0.0+0",
+    "game_date": "2027-09-23",
+    "time_slot": 0,
+    "save_name": "Lan Charles-阿斯顿维拉",
+    "section_count": 80,
+    "section_schemas": {
+      "game_info": 47,
+      "memory_pools": 0,
+      "save_game_summary": 31,
+      "game_db": 4000,
+      "pl_hist_ls": 4,
+      "non_pl_hist_ls": 4,
+      "humans": 24,
+      "news": 2964,
+      "used_player_data": 36,
+      "transfer_man": 36,
+      "trade_man": 11,
+      "shortlist_man": 50,
+      "manager_manager": 35,
+      "tc_record_man": 24,
+      "tc_league_history_ls": 4,
+      "tc_cup_history_ls": 4,
+      "tc_best_eleven_history_ls": 4,
+      "tc_manager_history_ls": 4,
+      "tc_history_ls": 4,
+      "tc_extended_club_records_history_ls": 4,
+      "tc_extended_nation_records_history_ls": 4,
+      "tactics_man": 26,
+      "regeneration_manager": 47,
+      "retirement_manager": 2,
+      "database_analyser": 2,
+      "edit_session_man": 176,
+      "weather_manager": 3,
+      "fog_of_war": 2,
+      "injury_manager": 8,
+      "injury_histories_ls": 4,
+      "training_man": 32,
+      "training_camp_man": 1,
+      "scout_man": 31,
+      "awol": 1,
+      "award_man": 13,
+      "award_year_hist_ls": 4,
+      "award_club_hist_ls": 4,
+      "fine_manager": 1,
+      "contract_man": 14,
+      "person_record_history_ls": 4,
+      "person_record_manager": 30,
+      "official_manager": 5,
+      "agent_manager": 2,
+      "dispute": 1,
+      "finance_manager": 17,
+      "network_man": 25,
+      "sim_stats": 1,
+      "hall_of_fame": 10,
+      "backroom_advice_manager": 20,
+      "interaction_manager": 47,
+      "press_conference_manager": 10,
+      "job_centre": 1,
+      "team_talk_man": 5,
+      "board_takeover_manager": 5,
+      "financial_fair_play_manager": 2,
+      "feeder_man": 5,
+      "captain_system": 8,
+      "media_man": 20,
+      "morale_manager": 4,
+      "matchday_manager": 8,
+      "play_fixture_manager": 7,
+      "dynamics_pivotal_moments": 3,
+      "virtual_manager": 1,
+      "match_stats_cfg": 6,
+      "award_club_hist_dt": 1,
+      "award_year_hist_dt": 1,
+      "comp_history_dt": 3,
+      "extended_comp_records_dt": 5,
+      "injury_histories_dt": 2,
+      "person_db_changes": 3754,
+      "person_record_history_dt": 2,
+      "player_stats_hist_dt": 7,
+      "starting_club_debt_db": 3754,
+      "tc_best_eleven_history_dt": 2,
+      "tc_cup_history_dt": 1,
+      "tc_extended_club_records_history_dt": 5,
+      "tc_extended_nation_records_history_dt": 5,
+      "tc_history_dt": 1,
+      "tc_league_history_dt": 1,
+      "tc_manager_history_dt": 2
+    },
+    "summary_strings": [
+      "765,MALE,3,0,769,MALE,2,0,771,MALE,1,0,776,MALE,1,0,788,MALE,1,0,796,MALE,1,0",
+      "27.1.1+2511875",
+      "英乙联赛",
+      "国家联赛",
+      "德乙联赛",
+      "“BKT”意乙联",
+      "葡甲联赛",
+      "西乙联赛",
+      "Lan Charles",
+      "阿斯顿维拉",
+      "锡安·铃木",
+      "安德烈斯·加西亚",
+      "泰勒·哈伍德-贝利斯",
+      "保·托雷斯",
+      "马泰奥·鲁杰里",
+      "罗斯·巴克利",
+      "尼古拉斯·赛瓦尔德",
+      "易卜拉欣·姆巴耶",
+      "乔治·埃明斯",
+      "约翰·麦金",
+      "尼古拉斯·杰克逊",
+      "马蒂·卡什",
+      "泰伦·明斯",
+      "伊恩·马特森",
+      "埃米利亚诺·布恩迪亚",
+      "布巴卡尔·卡马拉",
+      "亚历杭德罗·加纳乔",
+      "伊格尔·马坦诺维奇",
+      "约翰·曼赞比",
+      "诺尔迪·穆基勒",
+      "莱昂·格雷茨卡",
+      "维克托·林德洛夫",
+      "若昂·戈麦斯",
+      "布赖恩·马迪耶",
+      "埃文·盖桑"
+    ],
+    "file_name": "copy.fm"
+  },
+  "timings_ms": {
+    "copy": 73.24,
+    "open_and_detect": 62.34,
+    "open": 58.63,
+    "clubs": 17689.64,
+    "nations": 716.24,
+    "players": 95810.47,
+    "contracts": 0.01,
+    "suspensions": 0.0,
+    "flatten": 10909.12,
+    "analyse": 23837.18,
+    "export_bulk": 111888.14,
+    "export_sample": 17.07,
+    "total": 268191.35
+  },
+  "memory": {
+    "tracemalloc_peak_mb": 2021.214,
+    "tracemalloc_current_mb": 538.711,
+    "rss_start_mb": 43.32,
+    "rss_peak_sampled_mb": 630.36,
+    "psutil_available": true
+  },
+  "counts": {
+    "clubs": 25898,
+    "nations": 251,
+    "players": 42347,
+    "contracts": 40962,
+    "suspensions": 213
+  },
+  "positions": {
+    "natural_counts": {
+      "GK": 4494,
+      "SW": 0,
+      "DL": 3246,
+      "DC": 7880,
+      "DR": 3432,
+      "DM": 4692,
+      "ML": 769,
+      "MC": 7575,
+      "MR": 880,
+      "AML": 4188,
+      "AMC": 4153,
+      "AMR": 4249,
+      "STC": 6279,
+      "WBL": 1504,
+      "WBR": 1375
+    },
+    "rating_ge_15_counts": {
+      "GK": 4494,
+      "SW": 0,
+      "DL": 4933,
+      "DC": 9330,
+      "DR": 5168,
+      "DM": 8189,
+      "ML": 3626,
+      "MC": 10958,
+      "MR": 3907,
+      "AML": 7850,
+      "AMC": 7989,
+      "AMR": 7859,
+      "STC": 8326,
+      "WBL": 3114,
+      "WBR": 3141
+    },
+    "primary_group_counts": {
+      "goalkeeper": 4494,
+      "defender": 13904,
+      "midfielder": 9477,
+      "attacker": 14472,
+      "unknown": 0
+    }
+  },
+  "attributes": {
+    "crossing": {
+      "group": "technical",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "dribbling": {
+      "group": "technical",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "finishing": {
+      "group": "technical",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "heading": {
+      "group": "technical",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "long_shots": {
+      "group": "technical",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "marking": {
+      "group": "technical",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "off_the_ball": {
+      "group": "technical",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "passing": {
+      "group": "technical",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "penalty_taking": {
+      "group": "technical",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "tackling": {
+      "group": "technical",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "first_touch": {
+      "group": "technical",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "technique": {
+      "group": "technical",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "corners": {
+      "group": "technical",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "free_kick_taking": {
+      "group": "technical",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "long_throws": {
+      "group": "technical",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "handling": {
+      "group": "goalkeeping",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "aerial_reach": {
+      "group": "goalkeeping",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "command_of_area": {
+      "group": "goalkeeping",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "communication": {
+      "group": "goalkeeping",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "kicking": {
+      "group": "goalkeeping",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "throwing": {
+      "group": "goalkeeping",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "one_on_ones": {
+      "group": "goalkeeping",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "reflexes": {
+      "group": "goalkeeping",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "eccentricity": {
+      "group": "goalkeeping",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "rushing_out": {
+      "group": "goalkeeping",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "punching": {
+      "group": "goalkeeping",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "vision": {
+      "group": "mental",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "anticipation": {
+      "group": "mental",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "decisions": {
+      "group": "mental",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "positioning": {
+      "group": "mental",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "flair": {
+      "group": "mental",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "teamwork": {
+      "group": "mental",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "work_rate": {
+      "group": "mental",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "leadership": {
+      "group": "mental",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "bravery": {
+      "group": "mental",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "aggression": {
+      "group": "mental",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "determination": {
+      "group": "mental",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "composure": {
+      "group": "mental",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "concentration": {
+      "group": "mental",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "acceleration": {
+      "group": "physical",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "strength": {
+      "group": "physical",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "stamina": {
+      "group": "physical",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "pace": {
+      "group": "physical",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "jumping_reach": {
+      "group": "physical",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "balance": {
+      "group": "physical",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "agility": {
+      "group": "physical",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "natural_fitness": {
+      "group": "physical",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "dirtiness": {
+      "group": "hidden",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "consistency": {
+      "group": "hidden",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "important_matches": {
+      "group": "hidden",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "injury_proneness": {
+      "group": "hidden",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    },
+    "versatility": {
+      "group": "hidden",
+      "present": 42347,
+      "total": 42347,
+      "rate": 1.0,
+      "out_of_range": 0,
+      "fmsave_status": "verified"
+    }
+  },
+  "fields": {
+    "uid": {
+      "present": 42347,
+      "missing": 0,
+      "rate": 1.0,
+      "fmsave_status": "unconfirmed",
+      "kind": "identity"
+    },
+    "unique_id": {
+      "present": 42341,
+      "missing": 6,
+      "rate": 0.9999,
+      "fmsave_status": "unconfirmed",
+      "kind": "identity"
+    },
+    "name": {
+      "present": 42337,
+      "missing": 10,
+      "rate": 0.9998,
+      "fmsave_status": "unconfirmed",
+      "kind": "identity"
+    },
+    "first_name": {
+      "present": 42337,
+      "missing": 10,
+      "rate": 0.9998,
+      "fmsave_status": "unconfirmed",
+      "kind": "identity"
+    },
+    "last_name": {
+      "present": 42337,
+      "missing": 10,
+      "rate": 0.9998,
+      "fmsave_status": "unconfirmed",
+      "kind": "identity"
+    },
+    "common_name": {
+      "present": 2805,
+      "missing": 39542,
+      "rate": 0.0662,
+      "fmsave_status": "unconfirmed",
+      "kind": "identity"
+    },
+    "full_name": {
+      "present": 42337,
+      "missing": 10,
+      "rate": 0.9998,
+      "fmsave_status": "unconfirmed",
+      "kind": "identity"
+    },
+    "legal_name": {
+      "present": 13994,
+      "missing": 28353,
+      "rate": 0.3305,
+      "fmsave_status": "unconfirmed",
+      "kind": "identity"
+    },
+    "birth_date": {
+      "present": 42337,
+      "missing": 10,
+      "rate": 0.9998,
+      "fmsave_status": "unconfirmed",
+      "kind": "identity"
+    },
+    "age": {
+      "present": 42337,
+      "missing": 10,
+      "rate": 0.9998,
+      "fmsave_status": "unconfirmed",
+      "kind": "identity"
+    },
+    "nation_id": {
+      "present": 42337,
+      "missing": 10,
+      "rate": 0.9998,
+      "fmsave_status": "unconfirmed",
+      "kind": "identity"
+    },
+    "nation_database_id": {
+      "present": 42337,
+      "missing": 10,
+      "rate": 0.9998,
+      "fmsave_status": "unconfirmed",
+      "kind": "identity"
+    },
+    "second_nation_ids": {
+      "present": 13862,
+      "missing": 28485,
+      "rate": 0.3273,
+      "fmsave_status": "verified",
+      "kind": "identity"
+    },
+    "height_cm": {
+      "present": 42347,
+      "missing": 0,
+      "rate": 1.0,
+      "fmsave_status": "unconfirmed",
+      "kind": "identity"
+    },
+    "club_uid": {
+      "present": 39672,
+      "missing": 2675,
+      "rate": 0.9368,
+      "fmsave_status": "unconfirmed",
+      "kind": "context"
+    },
+    "club_name": {
+      "present": 39672,
+      "missing": 2675,
+      "rate": 0.9368,
+      "fmsave_status": "unconfirmed",
+      "kind": "context"
+    },
+    "club_short_name": {
+      "present": 39672,
+      "missing": 2675,
+      "rate": 0.9368,
+      "fmsave_status": "unconfirmed",
+      "kind": "context"
+    },
+    "team_id": {
+      "present": 39672,
+      "missing": 2675,
+      "rate": 0.9368,
+      "fmsave_status": "unconfirmed",
+      "kind": "context"
+    },
+    "club_join_date": {
+      "present": 34232,
+      "missing": 8115,
+      "rate": 0.8084,
+      "fmsave_status": "unconfirmed",
+      "kind": "context"
+    },
+    "ability.current": {
+      "present": 42347,
+      "missing": 0,
+      "rate": 1.0,
+      "fmsave_status": "unconfirmed",
+      "kind": "ability"
+    },
+    "ability.potential": {
+      "present": 42347,
+      "missing": 0,
+      "rate": 1.0,
+      "fmsave_status": "unconfirmed",
+      "kind": "ability"
+    },
+    "ability.potential_range_code": {
+      "present": 0,
+      "missing": 42347,
+      "rate": 0.0,
+      "fmsave_status": "unconfirmed",
+      "kind": "ability"
+    },
+    "reputation.current": {
+      "present": 42347,
+      "missing": 0,
+      "rate": 1.0,
+      "fmsave_status": "verified",
+      "kind": "context"
+    },
+    "reputation.world": {
+      "present": 42347,
+      "missing": 0,
+      "rate": 1.0,
+      "fmsave_status": "verified",
+      "kind": "context"
+    },
+    "positions.natural": {
+      "present": 42347,
+      "missing": 0,
+      "rate": 1.0,
+      "fmsave_status": "verified",
+      "kind": "position"
+    },
+    "positions.accomplished": {
+      "present": 21960,
+      "missing": 20387,
+      "rate": 0.5186,
+      "fmsave_status": "verified",
+      "kind": "position"
+    },
+    "positions.group": {
+      "present": 42347,
+      "missing": 0,
+      "rate": 1.0,
+      "fmsave_status": "verified",
+      "kind": "position"
+    },
+    "left_foot": {
+      "present": 42347,
+      "missing": 0,
+      "rate": 1.0,
+      "fmsave_status": "verified",
+      "kind": "attribute"
+    },
+    "right_foot": {
+      "present": 42347,
+      "missing": 0,
+      "rate": 1.0,
+      "fmsave_status": "verified",
+      "kind": "attribute"
+    },
+    "morale": {
+      "present": 42347,
+      "missing": 0,
+      "rate": 1.0,
+      "fmsave_status": "unconfirmed",
+      "kind": "context"
+    },
+    "raw_condition": {
+      "present": 42347,
+      "missing": 0,
+      "rate": 1.0,
+      "fmsave_status": "verified",
+      "kind": "context"
+    },
+    "raw_match_sharpness": {
+      "present": 42347,
+      "missing": 0,
+      "rate": 1.0,
+      "fmsave_status": "verified",
+      "kind": "context"
+    },
+    "transfer_value": {
+      "present": 32726,
+      "missing": 9621,
+      "rate": 0.7728,
+      "fmsave_status": "verified",
+      "kind": "context"
+    },
+    "transfer_value_state": {
+      "present": 42347,
+      "missing": 0,
+      "rate": 1.0,
+      "fmsave_status": "unconfirmed",
+      "kind": "context"
+    },
+    "traits": {
+      "present": 12973,
+      "missing": 29374,
+      "rate": 0.3063,
+      "fmsave_status": "verified",
+      "kind": "context"
+    },
+    "on_loan": {
+      "present": 39672,
+      "missing": 2675,
+      "rate": 0.9368,
+      "fmsave_status": "verified",
+      "kind": "context"
+    },
+    "loan_parent_club_name": {
+      "present": 1140,
+      "missing": 41207,
+      "rate": 0.0269,
+      "fmsave_status": "unconfirmed",
+      "kind": "context"
+    },
+    "loan_start": {
+      "present": 1140,
+      "missing": 41207,
+      "rate": 0.0269,
+      "fmsave_status": "verified",
+      "kind": "context"
+    },
+    "loan_end": {
+      "present": 1140,
+      "missing": 41207,
+      "rate": 0.0269,
+      "fmsave_status": "verified",
+      "kind": "context"
+    },
+    "suspensions_count": {
+      "present": 42347,
+      "missing": 0,
+      "rate": 1.0,
+      "fmsave_status": "verified",
+      "kind": "context"
+    },
+    "contract.club_name": {
+      "present": 40619,
+      "missing": 1728,
+      "rate": 0.9592,
+      "fmsave_status": "unconfirmed",
+      "kind": "contract"
+    },
+    "contract.wage": {
+      "present": 40619,
+      "missing": 1728,
+      "rate": 0.9592,
+      "fmsave_status": "unconfirmed",
+      "kind": "contract"
+    },
+    "contract.start": {
+      "present": 40955,
+      "missing": 1392,
+      "rate": 0.9671,
+      "fmsave_status": "unconfirmed",
+      "kind": "contract"
+    },
+    "contract.end": {
+      "present": 37404,
+      "missing": 4943,
+      "rate": 0.8833,
+      "fmsave_status": "verified",
+      "kind": "contract"
+    },
+    "contract.squad_status": {
+      "present": 40617,
+      "missing": 1730,
+      "rate": 0.9591,
+      "fmsave_status": "verified",
+      "kind": "contract"
+    },
+    "contract.kind": {
+      "present": 39627,
+      "missing": 2720,
+      "rate": 0.9358,
+      "fmsave_status": "verified",
+      "kind": "contract"
+    },
+    "contract.clauses_count": {
+      "present": 40962,
+      "missing": 1385,
+      "rate": 0.9673,
+      "fmsave_status": "verified",
+      "kind": "contract"
+    },
+    "personality.adaptability": {
+      "present": 42337,
+      "missing": 10,
+      "rate": 0.9998,
+      "fmsave_status": "verified",
+      "kind": "personality"
+    },
+    "personality.ambition": {
+      "present": 42337,
+      "missing": 10,
+      "rate": 0.9998,
+      "fmsave_status": "verified",
+      "kind": "personality"
+    },
+    "personality.loyalty": {
+      "present": 42337,
+      "missing": 10,
+      "rate": 0.9998,
+      "fmsave_status": "verified",
+      "kind": "personality"
+    },
+    "personality.professionalism": {
+      "present": 42337,
+      "missing": 10,
+      "rate": 0.9998,
+      "fmsave_status": "verified",
+      "kind": "personality"
+    },
+    "personality.temperament": {
+      "present": 42337,
+      "missing": 10,
+      "rate": 0.9998,
+      "fmsave_status": "verified",
+      "kind": "personality"
+    }
+  },
+  "missing_fields": [
+    {
+      "field": "ability.potential_range_code",
+      "missing": 42347,
+      "rate": 0.0
+    },
+    {
+      "field": "loan_parent_club_name",
+      "missing": 41207,
+      "rate": 0.0269
+    },
+    {
+      "field": "loan_start",
+      "missing": 41207,
+      "rate": 0.0269
+    },
+    {
+      "field": "loan_end",
+      "missing": 41207,
+      "rate": 0.0269
+    },
+    {
+      "field": "common_name",
+      "missing": 39542,
+      "rate": 0.0662
+    },
+    {
+      "field": "traits",
+      "missing": 29374,
+      "rate": 0.3063
+    },
+    {
+      "field": "second_nation_ids",
+      "missing": 28485,
+      "rate": 0.3273
+    },
+    {
+      "field": "legal_name",
+      "missing": 28353,
+      "rate": 0.3305
+    },
+    {
+      "field": "positions.accomplished",
+      "missing": 20387,
+      "rate": 0.5186
+    },
+    {
+      "field": "transfer_value",
+      "missing": 9621,
+      "rate": 0.7728
+    },
+    {
+      "field": "club_join_date",
+      "missing": 8115,
+      "rate": 0.8084
+    },
+    {
+      "field": "contract.end",
+      "missing": 4943,
+      "rate": 0.8833
+    },
+    {
+      "field": "contract.kind",
+      "missing": 2720,
+      "rate": 0.9358
+    },
+    {
+      "field": "club_uid",
+      "missing": 2675,
+      "rate": 0.9368
+    },
+    {
+      "field": "club_name",
+      "missing": 2675,
+      "rate": 0.9368
+    },
+    {
+      "field": "club_short_name",
+      "missing": 2675,
+      "rate": 0.9368
+    },
+    {
+      "field": "team_id",
+      "missing": 2675,
+      "rate": 0.9368
+    },
+    {
+      "field": "on_loan",
+      "missing": 2675,
+      "rate": 0.9368
+    },
+    {
+      "field": "contract.squad_status",
+      "missing": 1730,
+      "rate": 0.9591
+    },
+    {
+      "field": "contract.club_name",
+      "missing": 1728,
+      "rate": 0.9592
+    },
+    {
+      "field": "contract.wage",
+      "missing": 1728,
+      "rate": 0.9592
+    },
+    {
+      "field": "contract.start",
+      "missing": 1392,
+      "rate": 0.9671
+    },
+    {
+      "field": "contract.clauses_count",
+      "missing": 1385,
+      "rate": 0.9673
+    },
+    {
+      "field": "name",
+      "missing": 10,
+      "rate": 0.9998
+    },
+    {
+      "field": "first_name",
+      "missing": 10,
+      "rate": 0.9998
+    },
+    {
+      "field": "last_name",
+      "missing": 10,
+      "rate": 0.9998
+    },
+    {
+      "field": "full_name",
+      "missing": 10,
+      "rate": 0.9998
+    },
+    {
+      "field": "birth_date",
+      "missing": 10,
+      "rate": 0.9998
+    },
+    {
+      "field": "age",
+      "missing": 10,
+      "rate": 0.9998
+    },
+    {
+      "field": "nation_id",
+      "missing": 10,
+      "rate": 0.9998
+    },
+    {
+      "field": "nation_database_id",
+      "missing": 10,
+      "rate": 0.9998
+    },
+    {
+      "field": "personality.adaptability",
+      "missing": 10,
+      "rate": 0.9998
+    },
+    {
+      "field": "personality.ambition",
+      "missing": 10,
+      "rate": 0.9998
+    },
+    {
+      "field": "personality.loyalty",
+      "missing": 10,
+      "rate": 0.9998
+    },
+    {
+      "field": "personality.professionalism",
+      "missing": 10,
+      "rate": 0.9998
+    },
+    {
+      "field": "personality.temperament",
+      "missing": 10,
+      "rate": 0.9998
+    },
+    {
+      "field": "unique_id",
+      "missing": 6,
+      "rate": 0.9999
+    }
+  ],
+  "unconfirmed_fields": [
+    {
+      "field": "uid",
+      "present": 42347,
+      "total": 42347
+    },
+    {
+      "field": "unique_id",
+      "present": 42341,
+      "total": 42347
+    },
+    {
+      "field": "name",
+      "present": 42337,
+      "total": 42347
+    },
+    {
+      "field": "first_name",
+      "present": 42337,
+      "total": 42347
+    },
+    {
+      "field": "last_name",
+      "present": 42337,
+      "total": 42347
+    },
+    {
+      "field": "common_name",
+      "present": 2805,
+      "total": 42347
+    },
+    {
+      "field": "full_name",
+      "present": 42337,
+      "total": 42347
+    },
+    {
+      "field": "legal_name",
+      "present": 13994,
+      "total": 42347
+    },
+    {
+      "field": "birth_date",
+      "present": 42337,
+      "total": 42347
+    },
+    {
+      "field": "age",
+      "present": 42337,
+      "total": 42347
+    },
+    {
+      "field": "nation_id",
+      "present": 42337,
+      "total": 42347
+    },
+    {
+      "field": "nation_database_id",
+      "present": 42337,
+      "total": 42347
+    },
+    {
+      "field": "height_cm",
+      "present": 42347,
+      "total": 42347
+    },
+    {
+      "field": "club_uid",
+      "present": 39672,
+      "total": 42347
+    },
+    {
+      "field": "club_name",
+      "present": 39672,
+      "total": 42347
+    },
+    {
+      "field": "club_short_name",
+      "present": 39672,
+      "total": 42347
+    },
+    {
+      "field": "team_id",
+      "present": 39672,
+      "total": 42347
+    },
+    {
+      "field": "club_join_date",
+      "present": 34232,
+      "total": 42347
+    },
+    {
+      "field": "ability.current",
+      "present": 42347,
+      "total": 42347
+    },
+    {
+      "field": "ability.potential",
+      "present": 42347,
+      "total": 42347
+    },
+    {
+      "field": "ability.potential_range_code",
+      "present": 0,
+      "total": 42347
+    },
+    {
+      "field": "morale",
+      "present": 42347,
+      "total": 42347
+    },
+    {
+      "field": "transfer_value_state",
+      "present": 42347,
+      "total": 42347
+    },
+    {
+      "field": "loan_parent_club_name",
+      "present": 1140,
+      "total": 42347
+    },
+    {
+      "field": "contract.club_name",
+      "present": 40619,
+      "total": 42347
+    },
+    {
+      "field": "contract.wage",
+      "present": 40619,
+      "total": 42347
+    },
+    {
+      "field": "contract.start",
+      "present": 40955,
+      "total": 42347
+    }
+  ],
+  "coverage_from_fmsave": {
+    "players": {
+      "uid": 1.0,
+      "unique_id": 0.99985831345786,
+      "name": 0.9997638557631001,
+      "first_name": 0.9997638557631001,
+      "last_name": 0.9997638557631001,
+      "common_name": 0.06623845845042152,
+      "full_name": 0.9997638557631001,
+      "legal_name": 0.3304602451177179,
+      "birth_date": 0.9997638557631001,
+      "age": 0.9997638557631001,
+      "nation_id": 0.9997638557631001,
+      "second_nation_ids": 1.0,
+      "home_grown_nation_ids": 1.0,
+      "home_grown_club_uids": 1.0,
+      "home_grown_club_names": 1.0,
+      "height_cm": 1.0,
+      "ability_current": 1.0,
+      "ability_potential": 1.0,
+      "ability_potential_range_code": 0.0,
+      "reputation_bucket": 1.0,
+      "reputation_home": 1.0,
+      "reputation_current": 1.0,
+      "reputation_world": 1.0,
+      "club_uid": 0.9368314166292772,
+      "club_name": 0.9368314166292772,
+      "club_short_name": 0.9368314166292772,
+      "club_nation_id": 0.9368314166292772,
+      "club_fa_nation_id": 0.9368314166292772,
+      "club_reputation": 0.9366188868160673,
+      "club_last_league_position": 0.9366188868160673,
+      "team_id": 0.9368314166292772,
+      "team_slot": 0.9368314166292772,
+      "team_club_uid": 0.052754622523437315,
+      "team_club_name": 0.052754622523437315,
+      "club_join_date": 0.8083689517557324,
+      "natural_positions": 1.0,
+      "accomplished_positions": 1.0,
+      "personality_adaptability": 0.9997638557631001,
+      "personality_ambition": 0.9997638557631001,
+      "personality_loyalty": 0.9997638557631001,
+      "personality_pressure": 0.9997638557631001,
+      "personality_professionalism": 0.9997638557631001,
+      "personality_sportsmanship": 0.9997638557631001,
+      "personality_temperament": 0.9997638557631001,
+      "personality_controversy": 0.9997638557631001,
+      "attributes_crossing": 1.0,
+      "attributes_dribbling": 1.0,
+      "attributes_finishing": 1.0,
+      "attributes_heading": 1.0,
+      "attributes_long_shots": 1.0,
+      "attributes_marking": 1.0,
+      "attributes_off_the_ball": 1.0,
+      "attributes_passing": 1.0,
+      "attributes_penalty_taking": 1.0,
+      "attributes_tackling": 1.0,
+      "attributes_vision": 1.0,
+      "attributes_handling": 1.0,
+      "attributes_aerial_reach": 1.0,
+      "attributes_command_of_area": 1.0,
+      "attributes_communication": 1.0,
+      "attributes_kicking": 1.0,
+      "attributes_throwing": 1.0,
+      "attributes_anticipation": 1.0,
+      "attributes_decisions": 1.0,
+      "attributes_one_on_ones": 1.0,
+      "attributes_positioning": 1.0,
+      "attributes_reflexes": 1.0,
+      "attributes_first_touch": 1.0,
+      "attributes_technique": 1.0,
+      "attributes_flair": 1.0,
+      "attributes_corners": 1.0,
+      "attributes_teamwork": 1.0,
+      "attributes_work_rate": 1.0,
+      "attributes_long_throws": 1.0,
+      "attributes_eccentricity": 1.0,
+      "attributes_rushing_out": 1.0,
+      "attributes_punching": 1.0,
+      "attributes_acceleration": 1.0,
+      "attributes_free_kick_taking": 1.0,
+      "attributes_strength": 1.0,
+      "attributes_stamina": 1.0,
+      "attributes_pace": 1.0,
+      "attributes_jumping_reach": 1.0,
+      "attributes_leadership": 1.0,
+      "attributes_dirtiness": 1.0,
+      "attributes_balance": 1.0,
+      "attributes_bravery": 1.0,
+      "attributes_consistency": 1.0,
+      "attributes_aggression": 1.0,
+      "attributes_agility": 1.0,
+      "attributes_important_matches": 1.0,
+      "attributes_injury_proneness": 1.0,
+      "attributes_versatility": 1.0,
+      "attributes_natural_fitness": 1.0,
+      "attributes_determination": 1.0,
+      "attributes_composure": 1.0,
+      "attributes_concentration": 1.0,
+      "raw_attributes_crossing": 1.0,
+      "raw_attributes_dribbling": 1.0,
+      "raw_attributes_finishing": 1.0,
+      "raw_attributes_heading": 1.0,
+      "raw_attributes_long_shots": 1.0,
+      "raw_attributes_marking": 1.0,
+      "raw_attributes_off_the_ball": 1.0,
+      "raw_attributes_passing": 1.0,
+      "raw_attributes_penalty_taking": 1.0,
+      "raw_attributes_tackling": 1.0,
+      "raw_attributes_vision": 1.0,
+      "raw_attributes_handling": 1.0,
+      "raw_attributes_aerial_reach": 1.0,
+      "raw_attributes_command_of_area": 1.0,
+      "raw_attributes_communication": 1.0,
+      "raw_attributes_kicking": 1.0,
+      "raw_attributes_throwing": 1.0,
+      "raw_attributes_anticipation": 1.0,
+      "raw_attributes_decisions": 1.0,
+      "raw_attributes_one_on_ones": 1.0,
+      "raw_attributes_positioning": 1.0,
+      "raw_attributes_reflexes": 1.0,
+      "raw_attributes_first_touch": 1.0,
+      "raw_attributes_technique": 1.0,
+      "raw_attributes_flair": 1.0,
+      "raw_attributes_corners": 1.0,
+      "raw_attributes_teamwork": 1.0,
+      "raw_attributes_work_rate": 1.0,
+      "raw_attributes_long_throws": 1.0,
+      "raw_attributes_eccentricity": 1.0,
+      "raw_attributes_rushing_out": 1.0,
+      "raw_attributes_punching": 1.0,
+      "raw_attributes_acceleration": 1.0,
+      "raw_attributes_free_kick_taking": 1.0,
+      "raw_attributes_strength": 1.0,
+      "raw_attributes_stamina": 1.0,
+      "raw_attributes_pace": 1.0,
+      "raw_attributes_jumping_reach": 1.0,
+      "raw_attributes_leadership": 1.0,
+      "raw_attributes_dirtiness": 1.0,
+      "raw_attributes_balance": 1.0,
+      "raw_attributes_bravery": 1.0,
+      "raw_attributes_consistency": 1.0,
+      "raw_attributes_aggression": 1.0,
+      "raw_attributes_agility": 1.0,
+      "raw_attributes_important_matches": 1.0,
+      "raw_attributes_injury_proneness": 1.0,
+      "raw_attributes_versatility": 1.0,
+      "raw_attributes_natural_fitness": 1.0,
+      "raw_attributes_determination": 1.0,
+      "raw_attributes_composure": 1.0,
+      "raw_attributes_concentration": 1.0,
+      "left_foot": 1.0,
+      "right_foot": 1.0,
+      "raw_left_foot": 1.0,
+      "raw_right_foot": 1.0,
+      "positions_gk": 1.0,
+      "positions_sw": 1.0,
+      "positions_dl": 1.0,
+      "positions_dc": 1.0,
+      "positions_dr": 1.0,
+      "positions_dm": 1.0,
+      "positions_ml": 1.0,
+      "positions_mc": 1.0,
+      "positions_mr": 1.0,
+      "positions_aml": 1.0,
+      "positions_amc": 1.0,
+      "positions_amr": 1.0,
+      "positions_stc": 1.0,
+      "positions_wbl": 1.0,
+      "positions_wbr": 1.0,
+      "transfer_value": 0.7728056296786077,
+      "transfer_value_state": 1.0,
+      "raw_condition": 1.0,
+      "raw_match_sharpness": 1.0,
+      "traits": 1.0,
+      "traits_code": 1.0,
+      "trait_bits": 0.9997638557631001,
+      "on_loan": 0.9368314166292772,
+      "loan_parent_club_uid": 0.026920443006588423,
+      "loan_parent_club_name": 0.026920443006588423,
+      "loan_start": 0.026920443006588423,
+      "loan_end": 0.026920443006588423,
+      "contract_player_uid": 0.9672940231893641,
+      "contract_player_name": 0.9670578789524642,
+      "contract_club_uid": 0.9591942758636975,
+      "contract_club_name": 0.9591942758636975,
+      "contract_team_id": 0.9591942758636975,
+      "contract_wage": 0.9591942758636975,
+      "contract_start": 0.9671287222235342,
+      "contract_end": 0.8832739037003802,
+      "contract_end_source": 0.9672940231893641,
+      "contract_squad_status": 0.9591470470163176,
+      "contract_squad_status_code": 0.9591470470163176,
+      "contract_kind": 0.9357687675632276,
+      "contract_kind_code": 0.9357687675632276,
+      "contract_clauses": 0.9672940231893641,
+      "contract_on_loan": 0.9368314166292772,
+      "contract_loan_parent_club_uid": 0.026920443006588423,
+      "contract_loan_parent_club_name": 0.026920443006588423,
+      "contract_loan_start": 0.026920443006588423,
+      "contract_loan_end": 0.026920443006588423,
+      "contract_event_count": 0.9591470470163176,
+      "contract_chain": 0.9672940231893641,
+      "contract_chain_club_uids": 0.9672940231893641,
+      "contract_chain_club_names": 0.9672940231893641,
+      "contract_chain_club_uids_with_terms": 0.9672940231893641,
+      "contract_chain_club_names_with_terms": 0.9672940231893641,
+      "contract_unknown_money_a": 0.9357687675632276,
+      "contract_unknown_money_b": 0.9357687675632276,
+      "contract_unknown_money_c": 0.9357687675632276,
+      "contract_unknown_e2": 0.9591470470163176,
+      "contract_unknown_e8": 0.9591470470163176,
+      "contract_unknown_e12": 0.9591470470163176,
+      "contract_unknown_e16": 0.9591470470163176,
+      "contract_unknown_e20": 0.9591470470163176,
+      "contract_unknown_e24": 0.9591470470163176,
+      "contract_unknown_e37": 0.9591470470163176,
+      "contract_unknown_e38": 0.9591470470163176,
+      "contract_unknown_e39": 0.9591470470163176,
+      "contract_competition_bonuses": 0.9672940231893641,
+      "contract_award_bonuses": 0.9672940231893641,
+      "suspensions": 1.0,
+      "raw_morale": 1.0,
+      "morale": 1.0
+    },
+    "clubs": {
+      "uid": 1.0,
+      "name": 1.0,
+      "short_name": 1.0,
+      "nation_id": 0.9994594177156537,
+      "fa_nation_id": 1.0,
+      "city_id": 0.9766391227121786,
+      "teams": 1.0,
+      "parent_club_uid": 0.03108348134991119,
+      "parent_club_name": 0.03108348134991119,
+      "reputation": 0.9987257703297552,
+      "last_league_position": 0.9987257703297552,
+      "unique_id": 1.0,
+      "gender": 1.0,
+      "gender_code": 1.0
+    },
+    "contracts": {
+      "player_uid": 1.0,
+      "player_name": 0.9997558712953469,
+      "club_uid": 0.9916263854303989,
+      "club_name": 0.9916263854303989,
+      "team_id": 0.9916263854303989,
+      "wage": 0.9916263854303989,
+      "start": 0.9998291099067428,
+      "end": 0.9131390068844295,
+      "end_source": 1.0,
+      "squad_status": 0.9915775596894683,
+      "squad_status_code": 0.9915775596894683,
+      "kind": 0.9674088179288121,
+      "kind_code": 0.9674088179288121,
+      "clauses": 1.0,
+      "on_loan": 0.968507397099751,
+      "loan_parent_club_uid": 0.027830672330452614,
+      "loan_parent_club_name": 0.027830672330452614,
+      "loan_start": 0.027830672330452614,
+      "loan_end": 0.027830672330452614,
+      "event_count": 0.9915775596894683,
+      "chain": 1.0,
+      "chain_club_uids": 1.0,
+      "chain_club_names": 1.0,
+      "chain_club_uids_with_terms": 1.0,
+      "chain_club_names_with_terms": 1.0,
+      "unknown_money_a": 0.9674088179288121,
+      "unknown_money_b": 0.9674088179288121,
+      "unknown_money_c": 0.9674088179288121,
+      "unknown_e2": 0.9915775596894683,
+      "unknown_e8": 0.9915775596894683,
+      "unknown_e12": 0.9915775596894683,
+      "unknown_e16": 0.9915775596894683,
+      "unknown_e20": 0.9915775596894683,
+      "unknown_e24": 0.9915775596894683,
+      "unknown_e37": 0.9915775596894683,
+      "unknown_e38": 0.9915775596894683,
+      "unknown_e39": 0.9915775596894683,
+      "competition_bonuses": 1.0,
+      "award_bonuses": 1.0
+    }
+  },
+  "warnings": [
+    {
+      "category": "UnknownBuildWarning",
+      "message": "copy.fm was saved by FM27 build 27.1.1+2511875, an unverified build: fmsave 0.17.0 has no full set of layouts for it. It borrows matching layouts from 27.0.0+2486695 where it has no build-specific layout, and tries an available FM27 layout when the schema differs. Readers warn about failed checks by default. Please report problems at https://github.com/rhiever/fmsave/issues. FM27 coverage: structural checks are not semantic or in-game verification. Run fmsave validate SAVE --json for FM27 field statuses."
+    },
+    {
+      "category": "UnknownBuildWarning",
+      "message": "copy.fm was saved by FM27 build 27.1.1+2511875, an unverified build: fmsave 0.17.0 has no full set of layouts for it. It borrows matching layouts from 27.0.0+2486695 where it has no build-specific layout, and tries an available FM27 layout when the schema differs. Readers warn about failed checks by default. Please report problems at https://github.com/rhiever/fmsave/issues. FM27 coverage: structural checks are not semantic or in-game verification. Run fmsave validate SAVE --json for FM27 field statuses."
+    }
+  ],
+  "errors": [],
+  "optional_errors": [],
+  "exports": {
+    "dir": "E:\\DSH PitchLens Project\\pitchlens\\backend\\tests\\poc_parser\\results\\real",
+    "players_json": "E:\\DSH PitchLens Project\\pitchlens\\backend\\tests\\poc_parser\\results\\real\\players.json",
+    "players_csv": "E:\\DSH PitchLens Project\\pitchlens\\backend\\tests\\poc_parser\\results\\real\\players.csv",
+    "clubs_json": "E:\\DSH PitchLens Project\\pitchlens\\backend\\tests\\poc_parser\\results\\real\\clubs.json",
+    "contracts_json": "E:\\DSH PitchLens Project\\pitchlens\\backend\\tests\\poc_parser\\results\\real\\contracts.json"
+  },
+  "result": "ok"
+}
