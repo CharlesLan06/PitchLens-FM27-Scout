@@ -1,0 +1,542 @@
+import { useEffect, useMemo, useState } from 'react';
+import type {
+  FieldStatus,
+  FieldValue as FieldValueType,
+  PlayerDetail,
+  QualitySummary,
+} from '@shared/types';
+import {
+  ABILITY_LABELS,
+  ATTRIBUTE_GROUPS,
+  CONTRACT_LABELS,
+  POSITION_FIELD_LABELS,
+  STATUS_META,
+  attributeLabel,
+  formatNumber,
+  positionGroupLabel,
+  positionLabel,
+} from '@shared/labels';
+import { api, errorMessage } from '../lib/api';
+import {
+  AlertIcon,
+  ChevronLeftIcon,
+  InfoIcon,
+  RefreshIcon,
+  TrophyIcon,
+  UserIcon,
+} from '../components/icons';
+import {
+  EmptyState,
+  ErrorPanel,
+  Notice,
+  SectionHeader,
+  Spinner,
+  StatusBadge,
+  StatusDot,
+  formatFieldDisplay,
+} from '../components/ui';
+
+function formatValue(value: unknown): string {
+  if (Array.isArray(value)) return value.length > 0 ? value.join('、') : '—';
+  if (value === null || value === undefined) return '—';
+  return formatFieldDisplay(value);
+}
+
+function fieldText(field: FieldValueType | undefined): string {
+  if (!field) return '—';
+  if (field.status === 'not_applicable') return 'N/A';
+  if (field.status === 'missing' || field.value === null || field.value === undefined) return '—';
+  return formatValue(field.value);
+}
+
+function humanFieldLabel(path: string): string {
+  if (path.startsWith('attributes.')) return attributeLabel(path.slice('attributes.'.length));
+  if (path === 'ability.current') return 'CA';
+  if (path === 'ability.potential') return 'PA';
+  if (path === 'ability.potential_range_code') return '潜力区间代码';
+  if (path === 'positions.primary_position') return '主打位置';
+  if (path === 'positions.group') return '位置组';
+  if (path === 'positions.natural') return '天然位置';
+  if (path === 'positions.accomplished') return '熟练位置';
+  if (path.startsWith('positions.rating.')) {
+    return `位置评分 ${positionLabel(path.slice('positions.rating.'.length))}`;
+  }
+  if (path.startsWith('contract.')) {
+    return CONTRACT_LABELS[path.slice('contract.'.length)] ?? path;
+  }
+  return path;
+}
+
+interface DataQualityView {
+  snapshot_status?: FieldStatus;
+  counts?: Partial<QualitySummary>;
+  nation_name_status?: FieldStatus;
+}
+
+function AttributeGroupCard({
+  detail,
+  group,
+}: {
+  detail: PlayerDetail;
+  group: (typeof ATTRIBUTE_GROUPS)[number];
+}) {
+  const fields = group.fields.filter((name) => name in detail.attributes);
+  const verifiedCount = fields.filter((name) => detail.attributes[name]?.status === 'verified').length;
+
+  return (
+    <section className="card-flat overflow-hidden" data-testid={`attribute-group-${group.id}`}>
+      <div className="flex items-center justify-between gap-2 border-b border-line-soft px-4 py-3">
+        <div>
+          <div className="text-[12px] font-semibold text-ink">{group.label}</div>
+          <div className="mt-0.5 text-[10px] text-faint">{group.description}</div>
+        </div>
+        <span className="chip font-mono text-[9px]">
+          {verifiedCount}/{fields.length} 已验证
+        </span>
+      </div>
+      <div className="grid grid-cols-1 gap-x-4 gap-y-0 px-4 py-1.5 sm:grid-cols-2">
+        {fields.map((name) => {
+          const field = detail.attributes[name];
+          if (!field) return null;
+          return (
+            <div
+              key={name}
+              className="flex items-center justify-between gap-2 border-b border-line-soft/60 py-[7px] last:border-0"
+              data-testid={`attr-row-${name}`}
+              data-status={field.status}
+              title={field.note ?? STATUS_META[field.status].description}
+            >
+              <span className="truncate text-[11px] text-muted">{attributeLabel(name)}</span>
+              <span className="flex shrink-0 items-center gap-1.5">
+                <span
+                  className={`min-w-6 text-right font-mono text-[12px] ${
+                    field.status === 'missing' || field.status === 'not_applicable'
+                      ? 'text-slate-500'
+                      : field.status === 'unconfirmed'
+                        ? 'text-amber-200'
+                        : 'text-ink'
+                  }`}
+                >
+                  {fieldText(field)}
+                </span>
+                <StatusBadge status={field.status} note={field.note} compact />
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function FieldRow({
+  label,
+  field,
+  testId,
+}: {
+  label: string;
+  field: FieldValueType | undefined;
+  testId?: string;
+}) {
+  if (!field) return null;
+  return (
+    <div
+      className="flex items-center justify-between gap-3 border-b border-line-soft/60 py-2 last:border-0"
+      data-testid={testId}
+      data-status={field.status}
+    >
+      <span className="text-[11px] text-muted">{label}</span>
+      <span className="flex items-center gap-1.5">
+        <span className="font-mono text-[12px] text-ink">{fieldText(field)}</span>
+        <StatusBadge status={field.status} note={field.note} compact />
+      </span>
+    </div>
+  );
+}
+
+export function PlayerProfilePage({
+  importId,
+  playerUid,
+  onBack,
+}: {
+  importId: string;
+  playerUid: number;
+  onBack: () => void;
+}) {
+  const [detail, setDetail] = useState<PlayerDetail | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+    api.player
+      .get(playerUid, importId)
+      .then((data) => {
+        if (!cancelled) setDetail(data);
+      })
+      .catch((cause) => {
+        if (!cancelled) setError(errorMessage(cause));
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [playerUid, importId, reloadKey]);
+
+  const dataQuality = (detail?.data_quality ?? {}) as DataQualityView;
+  const qualityCounts = dataQuality.counts ?? {};
+  const positionEntries = useMemo(() => {
+    if (!detail) return [];
+    return Object.entries(detail.positions);
+  }, [detail]);
+  const contractEntries = useMemo(() => {
+    if (!detail?.contract) return [];
+    return Object.entries(detail.contract);
+  }, [detail]);
+
+  const abilityEntries = useMemo(() => {
+    if (!detail) return [];
+    return Object.entries(detail.ability);
+  }, [detail]);
+
+  if (loading) {
+    return (
+      <div className="space-y-4">
+        <button type="button" className="btn btn-ghost" onClick={onBack}>
+          <ChevronLeftIcon size={15} />
+          返回球员库
+        </button>
+        <div className="card p-6">
+          <div className="flex items-center gap-4">
+            <div className="skeleton h-16 w-16 rounded-full" />
+            <div className="space-y-2">
+              <div className="skeleton h-6 w-56" />
+              <div className="skeleton h-3 w-80" />
+            </div>
+          </div>
+          <div className="mt-6 flex items-center gap-2 text-[12px] text-muted">
+            <Spinner size={14} /> 正在读取球员详情…
+          </div>
+        </div>
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+          {[0, 1].map((index) => (
+            <div key={index} className="skeleton h-72" />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !detail) {
+    return (
+      <div className="space-y-4">
+        <button type="button" className="btn btn-ghost" onClick={onBack}>
+          <ChevronLeftIcon size={15} />
+          返回球员库
+        </button>
+        <ErrorPanel
+          title="球员详情加载失败"
+          message={error ?? '没有返回球员详情。'}
+          onRetry={() => setReloadKey((key) => key + 1)}
+        />
+      </div>
+    );
+  }
+
+  const ability = detail.ability;
+  const caField = ability.current;
+  const paField = ability.potential;
+  const initials = (detail.name ?? '?').slice(0, 1).toUpperCase();
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-3">
+        <button type="button" className="btn btn-ghost" onClick={onBack} data-testid="profile-back">
+          <ChevronLeftIcon size={15} />
+          返回球员库
+        </button>
+        <div className="flex items-center gap-2 text-[10px] text-faint">
+          <span className="font-mono">player_uid {detail.player_uid}</span>
+          {detail.unique_id !== null ? (
+            <span className="font-mono">unique_id {detail.unique_id}</span>
+          ) : null}
+        </div>
+      </div>
+
+      <section className="card relative overflow-hidden p-5">
+        <div className="pointer-events-none absolute -right-10 -top-24 h-56 w-56 rounded-full bg-emerald-400/10 blur-3xl" />
+        <div className="relative flex flex-wrap items-start justify-between gap-5">
+          <div className="flex min-w-0 items-start gap-4">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-emerald-400/25 bg-gradient-to-br from-emerald-400/20 to-sky-400/5 font-mono text-[24px] font-semibold text-emerald-200">
+              {initials}
+            </div>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="truncate text-[24px] font-semibold tracking-tight text-ink" data-testid="profile-name">
+                  {detail.name ?? '未知球员'}
+                </h1>
+                <StatusBadge status={detail.nation.status} note={detail.nation.note} compact />
+              </div>
+              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-muted">
+                <span>{detail.age !== null ? `${detail.age} 岁` : '年龄 —'}</span>
+                <span className="text-line">·</span>
+                <span>{detail.nation.label}</span>
+                <span className="text-line">·</span>
+                <span>{detail.club.name ?? '俱乐部 —'}</span>
+              </div>
+              <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                <span className="chip">
+                  {positionLabel(detail.positions.primary_position?.value as string | null)}
+                </span>
+                <span className="chip">
+                  {positionGroupLabel(detail.positions.group?.value as string | null)}
+                </span>
+                <span className="chip font-mono">
+                  导入 {importId.slice(0, 8)}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-stretch gap-2.5">
+            {[caField, paField].map((field, index) => {
+              if (!field) return null;
+              const label = index === 0 ? 'CA' : 'PA';
+              return (
+                <div
+                  key={label}
+                  className="card-flat min-w-[104px] px-3.5 py-3"
+                  data-testid={`ability-${label.toLowerCase()}`}
+                  data-status={field.status}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-faint">
+                      {label} · {index === 0 ? '当前能力' : '潜力'}
+                    </span>
+                    <StatusDot status={field.status} />
+                  </div>
+                  <div
+                    className={`mt-1 font-mono text-[28px] font-semibold leading-8 ${
+                      index === 0 ? 'text-emerald-300' : 'text-sky-300'
+                    }`}
+                  >
+                    {fieldText(field)}
+                  </div>
+                  <div className="mt-1">
+                    <StatusBadge status={field.status} note={field.note} compact />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {detail.nation.status !== 'verified' ? (
+          <div className="relative mt-4">
+            <Notice tone="warn" title="国籍使用占位显示">
+              该球员的 nation_id 未能解析为名称，界面使用 {detail.nation.label} 占位。你仍可用
+              #&lt;nation_id&gt; 在球员库中精确筛选。
+            </Notice>
+          </div>
+        ) : null}
+      </section>
+
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[1.55fr_1fr]">
+        <div className="space-y-4">
+          <div className="flex items-center justify-between px-1">
+            <div>
+              <h2 className="text-[15px] font-semibold text-ink">属性</h2>
+              <p className="text-[11px] text-muted">
+                5 组共 {Object.keys(detail.attributes).length} 项 · 每项独立三态徽章
+              </p>
+            </div>
+            <span className="chip">CA/PA build 27.1.1+2511875 已对拍</span>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 2xl:grid-cols-2">
+            {ATTRIBUTE_GROUPS.map((group) => (
+              <AttributeGroupCard key={group.id} detail={detail} group={group} />
+            ))}
+          </div>
+
+          {Object.keys(detail.attributes).length === 0 ? (
+            <EmptyState
+              icon={<AlertIcon size={20} />}
+              title="没有返回属性字段"
+              description="该球员快照未包含 attributes_json。未返回的字段不会在界面上伪造。"
+            />
+          ) : null}
+        </div>
+
+        <div className="space-y-4">
+          <section className="card p-4">
+            <SectionHeader title="资料" subtitle="仅显示后端返回的字段" />
+            <FieldRow label="年龄" field={{ value: detail.age, status: detail.age === null ? 'missing' : 'unconfirmed', note: null }} />
+            <FieldRow label="国籍" field={{ value: detail.nation.label, status: detail.nation.status, note: detail.nation.note }} />
+            <FieldRow
+              label="俱乐部"
+              field={{
+                value: detail.club.name,
+                status: detail.club.name ? 'unconfirmed' : 'missing',
+                note: detail.club.club_uid ? `club_uid ${detail.club.club_uid}` : null,
+              }}
+            />
+            {detail.unique_id !== null ? (
+              <FieldRow
+                label="unique_id"
+                field={{ value: detail.unique_id, status: 'unconfirmed', note: null }}
+              />
+            ) : null}
+          </section>
+
+          <section className="card p-4">
+            <SectionHeader
+              title="位置"
+              subtitle={`${positionEntries.length} 个返回字段`}
+              right={<StatusBadge status={detail.positions.primary_position?.status ?? 'missing'} compact />}
+            />
+            {positionEntries.length === 0 ? (
+              <div className="text-[11px] text-muted">该球员没有位置数据。</div>
+            ) : (
+              <div>
+                {positionEntries.map(([key, field]) => {
+                  const label =
+                    POSITION_FIELD_LABELS[key] ??
+                    (key.startsWith('rating.')
+                      ? `评分 ${positionLabel(key.slice('rating.'.length))}`
+                      : key);
+                  return <FieldRow key={key} label={label} field={field} />;
+                })}
+              </div>
+            )}
+          </section>
+
+          <section className="card p-4">
+            <SectionHeader
+              title="合同"
+              subtitle="合同字段按快照发布"
+              right={<StatusBadge status={detail.contract_status} compact />}
+            />
+            {detail.contract === null ? (
+              <Notice tone="info" title="合同信息未发布">
+                该球员的合同字段为 not_applicable，界面显示 N/A，而不是 0 或空字符串。
+              </Notice>
+            ) : contractEntries.length === 0 ? (
+              <div className="text-[11px] text-muted">合同对象为空。</div>
+            ) : (
+              <div>
+                {contractEntries.map(([key, field]) => (
+                  <FieldRow key={key} label={CONTRACT_LABELS[key] ?? key} field={field} />
+                ))}
+              </div>
+            )}
+          </section>
+
+          <section className="card p-4">
+            <SectionHeader
+              title="数据质量"
+              subtitle={
+                dataQuality.snapshot_status
+                  ? `快照状态：${STATUS_META[dataQuality.snapshot_status].label}`
+                  : '字段级质量'
+              }
+            />
+            <div className="grid grid-cols-2 gap-2">
+              {(['verified', 'unconfirmed', 'missing', 'not_applicable'] as FieldStatus[]).map(
+                (status) => (
+                  <div key={status} className="card-flat px-2.5 py-2">
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="text-[9px] uppercase tracking-wider text-faint">
+                        {STATUS_META[status].label}
+                      </span>
+                      <StatusDot status={status} />
+                    </div>
+                    <div className="mt-0.5 font-mono text-[15px] text-ink">
+                      {formatNumber(qualityCounts[status] ?? 0)}
+                    </div>
+                  </div>
+                ),
+              )}
+            </div>
+
+            {detail.unverified_fields.length > 0 ? (
+              <div className="mt-3">
+                <div className="mb-1 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-amber-300/80">
+                  <InfoIcon size={12} /> 未确认字段（{detail.unverified_fields.length}）
+                </div>
+                <div className="flex flex-wrap gap-1">
+                  {detail.unverified_fields.map((field) => (
+                    <span key={field} className="chip text-[9px]">
+                      {humanFieldLabel(field)}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+
+            {detail.missing_fields.length > 0 ? (
+              <div className="mt-3">
+                <div className="mb-1 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-rose-300/80">
+                  <AlertIcon size={12} /> 缺失字段（{detail.missing_fields.length}）
+                </div>
+                <div className="flex flex-wrap gap-1">
+                  {detail.missing_fields.map((field) => (
+                    <span key={field} className="chip text-[9px]">
+                      {humanFieldLabel(field)}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+
+            {detail.warnings.length > 0 ? (
+              <div className="mt-3 rounded-lg border border-amber-400/15 bg-amber-400/[0.04] p-2.5 text-[10px] leading-4 text-amber-100/80">
+                {detail.warnings.join('；')}
+              </div>
+            ) : null}
+          </section>
+
+          <section className="card p-4">
+            <div className="flex items-center gap-2">
+              <TrophyIcon size={15} className="text-emerald-300" />
+              <div className="text-[12px] font-semibold text-ink">能力明细</div>
+            </div>
+            <p className="mt-0.5 text-[10px] text-faint">
+              后端返回的 ability 字段（仅展示存在的键）
+            </p>
+            <div className="mt-2">
+              {abilityEntries.map(([key, field]) => (
+                <FieldRow key={key} label={ABILITY_LABELS[key] ?? key} field={field} />
+              ))}
+            </div>
+          </section>
+
+          <div className="flex items-center gap-2 px-1 text-[10px] text-faint">
+            <UserIcon size={12} />
+            年龄、俱乐部与 unique_id 仍为 unconfirmed；CA/PA 与 52 项属性在本 build 为 verified。
+            <button
+              type="button"
+              className="btn btn-ghost ml-auto h-7 px-2 text-[10px]"
+              onClick={() => setReloadKey((key) => key + 1)}
+              disabled={loading}
+            >
+              <RefreshIcon size={12} /> 刷新
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="text-[10px] text-faint">
+        快照级 quality_status 不整体升级为 verified；徽章依据每个字段的 field_quality 行。
+        {typeof dataQuality.nation_name_status === 'string'
+          ? ` nation.name 状态：${STATUS_META[dataQuality.nation_name_status].label}。`
+          : ''}
+      </div>
+    </div>
+  );
+}

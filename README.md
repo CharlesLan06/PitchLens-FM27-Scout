@@ -38,22 +38,23 @@ PitchLens 面向只玩单机、重视数据主权、希望快速筛选球员的 
 
 ---
 
-## 2. 当前状态（M1 已完成；M2 数据底座进行中）
+## 2. 当前状态（Task 3A 已完成；Task 3B 待开始）
 
 | 项目 | 状态 |
 | --- | --- |
 | 仓库骨架 | ✅ 已建立 |
 | 架构边界与决策记录 | ✅ 已建立 |
 | 非官方与许可证声明 | ✅ 已建立 |
-| Electron / React 应用 | ❌ 尚未创建 |
-| Python sidecar 与 RPC | ❌ 尚未创建 |
+| Electron / React 应用 | ✅ Task 3A：壳、导入、球员库、球员详情 |
+| Python sidecar 与 RPC | ✅ Task 3A：19 个 RPC 方法、stdio 生命周期 |
 | fmsave 接入与 FM27 解析 | ✅ Gate 1 通过（真实存档 42,347 球员；27.1.1 实验性 build） |
 | SQLite 数据库与迁移 | ✅ 12 张表 + Alembic 初始迁移 |
 | 事务化导入与 CLI | ✅ 流式写入、单事务、重复导入幂等 |
-| 可执行安装包 | ❌ 尚未创建 |
+| 可执行安装包 | ❌ 尚未创建（Task 4） |
 
 当前只验证了**单个真实 FM27 存档**的解析与导入。27.1.1 未在 fmsave 注册，结构检查通过不代表语义正确；
-CA/PA、姓名、合同等 unconfirmed 字段在游戏内对拍前不得视为 verified。导入性能与内存基线见
+52 项属性已 verified，CA/PA 仅在 `27.1.1+2511875` 上经人工对拍升级为 verified；姓名、合同等仍为
+unconfirmed 的字段不得视为 verified。导入性能与内存基线见
 [`docs/benchmark.md`](docs/benchmark.md) §14。
 
 ---

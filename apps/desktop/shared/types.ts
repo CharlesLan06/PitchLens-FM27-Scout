@@ -1,0 +1,276 @@
+/** Wire types shared by the Electron main process, preload, and renderer. */
+
+export type FieldStatus = 'verified' | 'unconfirmed' | 'missing' | 'not_applicable';
+export type ImportStatus = 'running' | 'ready' | 'failed';
+export type PositionGroup = 'goalkeeper' | 'defender' | 'midfielder' | 'attacker' | 'unknown';
+
+export const FIELD_STATUSES: FieldStatus[] = [
+  'verified',
+  'unconfirmed',
+  'missing',
+  'not_applicable',
+];
+
+export const POSITION_CODES = [
+  'GK',
+  'SW',
+  'DL',
+  'DC',
+  'DR',
+  'DM',
+  'ML',
+  'MC',
+  'MR',
+  'AML',
+  'AMC',
+  'AMR',
+  'STC',
+  'WBL',
+  'WBR',
+] as const;
+
+export type PositionCode = (typeof POSITION_CODES)[number];
+
+export const POSITION_GROUPS: PositionGroup[] = [
+  'goalkeeper',
+  'defender',
+  'midfielder',
+  'attacker',
+  'unknown',
+];
+
+export interface FieldValue<T = unknown> {
+  value: T | null;
+  status: FieldStatus;
+  note: string | null;
+}
+
+export interface NationView {
+  nation_id: number | null;
+  name: string | null;
+  label: string;
+  status: FieldStatus;
+  note: string | null;
+}
+
+export interface ClubView {
+  club_uid: number | null;
+  name: string | null;
+}
+
+export interface PositionView {
+  primary: string | null;
+  group: PositionGroup | null;
+}
+
+export interface AbilityRef {
+  ca: number | null;
+  pa: number | null;
+  status: FieldStatus;
+}
+
+export interface ImportCounts {
+  players: number;
+  clubs: number;
+  nations: number;
+  snapshots: number;
+  field_quality_rows: number;
+}
+
+export interface QualitySummary {
+  verified: number;
+  unconfirmed: number;
+  missing: number;
+  not_applicable: number;
+}
+
+export interface ImportTimings {
+  copy_ms: number;
+  detect_ms: number;
+  nations_ms: number;
+  clubs_ms: number;
+  players_ms: number;
+  finalize_ms: number;
+  total_ms: number;
+}
+
+export interface SaveImport {
+  id: string;
+  file_hash: string;
+  file_name: string;
+  file_size_bytes: number | null;
+  game_version: string;
+  build: string | null;
+  build_number: number | null;
+  known_build: boolean;
+  is_experimental: boolean;
+  status: ImportStatus;
+  started_at: string;
+  completed_at: string | null;
+  error_message: string | null;
+  fmsave_version: string | null;
+  adapter_version: string | null;
+  game_date: string | null;
+  db_version: string | null;
+  counts: ImportCounts;
+  quality: QualitySummary;
+  timings: ImportTimings;
+  peak_memory_bytes: number | null;
+  warnings: string[];
+  duplicate: boolean;
+}
+
+export interface SaveListResponse {
+  imports: SaveImport[];
+  count: number;
+}
+
+export interface DatasetSummary {
+  import_id: string;
+  counts: ImportCounts;
+  quality: QualitySummary;
+  snapshot_quality: Record<string, number>;
+  field_quality_by_entity: Record<string, Record<string, number>>;
+  age: { min: number | null; avg: number | null; max: number | null };
+  ability: {
+    ca_available: number;
+    pa_available: number;
+    ca_avg: number | null;
+    pa_avg: number | null;
+  };
+  nations: { total: number; named: number; unnamed: number };
+  timings: ImportTimings;
+  warnings: string[];
+}
+
+export interface PlayerListItem {
+  player_uid: number;
+  name: string | null;
+  age: number | null;
+  nation: NationView;
+  club: ClubView;
+  position: PositionView;
+  ability: AbilityRef;
+  quality_status: FieldStatus;
+}
+
+export interface PlayerSearchResult {
+  import_id: string;
+  total: number;
+  page: number;
+  page_size: number;
+  page_count: number;
+  items: PlayerListItem[];
+  elapsed_ms: number;
+  warnings: string[];
+}
+
+export interface PlayerDetail {
+  player_uid: number;
+  unique_id: number | null;
+  import_id: string;
+  name: string | null;
+  age: number | null;
+  nation: NationView;
+  club: ClubView;
+  positions: Record<string, FieldValue>;
+  attributes: Record<string, FieldValue<number>>;
+  ability: Record<string, FieldValue>;
+  contract: Record<string, FieldValue> | null;
+  contract_status: FieldStatus;
+  data_quality: Record<string, unknown>;
+  missing_fields: string[];
+  unverified_fields: string[];
+  warnings: string[];
+}
+
+export interface ExportResult {
+  path: string;
+  file_name: string;
+  format: 'csv' | 'xlsx';
+  row_count: number;
+  size_bytes: number;
+  columns: string[];
+  include_attributes: boolean;
+  elapsed_ms: number;
+  import_id: string;
+}
+
+export type SortField =
+  | 'name'
+  | 'age'
+  | 'ca'
+  | 'pa'
+  | 'club_name'
+  | 'primary_position'
+  | 'player_uid';
+
+export interface PlayerFilters {
+  importId?: string;
+  query?: string;
+  ageMin?: number;
+  ageMax?: number;
+  nationIds?: number[];
+  nationName?: string;
+  clubIds?: number[];
+  clubName?: string;
+  positions?: PositionCode[];
+  positionGroups?: PositionGroup[];
+  caMin?: number;
+  caMax?: number;
+  paMin?: number;
+  paMax?: number;
+}
+
+export interface PlayerSearchParams extends PlayerFilters {
+  page?: number;
+  pageSize?: number;
+  sortBy?: SortField;
+  sortDir?: 'asc' | 'desc';
+}
+
+export interface PlayerGetParams {
+  playerUid: number;
+  importId?: string;
+}
+
+export interface ExportParams extends PlayerFilters {
+  playerUids?: number[];
+  includeAttributes?: boolean;
+}
+
+export interface ImportProgress {
+  requestId: string;
+  stage: string;
+  percent: number;
+}
+
+export interface IpcError {
+  code: string;
+  message: string;
+}
+
+export type IpcResult<T> = { ok: true; data: T } | { ok: false; error: IpcError };
+
+export interface PitchLensApi {
+  save: {
+    import(): Promise<IpcResult<SaveImport>>;
+    list(limit?: number): Promise<IpcResult<SaveListResponse>>;
+    summary(importId?: string): Promise<IpcResult<DatasetSummary>>;
+    onImportProgress(listener: (progress: ImportProgress) => void): () => void;
+  };
+  player: {
+    search(params: PlayerSearchParams): Promise<IpcResult<PlayerSearchResult>>;
+    get(params: PlayerGetParams): Promise<IpcResult<PlayerDetail>>;
+  };
+  export: {
+    playersCsv(params: ExportParams): Promise<IpcResult<ExportResult>>;
+    playersXlsx(params: ExportParams): Promise<IpcResult<ExportResult>>;
+  };
+}
+
+declare global {
+  interface Window {
+    pitchlens: PitchLensApi;
+  }
+}

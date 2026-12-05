@@ -1,0 +1,28 @@
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  testDir: './tests/e2e',
+  timeout: 120_000,
+  expect: { timeout: 20_000 },
+  fullyParallel: false,
+  workers: 1,
+  forbidOnly: !!process.env.CI,
+  retries: 0,
+  reporter: [
+    ['list'],
+    ['html', { outputFolder: 'tests/report', open: 'never' }],
+  ],
+  outputDir: 'tests/results',
+  globalSetup: './tests/global-setup.ts',
+  projects: [
+    {
+      name: 'mock',
+      grepInvert: /@real/,
+    },
+    {
+      name: 'real',
+      grep: /@real/,
+      timeout: 600_000,
+    },
+  ],
+});

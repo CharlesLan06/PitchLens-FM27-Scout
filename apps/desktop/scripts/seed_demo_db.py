@@ -1,0 +1,417 @@
+"""Create a small synthetic PitchLens database for desktop UI/e2e tests.
+
+This is *demo data*, never a substitute for a real save.  It creates two ready
+imports so the import switcher, experimental banner, filters and pagination can
+be exercised without the 118 MB real save:
+
+* ``demo-experimental.fm`` -- 60 players, unknown build, CA/PA unconfirmed
+* ``demo-known.fm``        --  5 players, FM 27.1.1 build, CA/PA verified
+
+Run with the backend virtualenv:
+
+    backend/.venv/Scripts/python.exe apps/desktop/scripts/seed_demo_db.py
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from datetime import date, datetime, timedelta
+from pathlib import Path
+from typing import Any
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+BACKEND_ROOT = REPO_ROOT / "backend"
+if str(BACKEND_ROOT) not in sys.path:
+    sys.path.insert(0, str(BACKEND_ROOT))
+
+from pitchlens_backend.database.migrate import upgrade_database  # noqa: E402
+from pitchlens_backend.database.models import (  # noqa: E402
+    Club,
+    FieldQuality,
+    Nation,
+    Player,
+    SaveImport,
+    SavePlayerSnapshot,
+)
+from pitchlens_backend.database.session import (  # noqa: E402
+    create_db_engine,
+    create_session_factory,
+    sqlite_url_for_path,
+)
+from pitchlens_backend.schemas.player import (  # noqa: E402
+    ATTRIBUTE_NAMES,
+    grouped_attribute_mapping,
+)
+
+NOW = datetime(2026, 12, 1, 12, 0, 0)
+KNOWN_IMPORT = "demo-known-import"
+EXPERIMENTAL_IMPORT = "demo-experimental-import"
+
+NATIONS: dict[int, str | None] = {
+    1: "England",
+    2: "Spain",
+    3: "Brazil",
+    4: "Germany",
+    5: "France",
+    6: "Italy",
+    7: "Portugal",
+    8: "Netherlands",
+    9: "Argentina",
+    10: "Belgium",
+    11: "Croatia",
+    12: "Japan",
+    999: None,  # deliberately unmapped: UI must show #999
+}
+
+CLUBS: dict[int, str] = {
+    9001: "Northbridge United",
+    9002: "Riverside Athletic",
+    9003: "Kingsport City",
+    9004: "Vale Rangers",
+    9005: "Harbour Town",
+    9006: "Ashford FC",
+    9007: "Westgate Rovers",
+    9008: "Stonefield Albion",
+}
+
+FIRST_NAMES = (
+    "Aaron", "Bruno", "Carlos", "Diego", "Emil", "Felix", "Gabriel", "Hugo",
+    "Ivan", "Jonas", "Kai", "Liam", "Marco", "Nico", "Oscar", "Pablo",
+    "Quinn", "Rafael", "Samuel", "Tomas", "Ugo", "Victor", "William", "Xavi",
+    "Yusuf", "Zane", "Adrian", "Bastian", "Cesar", "Dario",
+)
+LAST_NAMES = (
+    "Anchor", "Bolt", "Calm", "Dash", "Echo", "Frost", "Grove", "Hale",
+    "Ibarra", "Jensen", "Keller", "Lopez", "Meyer", "Novak", "Ortega",
+    "Pires", "Quintero", "Rossi", "Silva", "Torres", "Ueda", "Vidal",
+    "Weber", "Xu", "Yilmaz", "Zoff", "Almeida", "Bauer", "Costa", "Dumas",
+)
+
+
+def positions_for(position: str, group: str, rating: int) -> dict[str, Any]:
+    codes = (
+        "GK", "SW", "DL", "DC", "DR", "DM", "ML", "MC", "MR",
+        "AML", "AMC", "AMR", "STC", "WBL", "WBR",
+    )
+    ratings = {code: max(1, min(20, rating - (index % 7))) for index, code in enumerate(codes)}
+    ratings[position] = min(20, rating + 3)
+    return {
+        "natural": [position],
+        "accomplished": ["MC"] if position != "MC" else ["AMC"],
+        "primary_position": position,
+        "group": group,
+        "ratings": ratings,
+    }
+
+
+def attributes_for(base: int, *, missing: str | None = None) -> dict[str, int | None]:
+    attributes = {
+        name: max(1, min(20, base + (index % 7) - 3))
+        for index, name in enumerate(ATTRIBUTE_NAMES)
+    }
+    if missing:
+        attributes[missing] = None
+    return attributes
+
+
+def contract_for(uid: int, *, missing: bool = False) -> dict[str, Any] | None:
+    if missing:
+        return None
+    return {
+        "wage": 8_000 + uid % 1000,
+        "value": 250_000 + uid * 100,
+        "start": "2025-07-01",
+        "end": "2028-06-30",
+        "squad_status": "First Team",
+        "kind": "permanent",
+        "on_loan": False,
+    }
+
+
+def quality_rows(
+    import_id: str,
+    *,
+    verified_ability: bool,
+    nation_quality_rows: bool,
+) -> tuple[list[FieldQuality], dict[str, int]]:
+    rows: list[FieldQuality] = []
+
+    def add(entity_type: str, entity_uid: str, field: str, status: str, note: str | None = None) -> None:
+        rows.append(
+            FieldQuality(
+                save_import_id=import_id,
+                entity_type=entity_type,
+                entity_uid=entity_uid,
+                field_name=field,
+                status=status,
+                note=note,
+            )
+        )
+
+    for attribute in ATTRIBUTE_NAMES:
+        add("player", "*", f"attributes.{attribute}", "verified")
+    add("player", "*", "ability.current", "verified" if verified_ability else "unconfirmed")
+    add("player", "*", "ability.potential", "verified" if verified_ability else "unconfirmed")
+    add("player", "*", "ability.potential_range_code", "not_applicable")
+    add("player", "*", "positions", "verified")
+    add("player", "*", "contract.value", "verified" if verified_ability else "unconfirmed")
+    add("player", "*", "contract.wage", "verified" if verified_ability else "unconfirmed")
+
+    if nation_quality_rows:
+        for nation_id, name in NATIONS.items():
+            if name is not None:
+                add("nation", str(nation_id), "name", "verified")
+
+    counts = {"verified": 0, "unconfirmed": 0, "missing": 0, "not_applicable": 0}
+    for row in rows:
+        counts[row.status] += 1
+    return rows, counts
+
+
+def insert_import(
+    session_factory: Any,
+    *,
+    import_id: str,
+    file_name: str,
+    build: str,
+    build_number: int,
+    known_build: bool,
+    started_at: datetime,
+    players: list[dict[str, Any]],
+    nation_quality_rows: bool,
+) -> None:
+    is_experimental = not known_build
+    rows, quality = quality_rows(
+        import_id,
+        verified_ability=known_build,
+        nation_quality_rows=nation_quality_rows,
+    )
+    timings = {
+        "copy_ms": 180,
+        "detect_ms": 90,
+        "nations_ms": 120,
+        "clubs_ms": 210,
+        "players_ms": 2400,
+        "finalize_ms": 160,
+        "total_ms": 3160,
+    }
+    with session_factory() as session, session.begin():
+        session.add(
+            SaveImport(
+                id=import_id,
+                file_hash=("a" if known_build else "b") * 64,
+                file_name=file_name,
+                file_size_bytes=1_048_576 if known_build else 4_194_304,
+                game_version="FM27",
+                build=build,
+                build_number=build_number,
+                known_build=known_build,
+                is_experimental=is_experimental,
+                status="ready",
+                started_at=started_at,
+                completed_at=started_at + timedelta(seconds=timings["total_ms"] // 1000 + 2),
+                fmsave_version="0.17.0",
+                adapter_version="2b.0",
+                game_date=date(2026, 8, 15),
+                db_version="1",
+                counts_json={
+                    "players": len(players),
+                    "clubs": len(CLUBS),
+                    "nations": len(NATIONS),
+                    "snapshots": len(players),
+                    "field_quality_rows": len(rows),
+                },
+                quality_json=quality,
+                timings_json=timings,
+                warnings_json=[] if known_build else ["该存档 build 尚未经过 fmsave 验证。"],
+                peak_memory_bytes=64 * 1024 * 1024,
+            )
+        )
+
+    with session_factory() as session, session.begin():
+        for nation_id, name in NATIONS.items():
+            session.merge(
+                Nation(
+                    nation_id=nation_id,
+                    database_id=500000 + nation_id,
+                    name=name,
+                    last_seen_import_id=import_id,
+                    updated_at=started_at,
+                )
+            )
+        for club_uid, name in CLUBS.items():
+            session.merge(
+                Club(
+                    club_uid=club_uid,
+                    unique_id=club_uid + 100,
+                    name=name,
+                    short_name=name.split()[0],
+                    nation_id=1,
+                    last_seen_import_id=import_id,
+                    updated_at=started_at,
+                )
+            )
+
+    with session_factory() as session, session.begin():
+        for player in players:
+            session.add(
+                Player(
+                    player_uid=player["uid"],
+                    unique_id=player["uid"] + 500_000,
+                    name=player["name"],
+                    first_seen_import_id=import_id,
+                    last_seen_import_id=import_id,
+                    created_at=started_at,
+                    updated_at=started_at,
+                )
+            )
+
+    with session_factory() as session, session.begin():
+        for player in players:
+            attributes = player["attributes"]
+            session.add(
+                SavePlayerSnapshot(
+                    save_import_id=import_id,
+                    player_uid=player["uid"],
+                    name=player["name"],
+                    age=player["age"],
+                    nation_id=player["nation_id"],
+                    club_uid=player["club_uid"],
+                    club_name=CLUBS[player["club_uid"]],
+                    primary_position=player["position"],
+                    position_group=player["group"],
+                    positions_json=positions_for(player["position"], player["group"], player["rating"]),
+                    ca=player["ca"],
+                    pa=player["pa"],
+                    attributes_json=grouped_attribute_mapping(attributes),
+                    contract_json=contract_for(player["uid"], missing=player.get("no_contract", False)),
+                    quality_status="unconfirmed",
+                    pace=attributes.get("pace"),
+                    passing=attributes.get("passing"),
+                    finishing=attributes.get("finishing"),
+                    tackling=attributes.get("tackling"),
+                    vision=attributes.get("vision"),
+                    work_rate=attributes.get("work_rate"),
+                    created_at=started_at,
+                )
+            )
+
+    with session_factory() as session, session.begin():
+        for row in rows:
+            session.add(row)
+
+
+def make_known_players() -> list[dict[str, Any]]:
+    specs = [
+        ("Demo Anchor", 26, 1, 9001, "DC", "defender", 158, 170, 15, None),
+        ("Demo Striker", 22, 2, 9002, "STC", "attacker", 151, 184, 14, None),
+        ("Demo Playmaker", 29, 3, 9003, "MC", "midfielder", 166, 166, 16, None),
+        ("Demo Winger", 20, 999, 9004, "AMR", "attacker", 128, 175, 12, None),
+        ("Demo Prospect", 18, 7, 9005, "DL", "defender", 96, 161, 9, "finishing"),
+    ]
+    players = []
+    for index, (name, age, nation, club, position, group, ca, pa, rating, missing) in enumerate(specs):
+        players.append(
+            {
+                "uid": 900_001 + index,
+                "name": name,
+                "age": age,
+                "nation_id": nation,
+                "club_uid": club,
+                "position": position,
+                "group": group,
+                "ca": ca,
+                "pa": pa,
+                "rating": rating,
+                "attributes": attributes_for(rating + 2, missing=missing),
+                "no_contract": index == 4,
+            }
+        )
+    return players
+
+
+def make_experimental_players() -> list[dict[str, Any]]:
+    positions = (
+        ("GK", "goalkeeper"), ("DC", "defender"), ("DL", "defender"),
+        ("DR", "defender"), ("DM", "midfielder"), ("MC", "midfielder"),
+        ("ML", "midfielder"), ("MR", "midfielder"), ("AMC", "attacker"),
+        ("AML", "attacker"), ("AMR", "attacker"), ("STC", "attacker"),
+    )
+    players = []
+    for index in range(60):
+        position, group = positions[index % len(positions)]
+        first = FIRST_NAMES[index % len(FIRST_NAMES)]
+        last = LAST_NAMES[(index * 7) % len(LAST_NAMES)]
+        base = 7 + (index % 9)
+        age = 16 + (index * 3) % 20
+        # Two deliberately unnamed-nation players exercise the #<id> fallback.
+        nation_id = 999 if index in (7, 23) else 1 + (index % 12)
+        players.append(
+            {
+                "uid": 800_001 + index,
+                "name": f"{first} {last}",
+                "age": age,
+                "nation_id": nation_id,
+                "club_uid": 9001 + (index % len(CLUBS)),
+                "position": position,
+                "group": group,
+                "ca": 55 + (index * 13) % 120,
+                "pa": 80 + (index * 17) % 120,
+                "rating": base,
+                "attributes": attributes_for(base),
+                "no_contract": index % 11 == 0,
+            }
+        )
+    return players
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--db",
+        default=str(REPO_ROOT / "backend" / "var" / "demo-desktop.db"),
+        help="SQLite database to create (overwritten)",
+    )
+    args = parser.parse_args()
+    db_path = Path(args.db).resolve()
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    for suffix in ("", "-wal", "-shm"):
+        candidate = Path(f"{db_path}{suffix}")
+        if candidate.exists():
+            candidate.unlink()
+
+    engine = create_db_engine(sqlite_url_for_path(db_path))
+    upgrade_database(db_path)
+    factory = create_session_factory(engine)
+
+    insert_import(
+        factory,
+        import_id=EXPERIMENTAL_IMPORT,
+        file_name="demo-experimental.fm",
+        build="27.2.0+2600000",
+        build_number=2600000,
+        known_build=False,
+        started_at=NOW,
+        players=make_experimental_players(),
+        nation_quality_rows=True,
+    )
+    insert_import(
+        factory,
+        import_id=KNOWN_IMPORT,
+        file_name="demo-known.fm",
+        build="27.1.1+2511875",
+        build_number=2511875,
+        known_build=True,
+        started_at=NOW + timedelta(seconds=60),
+        players=make_known_players(),
+        nation_quality_rows=True,
+    )
+    engine.dispose()
+    print(f"[seed] demo database ready: {db_path}")
+    print(f"[seed] imports: {EXPERIMENTAL_IMPORT} (60 players), {KNOWN_IMPORT} (5 players)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

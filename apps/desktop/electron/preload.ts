@@ -1,0 +1,78 @@
+import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron';
+import type {
+  DatasetSummary,
+  ExportParams,
+  ExportResult,
+  ImportProgress,
+  IpcResult,
+  PlayerDetail,
+  PlayerGetParams,
+  PlayerSearchParams,
+  PlayerSearchResult,
+  PitchLensApi,
+  SaveImport,
+  SaveListResponse,
+} from '../shared/types';
+
+const CHANNELS = {
+  saveImport: 'save:import',
+  saveList: 'save:list',
+  saveSummary: 'save:summary',
+  playerSearch: 'player:search',
+  playerGet: 'player:get',
+  exportCsv: 'export:playersCsv',
+  exportXlsx: 'export:playersXlsx',
+  importProgress: 'save:importProgress',
+} as const;
+
+function invoke<T>(channel: string, payload: unknown): Promise<IpcResult<T>> {
+  return ipcRenderer.invoke(channel, payload) as Promise<IpcResult<T>>;
+}
+
+function subscribeProgress(listener: (progress: ImportProgress) => void): () => void {
+  const wrapped = (_event: IpcRendererEvent, value: unknown): void => {
+    if (!value || typeof value !== 'object') return;
+    const candidate = value as Partial<ImportProgress>;
+    if (typeof candidate.stage !== 'string' || typeof candidate.percent !== 'number') return;
+    listener({
+      requestId: typeof candidate.requestId === 'string' ? candidate.requestId : '',
+      stage: candidate.stage,
+      percent: Math.max(0, Math.min(100, candidate.percent)),
+    });
+  };
+  ipcRenderer.on(CHANNELS.importProgress, wrapped);
+  return () => {
+    ipcRenderer.removeListener(CHANNELS.importProgress, wrapped);
+  };
+}
+
+const api: PitchLensApi = {
+  save: {
+    import: () => invoke<SaveImport>(CHANNELS.saveImport, {}),
+    list: (limit = 100) => invoke<SaveListResponse>(CHANNELS.saveList, { limit }),
+    summary: (importId?: string) =>
+      invoke<DatasetSummary>(CHANNELS.saveSummary, importId ? { importId } : {}),
+    onImportProgress: subscribeProgress,
+  },
+  player: {
+    search: (params: PlayerSearchParams) =>
+      invoke<PlayerSearchResult>(CHANNELS.playerSearch, params),
+    get: (params: PlayerGetParams) => invoke<PlayerDetail>(CHANNELS.playerGet, params),
+  },
+  export: {
+    playersCsv: (params: ExportParams) => invoke<ExportResult>(CHANNELS.exportCsv, params),
+    playersXlsx: (params: ExportParams) => invoke<ExportResult>(CHANNELS.exportXlsx, params),
+  },
+};
+
+function deepFreeze<T>(value: T): T {
+  if (value && typeof value === 'object') {
+    for (const key of Object.keys(value as object)) {
+      deepFreeze((value as Record<string, unknown>)[key]);
+    }
+    Object.freeze(value);
+  }
+  return value;
+}
+
+contextBridge.exposeInMainWorld('pitchlens', deepFreeze(api));

@@ -131,6 +131,12 @@ $RECYCLE.BIN/
 /docs/.vitepress/dist/
 /docs/.vitepress/cache/
 
+# --- Desktop test artifacts ------------------------------------------------
+/apps/desktop/tests/.tmp/
+/apps/desktop/tests/artifacts/
+/apps/desktop/tests/report/
+/apps/desktop/tests/results/
+
 # --- POC parser artifacts ---------------------------------------------------
 # The POC scripts are versioned; their outputs are regenerated from a user save
 # and include decoded player data.  Never commit them (results/ alone is >250 MB).
