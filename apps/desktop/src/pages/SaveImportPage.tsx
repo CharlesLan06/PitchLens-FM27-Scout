@@ -23,6 +23,7 @@ import {
   ErrorPanel,
   Metric,
   Notice,
+  PageLoading,
   SectionHeader,
   Spinner,
   StatusBadge,
@@ -58,7 +59,7 @@ const BUILD_STAGE_ORDER = [
 function statusBadge(status: SaveImport['status']) {
   if (status === 'ready') {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-md border border-emerald-400/25 bg-emerald-400/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">
+      <span className="inline-flex items-center gap-1.5 rounded-md border border-emerald-400/25 bg-emerald-400/10 px-1.5 py-0.5 text-10 font-semibold text-emerald-300">
         <span className="h-1 w-1 rounded-full bg-emerald-400" />
         就绪
       </span>
@@ -66,14 +67,14 @@ function statusBadge(status: SaveImport['status']) {
   }
   if (status === 'running') {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-md border border-amber-400/25 bg-amber-400/10 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300">
+      <span className="inline-flex items-center gap-1.5 rounded-md border border-amber-400/25 bg-amber-400/10 px-1.5 py-0.5 text-10 font-semibold text-amber-300">
         <span className="h-1 w-1 animate-pulse rounded-full bg-amber-400" />
         导入中
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-md border border-rose-400/25 bg-rose-400/10 px-1.5 py-0.5 text-[10px] font-semibold text-rose-300">
+    <span className="inline-flex items-center gap-1.5 rounded-md border border-rose-400/25 bg-rose-400/10 px-1.5 py-0.5 text-10 font-semibold text-rose-300">
       <span className="h-1 w-1 rounded-full bg-rose-400" />
       失败
     </span>
@@ -175,16 +176,16 @@ export function SaveImportPage({
         <div className="pointer-events-none absolute -right-20 -top-28 h-64 w-64 rounded-full bg-emerald-400/10 blur-3xl" />
         <div className="relative flex flex-wrap items-start justify-between gap-5">
           <div className="max-w-2xl">
-            <div className="mb-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-300/80">
+            <div className="mb-2 flex items-center gap-2 text-11 font-semibold uppercase tracking-[0.14em] text-emerald-300/80">
               <DatabaseIcon size={14} />
               Save import
             </div>
-            <h1 className="text-[22px] font-semibold tracking-tight text-ink">导入真实存档</h1>
-            <p className="mt-1.5 text-[12px] leading-5 text-muted">
+            <h1 className="text-22 font-semibold tracking-tight text-ink">导入真实存档</h1>
+            <p className="mt-1.5 text-12 leading-5 text-muted">
               通过本机 Python sidecar 解析 Football Manager 存档，写入球员库。所有解析结果都带有
               field_quality 字段级状态；<span className="text-slate-300">未验证的字段不会被伪装成已验证</span>。
             </p>
-            <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-faint">
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-11 text-faint">
               <span className="chip">
                 <FolderIcon size={12} /> 本地文件，不上传
               </span>
@@ -195,7 +196,7 @@ export function SaveImportPage({
           <div className="flex flex-col items-end gap-2">
             <button
               type="button"
-              className="btn btn-primary h-10 px-5 text-[13px]"
+              className="btn btn-primary h-10 px-5 text-13"
               onClick={handleImport}
               disabled={importing}
               data-testid="import-save"
@@ -211,15 +212,15 @@ export function SaveImportPage({
         </div>
 
         {importing || progress ? (
-          <div className="relative mt-5 rounded-xl border border-line bg-[#090f17] p-4" data-testid="import-progress">
+          <div className="relative mt-5 rounded-xl border border-line bg-well p-4" data-testid="import-progress">
             <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-[12px] font-semibold text-ink">
+              <div className="flex items-center gap-2 text-12 font-semibold text-ink">
                 {importing ? <Spinner size={14} /> : <CheckIcon size={14} />}
                 {importing
                   ? STAGE_LABELS[progress?.stage ?? ''] ?? progress?.stage ?? '准备中'
                   : '导入流程完成'}
               </div>
-              <span className="font-mono text-[12px] text-emerald-300">
+              <span className="font-mono text-12 text-emerald-300">
                 {Math.round(progress?.percent ?? 0)}%
               </span>
             </div>
@@ -229,7 +230,7 @@ export function SaveImportPage({
                 style={{ width: `${Math.max(2, progress?.percent ?? 0)}%` }}
               />
             </div>
-            <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-faint">
+            <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-10 text-faint">
               {BUILD_STAGE_ORDER.filter((stage) => stage !== 'done').map((stage, index) => (
                 <span
                   key={stage}
@@ -253,6 +254,7 @@ export function SaveImportPage({
               message={importError}
               onRetry={handleImport}
               compact
+              testId="import-error"
             />
           </div>
         ) : null}
@@ -272,6 +274,7 @@ export function SaveImportPage({
 
           {!active ? (
             <EmptyState
+              testId="import-empty-state"
               icon={<DatabaseIcon size={20} />}
               title="还没有可用的存档导入"
               description="选择一个 .fm 存档开始。首次导入会建立球员快照与字段质量数据。"
@@ -298,36 +301,36 @@ export function SaveImportPage({
 
               <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div className="card-flat px-3.5 py-3">
-                  <div className="text-[10px] uppercase tracking-wider text-faint">Build</div>
-                  <div className="mt-1 flex items-center gap-2 font-mono text-[12px] text-ink">
+                  <div className="text-10 uppercase tracking-wider text-faint">Build</div>
+                  <div className="mt-1 flex items-center gap-2 font-mono text-12 text-ink">
                     {active.build ?? '未知'}
                     {active.known_build ? (
-                      <span className="rounded bg-emerald-400/10 px-1.5 py-0.5 text-[9px] font-sans font-semibold text-emerald-300">
+                      <span className="rounded bg-emerald-400/10 px-1.5 py-0.5 text-9 font-sans font-semibold text-emerald-300">
                         已验证 build
                       </span>
                     ) : (
-                      <span className="rounded bg-amber-400/10 px-1.5 py-0.5 text-[9px] font-sans font-semibold text-amber-300">
+                      <span className="rounded bg-amber-400/10 px-1.5 py-0.5 text-9 font-sans font-semibold text-amber-300">
                         实验性 build
                       </span>
                     )}
                   </div>
-                  <div className="mt-1 text-[10px] text-faint">
+                  <div className="mt-1 text-10 text-faint">
                     game_version {active.game_version}
                     {active.fmsave_version ? ` · fmsave ${active.fmsave_version}` : ''}
                   </div>
                 </div>
                 <div className="card-flat px-3.5 py-3">
-                  <div className="text-[10px] uppercase tracking-wider text-faint">存档信息</div>
-                  <div className="mt-1 truncate text-[12px] text-ink" title={active.file_name}>
+                  <div className="text-10 uppercase tracking-wider text-faint">存档信息</div>
+                  <div className="mt-1 truncate text-12 text-ink" title={active.file_name}>
                     {active.file_name}
                   </div>
-                  <div className="mt-1 text-[10px] text-faint">
+                  <div className="mt-1 text-10 text-faint">
                     {formatBytes(active.file_size_bytes)} · {formatDate(active.started_at)}
                   </div>
                 </div>
                 <div className="card-flat px-3.5 py-3">
-                  <div className="text-[10px] uppercase tracking-wider text-faint">年龄结构</div>
-                  <div className="mt-1 font-mono text-[12px] text-ink">
+                  <div className="text-10 uppercase tracking-wider text-faint">年龄结构</div>
+                  <div className="mt-1 font-mono text-12 text-ink">
                     {activeSummary
                       ? `${formatDecimal(activeSummary.age.min, 0)} – ${formatDecimal(
                           activeSummary.age.max,
@@ -335,7 +338,7 @@ export function SaveImportPage({
                         )} 岁`
                       : '—'}
                   </div>
-                  <div className="mt-1 text-[10px] text-faint">
+                  <div className="mt-1 text-10 text-faint">
                     {activeSummary
                       ? `平均 ${formatDecimal(activeSummary.age.avg)} 岁 · CA 可用 ${formatNumber(
                           activeSummary.ability.ca_available,
@@ -357,12 +360,12 @@ export function SaveImportPage({
 
               {active.error_message ? (
                 <div className="mt-4">
-                  <ErrorPanel title="该导入失败" message={active.error_message} compact />
+                  <ErrorPanel title="该导入失败" message={active.error_message} compact testId="import-failed" />
                 </div>
               ) : null}
 
               {lastResult?.id === active.id ? (
-                <div className="mt-4 flex items-start gap-2 rounded-xl border border-emerald-400/20 bg-emerald-400/[0.05] p-3 text-[12px] text-emerald-100">
+                <div className="mt-4 flex items-start gap-2 rounded-xl border border-emerald-400/20 bg-emerald-400/[0.05] p-3 text-12 text-emerald-100">
                   <CheckIcon size={15} className="mt-0.5 shrink-0" />
                   <div>
                     导入完成。build <span className="font-mono">{lastResult.build ?? '未知'}</span>
@@ -374,7 +377,7 @@ export function SaveImportPage({
           )}
         </section>
 
-        <section className="card p-5">
+        <section className="card p-5" data-testid="quality-panel">
           <SectionHeader
             title="数据质量概览"
             subtitle="字段注册口径：每个注册字段一行（86 行，不含逐国家映射行）"
@@ -387,11 +390,7 @@ export function SaveImportPage({
             }
           />
           {summaryLoading ? (
-            <div className="grid grid-cols-2 gap-3">
-              {[0, 1, 2, 3].map((index) => (
-                <div key={index} className="skeleton h-[78px]" />
-              ))}
-            </div>
+            <PageLoading variant="cards" rows={4} label="正在读取数据质量概览…" testId="quality-loading" />
           ) : registryQuality ? (
             <>
               <div className="grid grid-cols-2 gap-2.5">
@@ -401,10 +400,10 @@ export function SaveImportPage({
                   return (
                     <div key={item.key} className="card-flat px-3.5 py-3" data-testid={`quality-${item.key}`}>
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-semibold uppercase tracking-wider text-faint">
+                        <span className="text-10 font-semibold uppercase tracking-wider text-faint">
                           {item.label}
                         </span>
-                        <span className={`font-mono text-[16px] font-semibold ${item.tone}`}>
+                        <span className={`font-mono text-16 font-semibold ${item.tone}`}>
                           {formatNumber(value)}
                         </span>
                       </div>
@@ -416,7 +415,7 @@ export function SaveImportPage({
                 })}
               </div>
               <div
-                className="mt-3 flex items-start gap-2 rounded-lg bg-[#0a111a] p-2.5 text-[10px] leading-4 text-faint"
+                className="mt-3 flex items-start gap-2 rounded-lg bg-note p-2.5 text-10 leading-4 text-faint"
                 data-testid="nation-aggregate-note"
               >
                 <InfoIcon size={13} className="mt-0.5 shrink-0" />
@@ -437,10 +436,10 @@ export function SaveImportPage({
               </div>
 
               <details
-                className="group mt-3 rounded-lg border border-line-soft bg-[#0a111a]"
+                className="group mt-3 rounded-lg border border-line-soft bg-note"
                 data-testid="quality-entity-details"
               >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2.5 text-[11px] font-medium text-muted hover:text-ink">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2.5 text-11 font-medium text-muted hover:text-ink">
                   <span className="flex items-center gap-2">
                     <ChevronRightIcon
                       size={12}
@@ -458,21 +457,21 @@ export function SaveImportPage({
                         className="flex items-center justify-between rounded-md bg-surface-1/70 px-2.5 py-2"
                         data-testid={`quality-entity-${item.key}`}
                       >
-                        <span className="text-[10px] text-faint">{item.label}</span>
-                        <span className={`font-mono text-[13px] font-semibold ${item.tone}`}>
+                        <span className="text-10 text-faint">{item.label}</span>
+                        <span className={`font-mono text-13 font-semibold ${item.tone}`}>
                           {formatNumber(quality?.[item.key] ?? 0)}
                         </span>
                       </div>
                     ))}
                   </div>
                   <div
-                    className="mt-2 flex items-center justify-between text-[10px] text-faint"
+                    className="mt-2 flex items-center justify-between text-10 text-faint"
                     data-testid="quality-entity-total"
                   >
                     <span>实体×字段总行数</span>
                     <span className="font-mono">{formatNumber(qualityTotal)} 行</span>
                   </div>
-                  <p className="mt-2 text-[10px] leading-4 text-faint">
+                  <p className="mt-2 text-10 leading-4 text-faint">
                     该口径把每名球员、每家俱乐部、每个国家的具体字段证据都算作一行，包括
                     251 条 <span className="font-mono">nation.name</span> 映射行。它回答“有多少条证据”，
                     而不是“有多少个注册字段”。两种口径不可并排相加。
@@ -481,18 +480,18 @@ export function SaveImportPage({
               </details>
             </>
           ) : (
-            <div className="text-[12px] text-muted">选择一个 ready 导入以查看质量数据。</div>
+            <div className="text-12 text-muted">选择一个 ready 导入以查看质量数据。</div>
           )}
 
           {summaryError ? (
             <div className="mt-3">
-              <ErrorPanel title="质量摘要加载失败" message={summaryError} compact />
+              <ErrorPanel title="质量摘要加载失败" message={summaryError} compact testId="summary-error" />
             </div>
           ) : null}
         </section>
       </div>
 
-      <section className="card p-5">
+      <section className="card p-5" data-testid="import-list-panel">
         <SectionHeader
           title="导入记录"
           subtitle="切换导入会清空球员库筛选与分页；默认选中最新 ready 导入"
@@ -502,6 +501,7 @@ export function SaveImportPage({
         />
         {imports.length === 0 ? (
           <EmptyState
+            testId="import-list-empty"
             icon={<UploadIcon size={20} />}
             title="暂无导入记录"
             description="导入完成后会在这里看到所有 save_import，包括失败与实验性 build。"
@@ -520,7 +520,7 @@ export function SaveImportPage({
                   className={`group flex w-full items-center gap-4 rounded-xl border px-4 py-3 text-left transition ${
                     selected
                       ? 'border-emerald-400/35 bg-emerald-400/[0.055]'
-                      : 'border-line-soft bg-[#0b1119] hover:border-line hover:bg-[#0e1621]'
+                      : 'border-line-soft bg-row hover:border-line hover:bg-row-hover'
                   }`}
                 >
                   <div
@@ -534,27 +534,27 @@ export function SaveImportPage({
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="truncate text-[13px] font-semibold text-ink">
+                      <span className="truncate text-13 font-semibold text-ink">
                         {item.file_name}
                       </span>
                       {statusBadge(item.status)}
                       {item.duplicate ? <span className="chip">重复复用</span> : null}
                       {!item.known_build ? (
-                        <span className="rounded bg-amber-400/10 px-1.5 py-0.5 text-[9px] font-semibold text-amber-300">
+                        <span className="rounded bg-amber-400/10 px-1.5 py-0.5 text-9 font-semibold text-amber-300">
                           实验性
                         </span>
                       ) : null}
                     </div>
-                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-faint">
+                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-10 text-faint">
                       <span className="font-mono">{item.build ?? 'build 未知'}</span>
                       <span>{formatNumber(item.counts.players)} 球员</span>
                       <span>{formatNumber(item.counts.clubs)} 俱乐部</span>
                       <span>耗时 {formatDuration(item.timings.total_ms)}</span>
                       <span>{formatDate(item.completed_at ?? item.started_at)}</span>
-                      <span className="font-mono text-[9px]">{item.id.slice(0, 8)}</span>
+                      <span className="font-mono text-9">{item.id.slice(0, 8)}</span>
                     </div>
                     {item.error_message ? (
-                      <div className="mt-1 line-clamp-2 text-[10px] text-rose-300/80">
+                      <div className="mt-1 line-clamp-2 text-10 text-rose-300/80">
                         {item.error_message}
                       </div>
                     ) : null}
@@ -573,8 +573,8 @@ export function SaveImportPage({
         )}
         {entityRows.length > 0 ? (
           <div className="mt-4 overflow-hidden rounded-xl border border-line-soft">
-            <table className="w-full text-left text-[11px]">
-              <thead className="bg-surface-2 text-[10px] uppercase tracking-wider text-faint">
+            <table className="w-full text-left text-11">
+              <thead className="bg-surface-2 text-10 uppercase tracking-wider text-faint">
                 <tr>
                   <th className="px-3 py-2 font-semibold">实体</th>
                   <th className="px-3 py-2 text-right font-semibold">已验证</th>
@@ -586,7 +586,7 @@ export function SaveImportPage({
               <tbody className="divide-y divide-line-soft">
                 {entityRows.map(([entity, counts]) => (
                   <tr key={entity} className="text-slate-300">
-                    <td className="px-3 py-2 font-mono text-[10px] uppercase">{entity}</td>
+                    <td className="px-3 py-2 font-mono text-10 uppercase">{entity}</td>
                     <td className="px-3 py-2 text-right font-mono text-emerald-300">
                       {counts.verified ?? 0}
                     </td>
@@ -607,7 +607,7 @@ export function SaveImportPage({
         ) : null}
       </section>
 
-      <div className="flex items-center gap-2 px-1 text-[10px] text-faint">
+      <div className="flex items-center gap-2 px-1 text-10 text-faint">
         <AlertIcon size={12} />
         本版本不实现存档自动检测或文件监听（v1.1 范围），也不会在后台修改你的存档文件。
       </div>

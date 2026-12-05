@@ -26,7 +26,7 @@ test.describe('[mock] Save import list and import switching', () => {
       await expect(page.getByTestId('quality-field-registry-total')).toContainText('86 行');
       await page.getByTestId('quality-entity-details').locator('summary').click();
       await expect(page.getByTestId('quality-entity-verified')).toContainText('71');
-      await expect(page.getByTestId('quality-entity-total')).toContainText('99 行');
+      await expect(page.getByTestId('quality-entity-total')).toContainText('101 行');
       await expect(page.getByTestId('quality-entity-details')).toContainText(
         '两种口径不可并排相加',
       );

@@ -102,7 +102,7 @@ export function PresetBar({
         right={
           <button
             type="button"
-            className="btn btn-ghost h-8 px-2 text-[11px]"
+            className="btn btn-ghost h-8 px-2 text-11"
             onClick={() => void refresh()}
             disabled={loading}
             data-testid="preset-refresh"
@@ -116,7 +116,7 @@ export function PresetBar({
       <div className="flex flex-wrap items-center gap-2">
         <input
           type="text"
-          className="input h-8 w-[220px] text-[12px]"
+          className="input h-8 w-[220px] text-12"
           placeholder="方案名称，例如：中后卫筛选"
           value={name}
           maxLength={120}
@@ -125,7 +125,7 @@ export function PresetBar({
         />
         <button
           type="button"
-          className="btn btn-primary h-8 px-3 text-[11px]"
+          className="btn btn-primary h-8 px-3 text-11"
           onClick={() => void save()}
           disabled={saving || playerUids.length < 2}
           data-testid="preset-save"
@@ -133,21 +133,21 @@ export function PresetBar({
           {saving ? <Spinner size={12} /> : <CheckIcon size={12} />}
           保存当前比较
         </button>
-        <span className="text-[11px] text-faint">
+        <span className="text-11 text-faint">
           已选 {playerUids.length} 人 · {isCustomWeights(weights) ? '自定义权重' : '默认权重'}
           {roleProfile ? ` · 角色 ${roleProfile}` : ''}
         </span>
       </div>
 
       {error ? (
-        <p className="mt-2 text-[11px] text-rose-300" data-testid="preset-error">
+        <p className="mt-2 text-11 text-rose-300" data-testid="preset-error">
           读取方案列表失败：{error}
         </p>
       ) : null}
 
       <div className="mt-3" data-testid="preset-list">
         {presets.length === 0 ? (
-          <p className="text-[11px] text-faint" data-testid="preset-empty">
+          <p className="text-11 text-faint" data-testid="preset-empty">
             {loading ? '正在读取方案…' : '还没有保存过比较方案。'}
           </p>
         ) : (
@@ -159,8 +159,8 @@ export function PresetBar({
                 data-testid={`preset-row-${preset.id}`}
               >
                 <div className="min-w-0">
-                  <p className="truncate text-[12px] font-medium text-ink">{preset.name}</p>
-                  <p className="truncate text-[10px] text-faint">
+                  <p className="truncate text-12 font-medium text-ink">{preset.name}</p>
+                  <p className="truncate text-10 text-faint">
                     {preset.player_uids.length} 名球员 ·{' '}
                     {preset.weights ? '自定义权重' : '默认权重'}
                     {preset.role_profile ? ` · ${preset.role_profile}` : ''} ·{' '}
@@ -173,7 +173,7 @@ export function PresetBar({
                 <div className="flex shrink-0 items-center gap-1">
                   <button
                     type="button"
-                    className="btn btn-ghost h-7 px-2 text-[10px]"
+                    className="btn btn-ghost h-7 px-2 text-10"
                     onClick={() => onLoad(preset)}
                     data-testid={`preset-load-${preset.id}`}
                   >
@@ -184,7 +184,7 @@ export function PresetBar({
                     <>
                       <button
                         type="button"
-                        className="btn h-7 bg-rose-500/20 px-2 text-[10px] text-rose-100"
+                        className="btn h-7 bg-rose-500/20 px-2 text-10 text-rose-100"
                         onClick={() => void remove(preset)}
                         data-testid={`preset-delete-confirm-${preset.id}`}
                       >
@@ -202,7 +202,7 @@ export function PresetBar({
                   ) : (
                     <button
                       type="button"
-                      className="btn btn-ghost h-7 px-2 text-[10px] text-rose-200"
+                      className="btn btn-ghost h-7 px-2 text-10 text-rose-200"
                       onClick={() => setPendingDelete(preset.id)}
                       data-testid={`preset-delete-${preset.id}`}
                     >

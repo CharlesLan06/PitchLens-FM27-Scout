@@ -473,3 +473,78 @@ Task 2B 的 RPC 集成测试使用 `rpc_support.py` 的 6 人合成数据；种�
   `apps/desktop/tests/.tmp/e2e-demo.db`（每次测试重建），两者互不影响。
 - 开发态默认库（`electron/paths.ts`）：存在 `real.db` 即打开它，否则回退新建 `desktop-dev.db`；
   `PITCHLENS_DB` 最优先；打包态 `<userData>/pitchlens.db`。
+
+---
+
+## 16. Task 3C：视觉一致性与截图验收（实现与偏差）
+
+### 16.1 热力图：连续单色 → 离散发散色阶
+
+改造前 `HeatmapPanel` 使用连续 `visualMap`（min 1 / max 20）叠加 7 段单色 ramp，有两处不诚实/不可读：
+同一属性上的差异看不出方向（只有深浅），且没有“相对基线”的语义。现改为：
+
+- 默认**发散色阶**：`delta = player − baseline`，11 档（`≤−10`、`−9~−7`、`−6~−5`、`−4~−3`、`−2~−1`、
+  `0`、`+1~+2`、`+3~+4`、`+5~+6`、`+7~+9`、`≥+10`），红→灰→蓝；每格直接写带符号差值。
+- 保留**顺序色阶**（1~20 绝对值 5 档）作为可切换视图；档位定义集中在
+  `apps/desktop/src/components/comparison/heat.ts`，不散落在图表配置里。
+- 基线自身缺值（无法计算差值）用中性块 + `—`，图例单列"基线缺失"；**球员缺值仍不生成单元格**，
+  图例写明"缺失（不绘制）"，统计行单列"缺失 B 格（不绘制，绝不按 0）"。
+- 属性级 `unconfirmed` 用琥珀色虚线描边（图例"未确认（虚框）"），不改变色阶数值。
+- 图例由 HTML 渲染（`data-band` / `data-color` / `data-range`），不依赖画布像素，便于测试与无障碍阅读；
+  画布 `aria-label` 同步概括档位与计数。
+
+ECharts 画布无法读取 CSS 变量，`heat.ts` / `echartsSetup.ts` 中的十六进制色值属于设计分支，
+已在文件头注明来源（`apps/desktop/src/styles/tokens.css` 的语义色）；这是有意保留的例外。
+
+### 16.2 设计 token
+
+新增 `apps/desktop/src/styles/tokens.css`（由 `index.css` 在 Tailwind 之后 import），提供圆角
+（2/8/10/14/18/999）、字号（8–28）、间距、阴影、z-index 与约 80 个语义色（surface / line / control /
+chip / toast 等）。`index.css` 的 `.card/.btn/.input/.chip/.skeleton` 全部改为引用 `var(--…)`，
+并用一次性脚本把 15 个组件里的 `text-[Npx]` 与硬编码十六进制换成语义 utility。仍保留少量
+`border-[#…]` 的散点由组件内联样式承担，属可接受残留；未引入任何 UI 库。
+
+### 16.3 加载 / 空 / 错误状态统一
+
+- 新增 `components/ui.tsx::PageLoading`（`cards|table|detail|inline` 四种变体），四个页面原先各自的
+  skeleton 实现合并到它；空态统一到 `EmptyState`，并补了 `database-empty` / `import-empty-state` 等 testid。
+- 新增 `src/lib/errors.ts::sanitizeErrorMessage`：剥离 Windows/POSIX 路径与 Python traceback，
+  已知失败（`file is not a database`、`database is locked`、`missing module` 等）翻译为中文可读摘要，
+  未知异常只保留类名+首行并截断到 220 字符。**原始堆栈不再渲染给用户**，只写 renderer console 与
+  sidecar stderr；`ErrorPanel` 固定显示"详细堆栈不会展示给用户，已写入日志与 stderr"。
+- 数据库空态文案修正：此前无论是否输入关键词都显示"这个导入还没有球员"，现在按“已应用的关键词”
+  生成"关键词「…」与当前筛选条件没有命中任何球员"。
+
+### 16.4 卡片与对齐（3C.4）
+
+`SelectedPlayers` 改为 `auto-fit minmax(148px)` 网格；姓名两行不截断、CA/PA 横排、
+`StatusBadge` 加 `shrink-0 whitespace-nowrap`（修复 6 人时"未确认"竖排换行）。
+`PageLoading` 骨架覆盖层用 `bg-sticky/85`，表格骨架与真实行高一致，加载完成不跳动。
+
+### 16.5 演示库的 `unconfirmed` 构造
+
+为让热力图虚框与 tooltip 可被真实渲染验证，seed 在**实验性导入**的 800001 上额外写 2 行
+`field_quality`（`attributes.finishing`、`attributes.passing` = unconfirmed）。这使演示库
+实体×字段总行数从 99 变 101、注册口径 86 行不变；`import-list.spec.ts` 的上限同步改为 101 行。
+生产导入路径不受影响（seed 专属逻辑由 `verified_ability` 分支隔离）。
+
+### 16.6 截图验收流水线
+
+- `apps/desktop/tests/screenshots.spec.ts` 为第三个 Playwright project `screenshots`：
+  viewport 固定 1440x900 / 1920x1080（CDP `Emulation.setDeviceMetricsOverride`，CSS 像素截图，
+  每张断言尺寸），数据源固定 `backend/var/real.db`（单一 ready 导入 `9bf0b126-…`）与
+  `backend/var/demo-desktop.db`。
+- `before/` 为改造前基线（22 状态 × 2 = 44 张，已用 `before/.frozen` 冻结，重拍需
+  `SHOT_ALLOW_BEFORE_RESHOT=1`）；`after/` 为改造后（43 状态 × 2 = 86 张），按 `SHOT_PAGES` 分块重跑，
+  只裁掉对应页面前的旧图，避免误删其它页面。
+- 加载骨架截图使用 CDP CPU 限速 + 暂停渲染线程抓帧（`Page.captureScreenshot`），不是等待后的回填；
+  侧车失败截图使用损坏文件作为 `PITCHLENS_DB`（而非不存在的路径，后者会建空库）。
+- `docs/screenshots/task-3c/INDEX.md` 与 `STATUS.json` 由 `apps/desktop/scripts/build-screenshot-index.mjs`
+  生成：成对列出 before/after、标 `fixed`/`new`、每张图记录 sha256 与字节数。`INDEX.md` 同时记录
+  已知限制（空库时数据库/比较入口禁用、故这两页没有"无导入"空态截图）。
+
+### 16.7 测试与未做项
+
+- 新增 `tests/e2e/visual-states.spec.ts`（mock）：11 档图例与顺序色阶切换、缺失统计行（"绝不按 0"）、
+  关键词空态文案、错误摘要剥离堆栈与路径。Mock 21 passed、Real 3 passed、backend 130 passed。
+- 3C.7 未做：不引入新 UI 框架、不替换 ECharts、不做路由拆分、不改比较/评分算法、不改数据模型。

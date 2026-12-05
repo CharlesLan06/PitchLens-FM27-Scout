@@ -158,12 +158,12 @@ export function RolePanel({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2.5">
         <div className="flex items-center gap-2">
           <TrophyIcon size={14} className="text-muted" />
-          <h2 className="text-[12px] font-semibold text-ink">角色适配评分</h2>
+          <h2 className="text-12 font-semibold text-ink">角色适配评分</h2>
           {loading ? <Spinner size={12} /> : null}
         </div>
         <div className="flex items-center gap-2">
           <select
-            className="select h-7 text-[11px]"
+            className="select h-7 text-11"
             value={roleCode ?? ''}
             onChange={(event) => onRoleChange(event.target.value)}
             data-testid="compare-role-select"
@@ -178,7 +178,7 @@ export function RolePanel({
           </select>
           <button
             type="button"
-            className="btn btn-ghost h-7 px-2 text-[11px]"
+            className="btn btn-ghost h-7 px-2 text-11"
             onClick={() => setReloadToken((value) => value + 1)}
             data-testid="compare-role-refresh"
           >
@@ -188,7 +188,7 @@ export function RolePanel({
       </div>
 
       {currentRole ? (
-        <p className="px-4 pt-2 text-[10px] text-faint">
+        <p className="px-4 pt-2 text-10 text-faint">
           {currentRole.description}
           <span className="ml-2 font-mono">
             {Object.entries(currentRole.weights)
@@ -221,7 +221,7 @@ export function RolePanel({
               return (
                 <li
                   key={score.player_uid}
-                  className="flex items-center justify-between gap-2 text-[10px]"
+                  className="flex items-center justify-between gap-2 text-10"
                   data-testid={`role-score-row-${score.player_uid}`}
                 >
                   <span className="truncate text-muted">{score.name ?? `#${score.player_uid}`}</span>
@@ -255,7 +255,7 @@ export function RolePanel({
         <EmptyState title="尚未选择球员" description="选择至少一名球员后生成角色适配评分。" />
       ) : null}
 
-      <p className="border-t border-line px-4 py-2 text-[10px] leading-4 text-faint">
+      <p className="border-t border-line px-4 py-2 text-10 leading-4 text-faint">
         评分由后端 <span className="font-mono">role:score</span> 计算：缺失属性不参与，覆盖度不足或全部缺失时返回「数据不完整」而不是 0 分。
       </p>
     </section>

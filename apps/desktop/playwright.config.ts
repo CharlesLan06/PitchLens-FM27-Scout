@@ -24,5 +24,13 @@ export default defineConfig({
       grep: /@real/,
       timeout: 600_000,
     },
+    {
+      // Task 3C screenshot baseline: fixed viewports + fixed databases.
+      // Run with `SHOT_PHASE=before|after pnpm exec playwright test --project=screenshots`.
+      name: 'screenshots',
+      testDir: './tests',
+      testMatch: /screenshots\.spec\.ts/,
+      timeout: 600_000,
+    },
   ],
 });

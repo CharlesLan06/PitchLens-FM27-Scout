@@ -71,12 +71,12 @@ export function PlayerPicker({
     <section className="card flex h-full min-h-0 flex-col" data-testid="compare-picker">
       <div className="border-b border-line px-4 py-3">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-[12px] font-semibold text-ink">添加球员</h2>
-          <span className="chip font-mono text-[10px] text-muted" data-testid="compare-picker-count">
+          <h2 className="text-12 font-semibold text-ink">添加球员</h2>
+          <span className="chip font-mono text-10 text-muted" data-testid="compare-picker-count">
             {selectedUids.length}/{maxPlayers} 已选
           </span>
         </div>
-        <p className="mt-1 text-[11px] leading-5 text-muted">
+        <p className="mt-1 text-11 leading-5 text-muted">
           {replacingLabel
             ? `正在替换「${replacingLabel}」：选择一名新球员完成替换。`
             : `搜索球员库后加入对比，最多 ${maxPlayers} 名。`}
@@ -103,7 +103,7 @@ export function PlayerPicker({
             </button>
           ) : null}
         </div>
-        <div className="mt-1.5 flex items-center justify-between text-[10px] text-faint">
+        <div className="mt-1.5 flex items-center justify-between text-10 text-faint">
           <span data-testid="compare-search-total">
             {loading ? '搜索中…' : `命中 ${total} 名`}
           </span>
@@ -113,12 +113,12 @@ export function PlayerPicker({
 
       <div className="scroll-thin min-h-0 flex-1 overflow-y-auto px-2 py-2">
         {error ? (
-          <div className="px-2 py-3 text-[11px] text-rose-300" data-testid="compare-search-error">
+          <div className="px-2 py-3 text-11 text-rose-300" data-testid="compare-search-error">
             {error}
           </div>
         ) : null}
         {!error && !loading && items.length === 0 ? (
-          <div className="px-2 py-6 text-center text-[11px] text-muted">没有匹配的球员。</div>
+          <div className="px-2 py-6 text-center text-11 text-muted">没有匹配的球员。</div>
         ) : null}
         <ul className="space-y-1">
           {items.map((item) => {
@@ -135,10 +135,10 @@ export function PlayerPicker({
                   data-testid={`compare-search-result-${item.player_uid}`}
                 >
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-[12px] font-semibold text-ink">
+                    <div className="truncate text-12 font-semibold text-ink">
                       {item.name ?? `#${item.player_uid}`}
                     </div>
-                    <div className="mt-0.5 truncate text-[10px] text-muted">
+                    <div className="mt-0.5 truncate text-10 text-muted">
                       {[
                         item.position.primary ?? '—',
                         item.club.name ?? '无俱乐部',
@@ -149,14 +149,14 @@ export function PlayerPicker({
                         .join(' · ')}
                     </div>
                   </div>
-                  <div className="shrink-0 text-right font-mono text-[10px] text-muted">
+                  <div className="shrink-0 text-right font-mono text-10 text-muted">
                     <div>
                       CA {item.ability.ca ?? '—'} / PA {item.ability.pa ?? '—'}
                     </div>
                   </div>
                   <button
                     type="button"
-                    className="btn btn-ghost h-7 shrink-0 px-2 text-[11px]"
+                    className="btn btn-ghost h-7 shrink-0 px-2 text-11"
                     disabled={blocked || disabled}
                     onClick={() => onPick(item)}
                     data-testid={`compare-add-${item.player_uid}`}

@@ -10,6 +10,7 @@ import {
 } from 'react';
 import type { FieldStatus, FieldValue as FieldValueType } from '@shared/types';
 import { STATUS_META } from '@shared/labels';
+import { sanitizeErrorMessage } from '../lib/errors';
 import { AlertIcon, CheckIcon, CloseIcon, InfoIcon } from './icons';
 
 const STATUS_CLASS: Record<FieldStatus, string> = {
@@ -49,7 +50,7 @@ export function StatusBadge({
   const meta = STATUS_META[status];
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-md border px-1.5 py-0.5 text-[10px] font-semibold leading-4 ${STATUS_CLASS[status]}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border px-1.5 py-0.5 text-10 font-semibold leading-4 ${STATUS_CLASS[status]}`}
       title={note ? `${meta.description}\n${note}` : meta.description}
       data-status={status}
     >
@@ -71,7 +72,7 @@ export function FieldValue({
   if (field.status === 'not_applicable') {
     return (
       <span className={`inline-flex items-center gap-2 text-slate-400 ${className}`}>
-        <span className="font-mono text-[12px]">N/A</span>
+        <span className="font-mono text-12">N/A</span>
         <StatusDot status="not_applicable" />
       </span>
     );
@@ -79,7 +80,7 @@ export function FieldValue({
   if (field.status === 'missing' || field.value === null || field.value === undefined) {
     return (
       <span className={`inline-flex items-center gap-2 text-slate-500 ${className}`}>
-        <span className="font-mono text-[12px]">—</span>
+        <span className="font-mono text-12">—</span>
         {field.status === 'missing' ? <StatusDot status="missing" /> : null}
       </span>
     );
@@ -119,27 +120,38 @@ export function ErrorPanel({
   message,
   onRetry,
   compact = false,
+  testId,
 }: {
   title?: string;
   message: string;
   onRetry?: () => void;
   compact?: boolean;
+  testId?: string;
 }) {
+  const { summary, technical } = useMemo(() => sanitizeErrorMessage(message), [message]);
+
+  useEffect(() => {
+    if (technical) console.error('[pitchlens] %s: %s', title, technical);
+  }, [technical, title]);
+
   return (
     <div
       className={`flex items-start gap-3 rounded-xl border border-rose-400/20 bg-rose-400/[0.06] text-rose-100 ${
         compact ? 'p-3' : 'p-4'
       }`}
       role="alert"
+      data-testid={testId ?? 'error-panel'}
+      data-error-summary={summary}
     >
       <div className="mt-0.5 rounded-lg bg-rose-400/10 p-1.5 text-rose-300">
         <AlertIcon size={16} />
       </div>
       <div className="min-w-0 flex-1">
-        <div className="text-[13px] font-semibold text-rose-200">{title}</div>
-        <div className="mt-1 whitespace-pre-wrap break-words text-[12px] leading-5 text-rose-200/80">
-          {message}
+        <div className="text-13 font-semibold text-rose-200">{title}</div>
+        <div className="mt-1 whitespace-pre-wrap break-words text-12 leading-5 text-rose-200/80">
+          {summary}
         </div>
+        <div className="mt-2 text-11 text-rose-200/55">详细堆栈不会展示给用户，已写入日志与 stderr。</div>
         {onRetry ? (
           <button type="button" className="btn mt-3" onClick={onRetry}>
             重试
@@ -155,22 +167,90 @@ export function EmptyState({
   title,
   description,
   action,
+  testId,
 }: {
   icon?: ReactNode;
   title: string;
   description?: string;
   action?: ReactNode;
+  testId?: string;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-3 px-6 py-14 text-center">
+    <div
+      className="flex flex-col items-center justify-center gap-3 px-6 py-14 text-center"
+      data-testid={testId ?? 'empty-state'}
+    >
       {icon ? (
         <div className="rounded-2xl border border-line bg-surface-2 p-3 text-muted">{icon}</div>
       ) : null}
-      <div className="text-[14px] font-semibold text-ink">{title}</div>
+      <div className="text-14 font-semibold text-ink">{title}</div>
       {description ? (
-        <div className="max-w-md text-[12px] leading-5 text-muted">{description}</div>
+        <div className="max-w-md text-12 leading-5 text-muted">{description}</div>
       ) : null}
       {action}
+    </div>
+  );
+}
+
+type SkeletonVariant = 'cards' | 'table' | 'detail' | 'inline';
+
+/**
+ * One skeleton implementation for every page. Each variant answers "what shape
+ * is coming", so switching pages never changes the loading language.
+ */
+export function PageLoading({
+  variant = 'inline',
+  label = '正在加载…',
+  rows,
+  testId,
+  className = '',
+}: {
+  variant?: SkeletonVariant;
+  label?: string;
+  rows?: number;
+  testId?: string;
+  className?: string;
+}) {
+  const id = testId ?? 'page-loading';
+  const count = rows ?? (variant === 'table' ? 9 : variant === 'cards' ? 3 : 2);
+
+  return (
+    <div className={className} data-testid={id} role="status" aria-label={label} aria-live="polite">
+      {variant === 'inline' ? (
+        <div className="flex items-center gap-2 px-1 py-3 text-12 text-muted">
+          <Spinner size={14} />
+          {label}
+        </div>
+      ) : null}
+
+      {variant === 'cards' ? (
+        <div className="space-y-2.5">
+          <div className="skeleton h-[54px] w-full" />
+          <div className="grid gap-2.5 sm:grid-cols-2">
+            {Array.from({ length: count }).map((_, index) => (
+              <div key={index} className="skeleton h-14 w-full" />
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      {variant === 'table' ? (
+        <div className="space-y-1">
+          {Array.from({ length: count }).map((_, index) => (
+            <div key={index} className="skeleton h-10 w-full" />
+          ))}
+        </div>
+      ) : null}
+
+      {variant === 'detail' ? (
+        <div className="space-y-3">
+          <div className="skeleton h-24 w-full" />
+          <div className="grid gap-3 lg:grid-cols-2">
+            <div className="skeleton h-72 w-full" />
+            <div className="skeleton h-72 w-full" />
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -188,15 +268,15 @@ export function Metric({
 }) {
   return (
     <div className="card-flat px-4 py-3">
-      <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-faint">{label}</div>
+      <div className="text-10 font-semibold uppercase tracking-[0.12em] text-faint">{label}</div>
       <div
-        className={`mt-1.5 font-mono text-[20px] font-semibold tracking-tight ${
+        className={`mt-1.5 font-mono text-20 font-semibold tracking-tight ${
           accent ? 'text-emerald-300' : 'text-ink'
         }`}
       >
         {value}
       </div>
-      {hint ? <div className="mt-0.5 text-[11px] text-muted">{hint}</div> : null}
+      {hint ? <div className="mt-0.5 text-11 text-muted">{hint}</div> : null}
     </div>
   );
 }
@@ -227,8 +307,8 @@ export function Notice({
   return (
     <div className={`flex items-start gap-3 rounded-xl border p-3.5 ${tones[tone]}`} role="status">
       <div className="mt-0.5 shrink-0 opacity-80">{icons[tone]}</div>
-      <div className="min-w-0 flex-1 text-[12px] leading-5">
-        {title ? <div className="mb-0.5 text-[13px] font-semibold">{title}</div> : null}
+      <div className="min-w-0 flex-1 text-12 leading-5">
+        {title ? <div className="mb-0.5 text-13 font-semibold">{title}</div> : null}
         <div className="opacity-85">{children}</div>
       </div>
       {action}
@@ -248,8 +328,8 @@ export function SectionHeader({
   return (
     <div className="mb-4 flex items-end justify-between gap-4">
       <div>
-        <h2 className="text-[15px] font-semibold tracking-tight text-ink">{title}</h2>
-        {subtitle ? <p className="mt-0.5 text-[12px] text-muted">{subtitle}</p> : null}
+        <h2 className="text-15 font-semibold tracking-tight text-ink">{title}</h2>
+        {subtitle ? <p className="mt-0.5 text-12 text-muted">{subtitle}</p> : null}
       </div>
       {right}
     </div>
@@ -296,10 +376,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             key={toast.id}
             className={`pointer-events-auto fade-in flex items-start gap-2.5 rounded-xl border p-3 shadow-2xl backdrop-blur ${
               toast.tone === 'success'
-                ? 'border-emerald-400/25 bg-[#0c211b]/95 text-emerald-100'
+                ? 'border-emerald-400/25 bg-toast-success/95 text-emerald-100'
                 : toast.tone === 'error'
-                  ? 'border-rose-400/25 bg-[#241316]/95 text-rose-100'
-                  : 'border-sky-400/20 bg-[#0d1a26]/95 text-sky-100'
+                  ? 'border-rose-400/25 bg-toast-danger/95 text-rose-100'
+                  : 'border-sky-400/20 bg-toast-info/95 text-sky-100'
             }`}
           >
             <div className="mt-0.5">
@@ -311,7 +391,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 <InfoIcon size={15} />
               )}
             </div>
-            <div className="flex-1 whitespace-pre-wrap text-[12px] leading-5">{toast.message}</div>
+            <div className="flex-1 whitespace-pre-wrap text-12 leading-5">{toast.message}</div>
             <button
               type="button"
               className="rounded p-0.5 opacity-60 hover:opacity-100"

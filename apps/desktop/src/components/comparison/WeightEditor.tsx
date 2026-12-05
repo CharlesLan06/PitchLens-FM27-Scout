@@ -35,9 +35,9 @@ export function WeightEditor({
       <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-2.5">
         <div className="flex items-center gap-2">
           <SlidersIcon size={14} className="text-muted" />
-          <h2 className="text-[12px] font-semibold text-ink">属性权重</h2>
+          <h2 className="text-12 font-semibold text-ink">属性权重</h2>
           <span
-            className={`chip px-1.5 py-0.5 text-[10px] ${custom ? 'text-amber-200' : 'text-muted'}`}
+            className={`chip px-1.5 py-0.5 text-10 ${custom ? 'text-amber-200' : 'text-muted'}`}
             data-testid="compare-weight-state"
           >
             {custom ? '自定义' : '等权（默认）'}
@@ -46,7 +46,7 @@ export function WeightEditor({
         <div className="flex items-center gap-1.5">
           <button
             type="button"
-            className="btn btn-ghost h-7 px-2 text-[11px]"
+            className="btn btn-ghost h-7 px-2 text-11"
             onClick={() =>
               onChange(Object.fromEntries(Object.keys(weights).map((key) => [key, DEFAULT_WEIGHT])))
             }
@@ -57,7 +57,7 @@ export function WeightEditor({
           </button>
           <button
             type="button"
-            className="btn btn-ghost h-7 px-2 text-[11px]"
+            className="btn btn-ghost h-7 px-2 text-11"
             onClick={() => setOpen((value) => !value)}
             aria-expanded={open}
             data-testid="compare-weight-toggle"
@@ -73,13 +73,13 @@ export function WeightEditor({
           const firstField = group.fields[0];
           return (
             <label key={group.id} className="flex flex-col gap-1">
-              <span className="flex items-center justify-between text-[10px] text-muted">
+              <span className="flex items-center justify-between text-10 text-muted">
                 <span className="font-semibold text-ink">{group.label}</span>
                 <span className="font-mono">{groupWeightSummary(weights, group.id)}</span>
               </span>
               <input
                 type="number"
-                className="input h-8 w-full font-mono text-[11px]"
+                className="input h-8 w-full font-mono text-11"
                 min={0}
                 max={5}
                 step={0.25}
@@ -100,16 +100,16 @@ export function WeightEditor({
         <div className="grid gap-3 border-t border-line px-4 py-3 sm:grid-cols-2 lg:grid-cols-3">
           {ATTRIBUTE_GROUPS.map((group) => (
             <div key={group.id}>
-              <div className="mb-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-faint">
+              <div className="mb-1 text-10 font-semibold uppercase tracking-[0.1em] text-faint">
                 {group.label}
               </div>
               <div className="grid gap-1">
                 {group.fields.map((field) => (
                   <label key={field} className="flex items-center justify-between gap-2">
-                    <span className="truncate text-[11px] text-muted">{attributeLabel(field)}</span>
+                    <span className="truncate text-11 text-muted">{attributeLabel(field)}</span>
                     <input
                       type="number"
-                      className="input h-6 w-16 font-mono text-[10px]"
+                      className="input h-6 w-16 font-mono text-10"
                       min={0}
                       max={5}
                       step={0.25}
@@ -129,7 +129,7 @@ export function WeightEditor({
         </div>
       ) : null}
 
-      <p className="border-t border-line px-4 py-2 text-[10px] leading-4 text-faint">
+      <p className="border-t border-line px-4 py-2 text-10 leading-4 text-faint">
         权重只作为 <span className="font-mono">player:compare</span> 的输入，加权总分与角色评分均由后端计算；
         缺失属性不参与任何加权。
       </p>

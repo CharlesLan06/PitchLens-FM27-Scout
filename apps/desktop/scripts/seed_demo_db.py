@@ -177,6 +177,20 @@ def quality_rows(
     for field in ("age", "club_name", "club_uid", "name", "nation_id", "uid", "unique_id"):
         add("player", "*", field, "unconfirmed")
 
+    # Per-entity rows exercise attribute-level status in the UI: the experimental
+    # import keeps most attributes verified but marks two of them unconfirmed for
+    # one player, so the comparison heatmap can show its "unconfirmed" marking.
+    if not verified_ability and players:
+        sample_uid = str(players[0]["uid"])
+        for attribute in ("finishing", "passing"):
+            add(
+                "player",
+                sample_uid,
+                f"attributes.{attribute}",
+                "unconfirmed",
+                "demo fixture: attribute-level unconfirmed status",
+            )
+
     # Club registry rows: 13, matching the Task 2A real dataset shape.
     club_verified = {"reputation", "last_league_position"}
     for field in (

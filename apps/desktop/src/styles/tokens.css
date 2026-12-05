@@ -1,0 +1,130 @@
+/**
+ * PitchLens design tokens — single source of truth for colour, type, spacing,
+ * radius, elevation and layering.
+ *
+ * Every value here is consumed either by a utility class in `index.css`, by a
+ * Tailwind utility in a component (`bg-sticky`, `text-11`, `rounded-control`),
+ * or by an inline `var(--…)` reference (ECharts canvas cannot read CSS vars, so
+ * chart colours stay literal and are mirrored in `comparison/heat.ts`).
+ *
+ * Rules for this file:
+ *  - a colour that appears in more than one place belongs here;
+ *  - no component may hardcode a hex value or an arbitrary `text-[10px]` size;
+ *  - the accent green is reserved for focus, status and positive difference.
+ */
+
+@theme {
+  /* ---- radius scale --------------------------------------------------- */
+  --radius-cell: 2px;
+  --radius-chip: 8px;
+  --radius-control: 10px;
+  --radius-panel: 14px;
+  --radius-card: 18px;
+  --radius-pill: 999px;
+
+  /* ---- type scale (px: Electron windows have a fixed DPR) ------------- */
+  --text-8: 8px;
+  --text-9: 9px;
+  --text-10: 10px;
+  --text-11: 11px;
+  --text-12: 12px;
+  --text-13: 13px;
+  --text-14: 14px;
+  --text-15: 15px;
+  --text-16: 16px;
+  --text-17: 17px;
+  --text-18: 18px;
+  --text-20: 20px;
+  --text-22: 22px;
+  --text-24: 24px;
+  --text-28: 28px;
+
+  /* ---- spacing rhythm ------------------------------------------------- */
+  --spacing-hairline: 4px;
+  --spacing-seam: 6px;
+  --spacing-control: 10px;
+  --spacing-card: 16px;
+  --spacing-gutter: 20px;
+
+  /* ---- elevation ------------------------------------------------------ */
+  --shadow-card: 0 18px 50px rgba(0, 0, 0, 0.28);
+  --shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.32);
+
+  /* ---- layering ------------------------------------------------------- */
+  --z-base: 0;
+  --z-sticky: 20;
+  --z-overlay: 40;
+  --z-toast: 60;
+
+  /* ---- core palette --------------------------------------------------- */
+  --color-canvas: #070a0f;
+  --color-surface: #0d131c;
+  --color-surface-2: #121b27;
+  --color-surface-3: #182333;
+  --color-line: #223044;
+  --color-line-soft: #1a2534;
+  --color-ink: #e9eff7;
+  --color-muted: #8ca0b8;
+  --color-faint: #5e7188;
+  --color-accent: #3ddc97;
+  --color-accent-strong: #22c987;
+  --color-accent-soft: #12352b;
+  --color-warn: #f4b860;
+  --color-warn-soft: #382c18;
+  --color-danger: #f07373;
+  --color-danger-soft: #3a1e22;
+  --color-info: #6cb8ff;
+
+  /* ---- surfaces (page-region backgrounds) ----------------------------- */
+  --color-sidebar: #090e15;
+  --color-header: #0a0f17;
+  --color-sticky: #0d141e;
+  --color-block: #0c131d;
+  --color-panel-sunken: #0a1018;
+  --color-note: #0a111a;
+  --color-well: #090f17;
+  --color-code: #080d14;
+  --color-row: #0b1119;
+  --color-row-hover: #0e1621;
+  --color-panel: #0f1620;
+
+  /* ---- lines & controls ----------------------------------------------- */
+  --color-line-mid: #1d2a3b;
+  --color-line-panel: #1c293a;
+  --color-line-control: #243347;
+  --color-line-strong: #263548;
+  --color-line-hover: #334961;
+  --color-line-focus: #357e67;
+  --color-placeholder: #53667d;
+  --color-chevron: #7b8fa7;
+  --color-btn: #131c28;
+  --color-btn-hover: #182434;
+  --color-btn-ink: #dbe6f3;
+  --color-accent-bright: #45e3a1;
+  --color-accent-bright-hover: #5cedb0;
+  --color-accent-mid: #2bc989;
+  --color-accent-mid-hover: #35d694;
+  --color-accent-ink: #052117;
+  --color-danger-ink: #f5a3a3;
+  --color-danger-border: #48262c;
+  --color-danger-bg: #281519;
+  --color-chip-border: #2a3a4f;
+  --color-chip-bg: #111a26;
+  --color-chip-ink: #a9bccf;
+  --color-chipbtn-ink: #8398af;
+  --color-chipbtn-ink-hover: #c9d8e8;
+  --color-chipbtn-border-hover: #355068;
+  --color-accent-chip-border: #2e8a6c;
+  --color-accent-chip-bg: #103228;
+  --color-accent-chip-ink: #6ff0bb;
+  --color-skeleton: #121b27;
+  --color-scrollbar: #26364a;
+  --color-scrollbar-hover: #334963;
+  --color-toast-info: #0d1a26;
+  --color-toast-success: #0c211b;
+  --color-toast-danger: #241316;
+
+  /* ---- typography families -------------------------------------------- */
+  --font-sans: 'Inter', 'Segoe UI Variable', 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'Cascadia Code', 'JetBrains Mono', 'Consolas', monospace;
+}

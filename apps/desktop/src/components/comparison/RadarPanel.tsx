@@ -121,14 +121,14 @@ export function RadarPanel({ result }: { result: ComparisonResult }) {
     <section className="card" data-testid="compare-radar-panel">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2.5">
         <div>
-          <h2 className="text-[12px] font-semibold text-ink">雷达图</h2>
-          <p className="mt-0.5 text-[10px] text-muted">
+          <h2 className="text-12 font-semibold text-ink">雷达图</h2>
+          <p className="mt-0.5 text-10 text-muted">
             维度使用原始属性值（1–20），不使用加权分；missing 维度直接跳过。
           </p>
         </div>
         <button
           type="button"
-          className="btn btn-ghost h-7 px-2 text-[11px]"
+          className="btn btn-ghost h-7 px-2 text-11"
           onClick={() => setPickerOpen((value) => !value)}
           aria-expanded={pickerOpen}
           data-testid="compare-radar-pick"
@@ -141,7 +141,7 @@ export function RadarPanel({ result }: { result: ComparisonResult }) {
         <div className="grid gap-3 border-b border-line px-4 py-3 sm:grid-cols-2 lg:grid-cols-3">
           {ATTRIBUTE_GROUPS.map((group) => (
             <div key={group.id}>
-              <label className="mb-1 flex items-center gap-1.5 text-[10px] font-semibold text-ink">
+              <label className="mb-1 flex items-center gap-1.5 text-10 font-semibold text-ink">
                 <input
                   type="checkbox"
                   className="accent-emerald-400"
@@ -158,7 +158,7 @@ export function RadarPanel({ result }: { result: ComparisonResult }) {
                   return (
                     <label
                       key={field}
-                      className={`flex items-center gap-1 text-[10px] ${
+                      className={`flex items-center gap-1 text-10 ${
                         disabled ? 'text-faint/50' : 'text-muted'
                       }`}
                     >
@@ -202,7 +202,7 @@ export function RadarPanel({ result }: { result: ComparisonResult }) {
           <EChart option={option} height={360} testId="compare-radar" ariaLabel="球员属性雷达图" />
         </div>
       ) : (
-        <div className="px-4 py-8 text-center text-[11px] text-muted" data-testid="compare-radar-empty">
+        <div className="px-4 py-8 text-center text-11 text-muted" data-testid="compare-radar-empty">
           可用维度不足 3 个，暂时无法绘制雷达图。请增加维度或更换球员。
         </div>
       )}

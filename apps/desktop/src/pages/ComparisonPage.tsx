@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type {
   ComparisonPreset,
   ComparisonResult,
@@ -7,7 +7,7 @@ import type {
 } from '@shared/types';
 import { api, errorMessage } from '../lib/api';
 import { AlertIcon, InfoIcon, TrophyIcon, UserIcon } from '../components/icons';
-import { EmptyState, ErrorPanel, Notice, SectionHeader, Spinner, useToast } from '../components/ui';
+import { EmptyState, ErrorPanel, Notice, PageLoading, SectionHeader, Spinner, useToast } from '../components/ui';
 import { AttributeMatrix } from '../components/comparison/AttributeMatrix';
 import { HeatmapPanel } from '../components/comparison/HeatmapPanel';
 import { PlayerPicker } from '../components/comparison/PlayerPicker';
@@ -203,7 +203,7 @@ export function ComparisonPage({
           title="球员比较"
           subtitle={`${MIN_PLAYERS}–${MAX_PLAYERS} 名球员 · 属性差异、雷达图与角色评分全部由后端计算`}
         />
-        <div className="flex items-center gap-2 text-[11px] text-faint">
+        <div className="flex items-center gap-2 text-11 text-faint">
           <UserIcon size={13} />
           已选 <span className="font-mono text-ink">{players.length}</span> / {MAX_PLAYERS}
           {comparing ? (
@@ -240,6 +240,7 @@ export function ComparisonPage({
               title="球员详情加载失败"
               message={detailError}
               compact
+              testId="compare-detail-error"
               onRetry={() => setDetailError(null)}
             />
           ) : null}
@@ -317,14 +318,18 @@ export function ComparisonPage({
                 <ErrorPanel
                   title="比较失败"
                   message={compareError}
+                  testId="compare-error"
                   onRetry={() => setWeights((current) => ({ ...current }))}
                 />
               ) : null}
 
               {comparing && !result ? (
-                <div className="flex items-center gap-2 px-1 py-6 text-[12px] text-muted">
-                  <Spinner size={14} /> 正在比较 {players.length} 名球员…
-                </div>
+                <PageLoading
+                  variant="inline"
+                  label={`正在比较 ${players.length} 名球员…`}
+                  testId="comparison-loading"
+                  className="px-1 py-4"
+                />
               ) : null}
 
               {result ? (

@@ -42,6 +42,7 @@ import {
   EmptyState,
   ErrorPanel,
   Notice,
+  PageLoading,
   SectionHeader,
   Spinner,
   StatusBadge,
@@ -122,14 +123,14 @@ const columns: ColumnDef<PlayerListItem, never>[] = [
       const player = info.row.original;
       return (
         <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line bg-surface-2 text-[10px] font-semibold text-muted">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line bg-surface-2 text-10 font-semibold text-muted">
             {(player.name ?? '?').slice(0, 1).toUpperCase()}
           </div>
           <div className="min-w-0">
-            <div className="truncate text-[12px] font-semibold text-ink">
+            <div className="truncate text-12 font-semibold text-ink">
               {player.name ?? '未知球员'}
             </div>
-            <div className="font-mono text-[9px] text-faint">#{player.player_uid}</div>
+            <div className="font-mono text-9 text-faint">#{player.player_uid}</div>
           </div>
         </div>
       );
@@ -141,7 +142,7 @@ const columns: ColumnDef<PlayerListItem, never>[] = [
     size: 70,
     enableSorting: true,
     cell: (info) => (
-      <span className="font-mono text-[12px] text-slate-300">
+      <span className="font-mono text-12 text-slate-300">
         {info.getValue() ?? '—'}
       </span>
     ),
@@ -157,7 +158,7 @@ const columns: ColumnDef<PlayerListItem, never>[] = [
       return (
         <div className="flex min-w-0 items-center gap-1.5">
           <span
-            className={`truncate text-[12px] ${
+            className={`truncate text-12 ${
               placeholder ? 'font-mono text-amber-300/90' : 'text-slate-300'
             }`}
             title={nation.note ?? nation.label}
@@ -176,7 +177,7 @@ const columns: ColumnDef<PlayerListItem, never>[] = [
     size: 200,
     enableSorting: true,
     cell: (info) => (
-      <span className="truncate text-[12px] text-slate-300" title={info.getValue() ?? ''}>
+      <span className="truncate text-12 text-slate-300" title={info.getValue() ?? ''}>
         {info.getValue() ?? '—'}
       </span>
     ),
@@ -190,10 +191,10 @@ const columns: ColumnDef<PlayerListItem, never>[] = [
       const position = info.row.original.position;
       return (
         <div className="flex min-w-0 items-center gap-1.5">
-          <span className="truncate text-[12px] text-slate-300">
+          <span className="truncate text-12 text-slate-300">
             {positionLabel(position.primary)}
           </span>
-          <span className="truncate text-[9px] text-faint">
+          <span className="truncate text-9 text-faint">
             {positionGroupLabel(position.group)}
           </span>
         </div>
@@ -209,7 +210,7 @@ const columns: ColumnDef<PlayerListItem, never>[] = [
       const { ca, status } = info.row.original.ability;
       return (
         <div className="flex items-center gap-1.5">
-          <span className="font-mono text-[12px] text-emerald-300/90">{ca ?? '—'}</span>
+          <span className="font-mono text-12 text-emerald-300/90">{ca ?? '—'}</span>
           {status !== 'verified' ? <StatusDot status={status} /> : null}
         </div>
       );
@@ -224,7 +225,7 @@ const columns: ColumnDef<PlayerListItem, never>[] = [
       const { pa, status } = info.row.original.ability;
       return (
         <div className="flex items-center gap-1.5">
-          <span className="font-mono text-[12px] text-sky-300/90">{pa ?? '—'}</span>
+          <span className="font-mono text-12 text-sky-300/90">{pa ?? '—'}</span>
           {status !== 'verified' ? <StatusDot status={status} /> : null}
         </div>
       );
@@ -502,14 +503,14 @@ export function PlayerDatabasePage({
       <section className="card p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <div className="mb-1.5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-sky-300/75">
+            <div className="mb-1.5 flex items-center gap-2 text-11 font-semibold uppercase tracking-[0.14em] text-sky-300/75">
               <UserIcon size={14} />
               Player database
             </div>
-            <h1 className="text-[22px] font-semibold tracking-tight text-ink">球员库</h1>
-            <p className="mt-1 text-[12px] text-muted">
+            <h1 className="text-22 font-semibold tracking-tight text-ink">球员库</h1>
+            <p className="mt-1 text-12 text-muted">
               服务端分页与排序 · 当前导入{' '}
-              <span className="font-mono text-[11px] text-slate-300">{importId.slice(0, 8)}</span>{' '}
+              <span className="font-mono text-11 text-slate-300">{importId.slice(0, 8)}</span>{' '}
               · 表格只加载列表字段，完整属性在球员详情中查询。
             </p>
           </div>
@@ -565,7 +566,7 @@ export function PlayerDatabasePage({
         ) : null}
 
         {filtersOpen ? (
-          <div className="mt-4 rounded-xl border border-line-soft bg-[#0a1018] p-3.5" data-testid="filter-panel">
+          <div className="mt-4 rounded-xl border border-line-soft bg-panel-sunken p-3.5" data-testid="filter-panel">
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
               <div className="xl:col-span-2">
                 <label className="label" htmlFor="player-query">
@@ -620,7 +621,7 @@ export function PlayerDatabasePage({
                   }}
                   data-testid="nation-filter"
                 />
-                <div className="mt-1 text-[9px] leading-3 text-faint">
+                <div className="mt-1 text-9 leading-3 text-faint">
                   {nationRaw.startsWith('#') ? (
                     nationPlaceholderValid ? (
                       <>按 nation_id 精确匹配（占位回退）</>
@@ -744,11 +745,11 @@ export function PlayerDatabasePage({
             </div>
 
             {formError ? (
-              <div className="mt-2 text-[11px] text-rose-300">{formError}</div>
+              <div className="mt-2 text-11 text-rose-300">{formError}</div>
             ) : null}
 
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-              <div className="text-[10px] text-faint">
+              <div className="text-10 text-faint">
                 当前条件：
                 {activeFilterCount === 0 ? (
                   '全部球员'
@@ -778,11 +779,11 @@ export function PlayerDatabasePage({
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line-soft px-5 py-3.5">
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-[14px] font-semibold text-ink">球员列表</h2>
+              <h2 className="text-14 font-semibold text-ink">球员列表</h2>
               <span className="chip font-mono">{formatNumber(total)} 人</span>
               {loading ? <Spinner size={13} className="text-emerald-300" /> : null}
             </div>
-            <div className="mt-0.5 text-[10px] text-faint" data-testid="pager-label">
+            <div className="mt-0.5 text-10 text-faint" data-testid="pager-label">
               {result
                 ? `第 ${result.page} / ${Math.max(result.page_count, 1)} 页 · 每页 ${result.page_size} · 查询 ${result.elapsed_ms.toFixed(1)} ms`
                 : '等待查询'}
@@ -799,7 +800,7 @@ export function PlayerDatabasePage({
                 {table.getAllLeafColumns().map((column) => (
                   <label
                     key={column.id}
-                    className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[11px] text-slate-300 hover:bg-surface-2"
+                    className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-11 text-slate-300 hover:bg-surface-2"
                   >
                     <input
                       type="checkbox"
@@ -860,7 +861,7 @@ export function PlayerDatabasePage({
               <div style={{ minWidth }}>
                 <div
                   ref={headerRef}
-                  className="sticky top-0 z-20 grid border-b border-line bg-[#0d141e]/97 backdrop-blur"
+                  className="sticky top-0 z-20 grid border-b border-line bg-sticky/97 backdrop-blur"
                   style={{ gridTemplateColumns: gridTemplate }}
                 >
                   {table.getHeaderGroups().map((headerGroup) =>
@@ -870,7 +871,7 @@ export function PlayerDatabasePage({
                       return (
                         <div
                           key={header.id}
-                          className={`flex items-center gap-1 px-3 py-2.5 text-[10px] font-semibold uppercase tracking-wider ${
+                          className={`flex items-center gap-1 px-3 py-2.5 text-10 font-semibold uppercase tracking-wider ${
                             sorted ? 'text-emerald-300' : 'text-faint'
                           }`}
                         >
@@ -882,7 +883,7 @@ export function PlayerDatabasePage({
                               data-testid={`sort-${header.column.id}`}
                             >
                               {flexRender(header.column.columnDef.header, header.getContext())}
-                              <span className="text-[9px]">
+                              <span className="text-9">
                                 {sorted === 'asc' ? '▲' : sorted === 'desc' ? '▼' : '↕'}
                               </span>
                             </button>
@@ -932,13 +933,16 @@ export function PlayerDatabasePage({
               </div>
 
               {!loading && tableRows.length === 0 ? (
-                <div className="absolute inset-0 flex items-center justify-center bg-[#0d141e]/85">
+                <div className="absolute inset-0 flex items-center justify-center bg-sticky/85">
                   <EmptyState
+                    testId="database-empty"
                     icon={<SearchIcon size={20} />}
                     title={activeFilterCount > 0 ? '没有匹配的球员' : '这个导入还没有球员'}
                     description={
                       activeFilterCount > 0
-                        ? '尝试放宽关键词、年龄或能力范围，或重置筛选。'
+                        ? applied.query
+                          ? `关键词「${applied.query}」与当前筛选条件没有命中任何球员。可以放宽条件或重置筛选。`
+                          : '当前筛选条件没有命中任何球员。可以放宽条件或重置筛选。'
                         : '确认该导入状态为 ready，或重新导入存档。'
                     }
                     action={
@@ -953,21 +957,23 @@ export function PlayerDatabasePage({
               ) : null}
 
               {loading && tableRows.length === 0 ? (
-                <div className="absolute inset-0 space-y-1 bg-[#0d141e]/85 p-3">
-                  {Array.from({ length: 9 }).map((_, index) => (
-                    <div key={index} className="skeleton h-10" />
-                  ))}
-                </div>
+                <PageLoading
+                  variant="table"
+                  rows={9}
+                  label="正在查询球员…"
+                  testId="database-loading"
+                  className="absolute inset-0 bg-sticky/85 p-3"
+                />
               ) : null}
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-soft px-4 py-3">
-              <div className="flex items-center gap-1.5 text-[10px] text-faint">
+              <div className="flex items-center gap-1.5 text-10 text-faint">
                 <InfoIcon size={12} />
                 点击行打开球员详情 · 快照质量不整体视为 verified
               </div>
               <div className="flex items-center gap-2">
-                <span className="font-mono text-[11px] text-muted">
+                <span className="font-mono text-11 text-muted">
                   {page} / {Math.max(pageCount, 1)}
                 </span>
                 <button
@@ -996,7 +1002,7 @@ export function PlayerDatabasePage({
         )}
       </section>
 
-      <div className="flex flex-wrap items-center gap-3 px-1 text-[10px] text-faint">
+      <div className="flex flex-wrap items-center gap-3 px-1 text-10 text-faint">
         <span>
           <span className="text-emerald-300">已验证</span> {STATUS_META.verified.description}
         </span>

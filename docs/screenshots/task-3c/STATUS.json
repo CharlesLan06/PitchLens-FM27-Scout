@@ -1,0 +1,1520 @@
+{
+  "version": 3,
+  "task": "3C",
+  "generatedAt": "2026-12-05T13:08:35.660Z",
+  "spec": "apps/desktop/tests/screenshots.spec.ts",
+  "command": {
+    "before": "SHOT_PHASE=before pnpm exec playwright test --project=screenshots",
+    "after": "SHOT_PHASE=after pnpm exec playwright test --project=screenshots",
+    "chunked": "SHOT_PHASE=after SHOT_PAGES=heatmap,radar pnpm exec playwright test --project=screenshots"
+  },
+  "dataSources": {
+    "real": "backend/var/real.db (import 9bf0b126-e706-49e9-b4b4-28be7d0eca1c)",
+    "demo": "backend/var/demo-desktop.db (demo-experimental-import, demo-known-import)"
+  },
+  "viewports": [
+    "1440x900",
+    "1920x1080"
+  ],
+  "summary": {
+    "beforeStates": 22,
+    "afterStates": 43,
+    "beforeFiles": 44,
+    "afterFiles": 86,
+    "fixed": 21,
+    "new": 22
+  },
+  "pairs": [
+    {
+      "base": "import-default",
+      "page": "Save Import",
+      "state": "默认概览",
+      "status": "fixed",
+      "before": [
+        "import-default-1440x900.png",
+        "import-default-1920x1080.png"
+      ],
+      "after": [
+        "import-default-1440x900.png",
+        "import-default-1920x1080.png"
+      ],
+      "note": ""
+    },
+    {
+      "base": "import-list-panel",
+      "page": "Save Import",
+      "state": "导入记录面板（组件）",
+      "status": "new",
+      "before": [],
+      "after": [
+        "import-list-panel-1440x900.png",
+        "import-list-panel-1920x1080.png"
+      ],
+      "note": ""
+    },
+    {
+      "base": "import-progress",
+      "page": "Save Import",
+      "state": "导入中",
+      "status": "new",
+      "before": [],
+      "after": [
+        "import-progress-1440x900.png",
+        "import-progress-1920x1080.png"
+      ],
+      "note": ""
+    },
+    {
+      "base": "import-progress-panel",
+      "page": "Save Import",
+      "state": "进度条（组件）",
+      "status": "new",
+      "before": [],
+      "after": [
+        "import-progress-panel-1440x900.png",
+        "import-progress-panel-1920x1080.png"
+      ],
+      "note": ""
+    },
+    {
+      "base": "import-quality-panel",
+      "page": "Save Import",
+      "state": "质量概览面板（组件）",
+      "status": "new",
+      "before": [],
+      "after": [
+        "import-quality-panel-1440x900.png",
+        "import-quality-panel-1920x1080.png"
+      ],
+      "note": ""
+    },
+    {
+      "base": "import-result",
+      "page": "Save Import",
+      "state": "导入完成",
+      "status": "fixed",
+      "before": [
+        "import-result-1440x900.png",
+        "import-result-1920x1080.png"
+      ],
+      "after": [
+        "import-result-1440x900.png",
+        "import-result-1920x1080.png"
+      ],
+      "note": ""
+    },
+    {
+      "base": "database-default",
+      "page": "Player Database",
+      "state": "默认列表",
+      "status": "fixed",
+      "before": [
+        "database-default-1440x900.png",
+        "database-default-1920x1080.png"
+      ],
+      "after": [
+        "database-default-1440x900.png",
+        "database-default-1920x1080.png"
+      ],
+      "note": ""
+    },
+    {
+      "base": "database-empty",
+      "page": "Player Database",
+      "state": "空结果",
+      "status": "fixed",
+      "before": [
+        "database-empty-1440x900.png",
+        "database-empty-1920x1080.png"
+      ],
+      "after": [
+        "database-empty-1440x900.png",
+        "database-empty-1920x1080.png"
+      ],
+      "note": "3C.3：空态文案按实际查询词生成，此前仍是“这个导入还没有球员”。"
+    },
+    {
+      "base": "database-filtered",
+      "page": "Player Database",
+      "state": "关键词筛选后",
+      "status": "fixed",
+      "before": [
+        "database-filtered-1440x900.png",
+        "database-filtered-1920x1080.png"
+      ],
+      "after": [
+        "database-filtered-1440x900.png",
+        "database-filtered-1920x1080.png"
+      ],
+      "note": ""
+    },
+    {
+      "base": "database-filters",
+      "page": "Player Database",
+      "state": "筛选面板（组件）",
+      "status": "new",
+      "before": [],
+      "after": [
+        "database-filters-1440x900.png",
+        "database-filters-1920x1080.png"
+      ],
+      "note": ""
+    },
+    {
+      "base": "database-loading",
+      "page": "Player Database",
+      "state": "加载骨架",
+      "status": "fixed",
+      "before": [
+        "database-loading-1440x900.png",
+        "database-loading-1920x1080.png"
+      ],
+      "after": [
+        "database-loading-1440x900.png",
+        "database-loading-1920x1080.png"
+      ],
+      "note": "3C.3：统一为 PageLoading 组件，此前各页面重复实现骨架。"
+    },
+    {
+      "base": "database-paginated",
+      "page": "Player Database",
+      "state": "分页",
+      "status": "fixed",
+      "before": [
+        "database-paginated-1440x900.png",
+        "database-paginated-1920x1080.png"
+      ],
+      "after": [
+        "database-paginated-1440x900.png",
+        "database-paginated-1920x1080.png"
+      ],
+      "note": ""
+    },
+    {
+      "base": "database-table",
+      "page": "Player Database",
+      "state": "球员表（组件）",
+      "status": "new",
+      "before": [],
+      "after": [
+        "database-table-1440x900.png",
+        "database-table-1920x1080.png"
+      ],
+      "note": ""
+    },
+    {
+      "base": "profile-attributes-mental",
+      "page": "Player Profile",
+      "state": "精神属性（组件）",
+      "status": "new",
+      "before": [],
+      "after": [
+        "profile-attributes-mental-1440x900.png",
+        "profile-attributes-mental-1920x1080.png"
+      ],
+      "note": ""
+    },
+    {
+      "base": "profile-attributes-missing",
+      "page": "Player Profile",
+      "state": "缺失属性（组件）",
+      "status": "new",
+      "before": [],
+      "after": [
+        "profile-attributes-missing-1440x900.png",
+        "profile-attributes-missing-1920x1080.png"
+      ],
+      "note": ""
+    },
+    {
+      "base": "profile-attributes-technical",
+      "page": "Player Profile",
+      "state": "技术属性（组件）",
+      "status": "new",
+      "before": [],
+      "after": [
+        "profile-attributes-technical-1440x900.png",
+        "profile-attributes-technical-1920x1080.png"
+      ],
+      "note": ""
+    },
+    {
+      "base": "profile-missing",
+      "page": "Player Profile",
+      "state": "missing 属性",
+      "status": "fixed",
+      "before": [
+        "profile-missing-1440x900.png",
+        "profile-missing-1920x1080.png"
+      ],
+      "after": [
+        "profile-missing-1440x900.png",
+        "profile-missing-1920x1080.png"
+      ],
+      "note": ""
+    },
+    {
+      "base": "profile-unconfirmed",
+      "page": "Player Profile",
+      "state": "unconfirmed CA/PA",
+      "status": "fixed",
+      "before": [
+        "profile-unconfirmed-1440x900.png",
+        "profile-unconfirmed-1920x1080.png"
+      ],
+      "after": [
+        "profile-unconfirmed-1440x900.png",
+        "profile-unconfirmed-1920x1080.png"
+      ],
+      "note": ""
+    },
+    {
+      "base": "profile-verified",
+      "page": "Player Profile",
+      "state": "verified 球员",
+      "status": "fixed",
+      "before": [
+        "profile-verified-1440x900.png",
+        "profile-verified-1920x1080.png"
+      ],
+      "after": [
+        "profile-verified-1440x900.png",
+        "profile-verified-1920x1080.png"
+      ],
+      "note": ""
+    },
+    {
+      "base": "comparison-cards-six",
+      "page": "Comparison",
+      "state": "已选卡片（6 人，组件）",
+      "status": "new",
+      "before": [],
+      "after": [
+        "comparison-cards-six-1440x900.png",
+        "comparison-cards-six-1920x1080.png"
+      ],
+      "note": "3C.4：修复截断与竖排换行。"
+    },
+    {
+      "base": "comparison-cards-two",
+      "page": "Comparison",
+      "state": "已选卡片（2 人，组件）",
+      "status": "new",
+      "before": [],
+      "after": [
+        "comparison-cards-two-1440x900.png",
+        "comparison-cards-two-1920x1080.png"
+      ],
+      "note": "3C.4：卡片改为自适应网格，姓名两行、CA/PA 横排。"
+    },
+    {
+      "base": "comparison-empty",
+      "page": "Comparison",
+      "state": "未选择球员",
+      "status": "fixed",
+      "before": [
+        "comparison-empty-1440x900.png",
+        "comparison-empty-1920x1080.png"
+      ],
+      "after": [
+        "comparison-empty-1440x900.png",
+        "comparison-empty-1920x1080.png"
+      ],
+      "note": ""
+    },
+    {
+      "base": "comparison-missing",
+      "page": "Comparison",
+      "state": "含缺失值（演示库）",
+      "status": "fixed",
+      "before": [
+        "comparison-missing-1440x900.png",
+        "comparison-missing-1920x1080.png"
+      ],
+      "after": [
+        "comparison-missing-1440x900.png",
+        "comparison-missing-1920x1080.png"
+      ],
+      "note": ""
+    },
+    {
+      "base": "comparison-preset-bar",
+      "page": "Comparison",
+      "state": "方案工具条（组件）",
+      "status": "new",
+      "before": [],
+      "after": [
+        "comparison-preset-bar-1440x900.png",
+        "comparison-preset-bar-1920x1080.png"
+      ],
+      "note": ""
+    },
+    {
+      "base": "comparison-preset-saved",
+      "page": "Comparison",
+      "state": "方案已保存",
+      "status": "fixed",
+      "before": [
+        "comparison-preset-saved-1440x900.png",
+        "comparison-preset-saved-1920x1080.png"
+      ],
+      "after": [
+        "comparison-preset-saved-1440x900.png",
+        "comparison-preset-saved-1920x1080.png"
+      ],
+      "note": ""
+    },
+    {
+      "base": "comparison-six",
+      "page": "Comparison",
+      "state": "6 人比较",
+      "status": "fixed",
+      "before": [
+        "comparison-six-1440x900.png",
+        "comparison-six-1920x1080.png"
+      ],
+      "after": [
+        "comparison-six-1440x900.png",
+        "comparison-six-1920x1080.png"
+      ],
+      "note": "3C.4：卡片姓名与徽章不再截断/竖排。"
+    },
+    {
+      "base": "comparison-two",
+      "page": "Comparison",
+      "state": "2 人比较",
+      "status": "fixed",
+      "before": [
+        "comparison-two-1440x900.png",
+        "comparison-two-1920x1080.png"
+      ],
+      "after": [
+        "comparison-two-1440x900.png",
+        "comparison-two-1920x1080.png"
+      ],
+      "note": ""
+    },
+    {
+      "base": "comparison-unconfirmed",
+      "page": "Comparison",
+      "state": "含 unconfirmed（演示库）",
+      "status": "fixed",
+      "before": [
+        "comparison-unconfirmed-1440x900.png",
+        "comparison-unconfirmed-1920x1080.png"
+      ],
+      "after": [
+        "comparison-unconfirmed-1440x900.png",
+        "comparison-unconfirmed-1920x1080.png"
+      ],
+      "note": ""
+    },
+    {
+      "base": "heatmap-all-attributes",
+      "page": "Comparison · 热力图",
+      "state": "显示全部属性",
+      "status": "new",
+      "before": [],
+      "after": [
+        "heatmap-all-attributes-1440x900.png",
+        "heatmap-all-attributes-1920x1080.png"
+      ],
+      "note": ""
+    },
+    {
+      "base": "heatmap-diverging",
+      "page": "Comparison · 热力图",
+      "state": "发散色阶（组件）",
+      "status": "fixed",
+      "before": [
+        "comparison-heatmap-current-1440x900.png",
+        "comparison-heatmap-current-1920x1080.png"
+      ],
+      "after": [
+        "heatmap-diverging-1440x900.png",
+        "heatmap-diverging-1920x1080.png"
+      ],
+      "note": "3C.1：新增 ±差值数字；after 冻结。"
+    },
+    {
+      "base": "heatmap-diverging-legend",
+      "page": "Comparison · 热力图",
+      "state": "发散图例（组件）",
+      "status": "new",
+      "before": [],
+      "after": [
+        "heatmap-diverging-legend-1440x900.png",
+        "heatmap-diverging-legend-1920x1080.png"
+      ],
+      "note": "3C.1：分档图例为新增。"
+    },
+    {
+      "base": "heatmap-diverging-panel",
+      "page": "Comparison · 热力图",
+      "state": "发散色阶面板",
+      "status": "new",
+      "before": [],
+      "after": [
+        "heatmap-diverging-panel-1440x900.png",
+        "heatmap-diverging-panel-1920x1080.png"
+      ],
+      "note": "3C.1：由连续单色渐变改为 11 档发散色阶，新增每格差值与图例。"
+    },
+    {
+      "base": "heatmap-missing",
+      "page": "Comparison · 热力图",
+      "state": "缺失值（组件）",
+      "status": "fixed",
+      "before": [
+        "comparison-heatmap-missing-1440x900.png",
+        "comparison-heatmap-missing-1920x1080.png"
+      ],
+      "after": [
+        "heatmap-missing-1440x900.png",
+        "heatmap-missing-1920x1080.png"
+      ],
+      "note": "3C.1：缺失格保持不绘制并计入统计行。"
+    },
+    {
+      "base": "heatmap-missing-legend",
+      "page": "Comparison · 热力图",
+      "state": "缺失值图例（组件）",
+      "status": "new",
+      "before": [],
+      "after": [
+        "heatmap-missing-legend-1440x900.png",
+        "heatmap-missing-legend-1920x1080.png"
+      ],
+      "note": "3C.1：新增。"
+    },
+    {
+      "base": "heatmap-sequential",
+      "page": "Comparison · 热力图",
+      "state": "顺序色阶（组件）",
+      "status": "new",
+      "before": [],
+      "after": [
+        "heatmap-sequential-1440x900.png",
+        "heatmap-sequential-1920x1080.png"
+      ],
+      "note": "3C.1：顺序色阶保留为可选视图。"
+    },
+    {
+      "base": "heatmap-sequential-legend",
+      "page": "Comparison · 热力图",
+      "state": "顺序图例（组件）",
+      "status": "new",
+      "before": [],
+      "after": [
+        "heatmap-sequential-legend-1440x900.png",
+        "heatmap-sequential-legend-1920x1080.png"
+      ],
+      "note": "3C.1：新增。"
+    },
+    {
+      "base": "heatmap-unconfirmed",
+      "page": "Comparison · 热力图",
+      "state": "未确认虚框（组件）",
+      "status": "new",
+      "before": [],
+      "after": [
+        "heatmap-unconfirmed-1440x900.png",
+        "heatmap-unconfirmed-1920x1080.png"
+      ],
+      "note": "3C.1：新增。"
+    },
+    {
+      "base": "radar-six",
+      "page": "Comparison · 雷达图",
+      "state": "6 人雷达图（组件）",
+      "status": "new",
+      "before": [],
+      "after": [
+        "radar-six-1440x900.png",
+        "radar-six-1920x1080.png"
+      ],
+      "note": ""
+    },
+    {
+      "base": "radar-two",
+      "page": "Comparison · 雷达图",
+      "state": "2 人雷达图（组件）",
+      "status": "fixed",
+      "before": [
+        "comparison-radar-two-1440x900.png",
+        "comparison-radar-two-1920x1080.png"
+      ],
+      "after": [
+        "radar-two-1440x900.png",
+        "radar-two-1920x1080.png"
+      ],
+      "note": ""
+    },
+    {
+      "base": "radar-two-panel",
+      "page": "Comparison · 雷达图",
+      "state": "雷达面板",
+      "status": "new",
+      "before": [],
+      "after": [
+        "radar-two-panel-1440x900.png",
+        "radar-two-panel-1920x1080.png"
+      ],
+      "note": ""
+    },
+    {
+      "base": "state-empty-import",
+      "page": "通用状态",
+      "state": "空库：导入空态",
+      "status": "fixed",
+      "before": [
+        "import-empty-1440x900.png",
+        "import-empty-1920x1080.png"
+      ],
+      "after": [
+        "state-empty-import-1440x900.png",
+        "state-empty-import-1920x1080.png"
+      ],
+      "note": "3C.3：空态统一为 EmptyState 组件。"
+    },
+    {
+      "base": "state-error",
+      "page": "通用状态",
+      "state": "侧车启动失败",
+      "status": "fixed",
+      "before": [
+        "global-error-1440x900.png",
+        "global-error-1920x1080.png"
+      ],
+      "after": [
+        "state-error-1440x900.png",
+        "state-error-1920x1080.png"
+      ],
+      "note": "3C.3：不再向用户展示 Python 堆栈与绝对路径，堆栈仅写日志/stderr。"
+    },
+    {
+      "base": "state-error-panel",
+      "page": "通用状态",
+      "state": "错误面板（组件）",
+      "status": "new",
+      "before": [],
+      "after": [
+        "state-error-panel-1440x900.png",
+        "state-error-panel-1920x1080.png"
+      ],
+      "note": "3C.3：新增 testid 与“详细堆栈不会展示给用户”说明。"
+    }
+  ],
+  "files": [
+    {
+      "file": "comparison-empty-1440x900.png",
+      "phase": "before",
+      "viewport": "1440x900",
+      "bytes": 176148,
+      "sha256": "a3ec0300ad5c04a36aab87b1108c40e9fcadb85fd3da839f79fec753827c3933"
+    },
+    {
+      "file": "comparison-empty-1920x1080.png",
+      "phase": "before",
+      "viewport": "1920x1080",
+      "bytes": 204662,
+      "sha256": "940bc26e531e5d3513039ec37caa3e13e19da9fdc606f559c80f80921c60de3b"
+    },
+    {
+      "file": "comparison-heatmap-current-1440x900.png",
+      "phase": "before",
+      "viewport": "1440x900",
+      "bytes": 44385,
+      "sha256": "0254fe1110bab292a099adee81b3b3f51506c5a0719c6e5fa13e3f4521876e01"
+    },
+    {
+      "file": "comparison-heatmap-current-1920x1080.png",
+      "phase": "before",
+      "viewport": "1920x1080",
+      "bytes": 37549,
+      "sha256": "72355ec3ffd0ec36333168522bf85c1611ab35a2bcfd96a7038ce8099f094d8a"
+    },
+    {
+      "file": "comparison-heatmap-missing-1440x900.png",
+      "phase": "before",
+      "viewport": "1440x900",
+      "bytes": 45106,
+      "sha256": "d129742f80dbfe164d2206efb4c07e17bbde87f020c653fce302bda467e616d7"
+    },
+    {
+      "file": "comparison-heatmap-missing-1920x1080.png",
+      "phase": "before",
+      "viewport": "1920x1080",
+      "bytes": 37704,
+      "sha256": "8dea79e76760a1781af25856e0bfdf00da3a69cef2ca1aaa4e227da569a4c31d"
+    },
+    {
+      "file": "comparison-missing-1440x900.png",
+      "phase": "before",
+      "viewport": "1440x900",
+      "bytes": 189379,
+      "sha256": "83ed0fc952d3e0515855b3e7b9d9225080aef9f70fd0b487a10ebc48d11ee7da"
+    },
+    {
+      "file": "comparison-missing-1920x1080.png",
+      "phase": "before",
+      "viewport": "1920x1080",
+      "bytes": 240845,
+      "sha256": "d0cc8c0e3aa73970cdebe88d31ad82614d9dcb1bbba291ddb1365d23b376ed95"
+    },
+    {
+      "file": "comparison-preset-saved-1440x900.png",
+      "phase": "before",
+      "viewport": "1440x900",
+      "bytes": 284274,
+      "sha256": "237c3ec648d5b36653a36c4382feac5da4411103b7c111b10830f463a1093b94"
+    },
+    {
+      "file": "comparison-preset-saved-1920x1080.png",
+      "phase": "before",
+      "viewport": "1920x1080",
+      "bytes": 388054,
+      "sha256": "2e1d88f7330de5980e525ec12a6357d6ac77bf9bb1a2a96f8ad4ab3ec43be911"
+    },
+    {
+      "file": "comparison-radar-two-1440x900.png",
+      "phase": "before",
+      "viewport": "1440x900",
+      "bytes": 52219,
+      "sha256": "39ee31b7b20a5f7804f835b97692c1aede2e398c8d1e72ea60638cc4c6c3cb89"
+    },
+    {
+      "file": "comparison-radar-two-1920x1080.png",
+      "phase": "before",
+      "viewport": "1920x1080",
+      "bytes": 52820,
+      "sha256": "ff5926bc4b984ba21925147c77d7273fe95e402dfbc392dc9ebe08fef9aa7629"
+    },
+    {
+      "file": "comparison-six-1440x900.png",
+      "phase": "before",
+      "viewport": "1440x900",
+      "bytes": 288106,
+      "sha256": "e993ef0ef69250ddd28436d9d93c1f45007a98d82c70a9edc6b2bf31d52538f2"
+    },
+    {
+      "file": "comparison-six-1920x1080.png",
+      "phase": "before",
+      "viewport": "1920x1080",
+      "bytes": 396610,
+      "sha256": "86340d10b9c354d9d0140ebd8fbddc9fccb26eeeb2291a436babb17d2d494dcc"
+    },
+    {
+      "file": "comparison-two-1440x900.png",
+      "phase": "before",
+      "viewport": "1440x900",
+      "bytes": 231633,
+      "sha256": "f39eebf03093b6a34a44f03b6423dce1fbd3dc784ede914ff834fe4329ee3337"
+    },
+    {
+      "file": "comparison-two-1920x1080.png",
+      "phase": "before",
+      "viewport": "1920x1080",
+      "bytes": 274951,
+      "sha256": "a93b3836acd373d1065ababbdcc069037fb2e8598239e2bab5223339ef39fef2"
+    },
+    {
+      "file": "comparison-unconfirmed-1440x900.png",
+      "phase": "before",
+      "viewport": "1440x900",
+      "bytes": 238026,
+      "sha256": "b3a1a75ddc2456b152e0dcf2db22e576cdccf833a8f54a070ab5b1fedce33108"
+    },
+    {
+      "file": "comparison-unconfirmed-1920x1080.png",
+      "phase": "before",
+      "viewport": "1920x1080",
+      "bytes": 299992,
+      "sha256": "d9daaaa4d4be40544d5ee53abc0db35f8137a8566fe1a94006a4080f96225e9f"
+    },
+    {
+      "file": "database-default-1440x900.png",
+      "phase": "before",
+      "viewport": "1440x900",
+      "bytes": 191992,
+      "sha256": "490b6a5eca6129bd6c6671856cb8cf94121019a15b7d831deaa675ce1435a6fb"
+    },
+    {
+      "file": "database-default-1920x1080.png",
+      "phase": "before",
+      "viewport": "1920x1080",
+      "bytes": 250608,
+      "sha256": "584bc5cd4b36de75d9d0ecf054451afda6e738b8644d0113ce10dae9852e34d7"
+    },
+    {
+      "file": "database-empty-1440x900.png",
+      "phase": "before",
+      "viewport": "1440x900",
+      "bytes": 154331,
+      "sha256": "81f0606fd12ddad1445f5c47e04b6ea6c9e550aa12a824d2890e2efbb90087f2"
+    },
+    {
+      "file": "database-empty-1920x1080.png",
+      "phase": "before",
+      "viewport": "1920x1080",
+      "bytes": 180051,
+      "sha256": "e021340e8c50efd4488151c74f80a4de92ea15f6b8905c8f79e9c95bb794b4e3"
+    },
+    {
+      "file": "database-filtered-1440x900.png",
+      "phase": "before",
+      "viewport": "1440x900",
+      "bytes": 165554,
+      "sha256": "14a5d62f4b4ac5c06a2478b819b950ee79a5c40e845bf157fdc69f1b5a093f1c"
+    },
+    {
+      "file": "database-filtered-1920x1080.png",
+      "phase": "before",
+      "viewport": "1920x1080",
+      "bytes": 181213,
+      "sha256": "b218da57934d924c733450bafad9108b377e3c4f2f48f6b4ccd4010fe9d309e3"
+    },
+    {
+      "file": "database-loading-1440x900.png",
+      "phase": "before",
+      "viewport": "1440x900",
+      "bytes": 160127,
+      "sha256": "cdc57fad8952e291cf05a0d18733883af1c8a37295d40875dc0fd813146ad118"
+    },
+    {
+      "file": "database-loading-1920x1080.png",
+      "phase": "before",
+      "viewport": "1920x1080",
+      "bytes": 172910,
+      "sha256": "30bad057e1ac31d6e033023147fb596371225d542407de75267908a6da578ed8"
+    },
+    {
+      "file": "database-paginated-1440x900.png",
+      "phase": "before",
+      "viewport": "1440x900",
+      "bytes": 194281,
+      "sha256": "163fca9505bb404749f1ffb0ee63560a1e31bd240ae29db83794d319105f697f"
+    },
+    {
+      "file": "database-paginated-1920x1080.png",
+      "phase": "before",
+      "viewport": "1920x1080",
+      "bytes": 253935,
+      "sha256": "41a97b3fe801211f0c565ca53d7c6e5fc94effb234178c0d611996d24aac499e"
+    },
+    {
+      "file": "global-error-1440x900.png",
+      "phase": "before",
+      "viewport": "1440x900",
+      "bytes": 122635,
+      "sha256": "09e4ba52b3a621bcd0c888acc52644504c3c6273a4174b5b2d7d68193743f868"
+    },
+    {
+      "file": "global-error-1920x1080.png",
+      "phase": "before",
+      "viewport": "1920x1080",
+      "bytes": 126999,
+      "sha256": "e15dc3c8388208308a5ad44440e3db89c22d513da42a704ad722d6a44e985ed5"
+    },
+    {
+      "file": "import-default-1440x900.png",
+      "phase": "before",
+      "viewport": "1440x900",
+      "bytes": 252296,
+      "sha256": "e87b19f3b07bf18e1a2a54ea2e56746382a81c81638581ee5338c1fd5e3d42a5"
+    },
+    {
+      "file": "import-default-1920x1080.png",
+      "phase": "before",
+      "viewport": "1920x1080",
+      "bytes": 294646,
+      "sha256": "ee034bd44a31582979bf0766d401b4a026ef8477ea29baf82093c97d97f2f69b"
+    },
+    {
+      "file": "import-empty-1440x900.png",
+      "phase": "before",
+      "viewport": "1440x900",
+      "bytes": 146443,
+      "sha256": "0947f51c714b1abacfbd883ff39d43523a0066ef0346e385ed3d179cdfc2399d"
+    },
+    {
+      "file": "import-empty-1920x1080.png",
+      "phase": "before",
+      "viewport": "1920x1080",
+      "bytes": 165621,
+      "sha256": "026668472a33fa07401bd7e441a35f4712fa7b880bcf6959a5913871739154af"
+    },
+    {
+      "file": "import-in-progress-1440x900.png",
+      "phase": "before",
+      "viewport": "1440x900",
+      "bytes": 154768,
+      "sha256": "12a30e034273679cca1c484940801eb57702a3e1f52516791e0e6d0bdc890b60"
+    },
+    {
+      "file": "import-in-progress-1920x1080.png",
+      "phase": "before",
+      "viewport": "1920x1080",
+      "bytes": 177318,
+      "sha256": "cdf4188d11a7f5eec11015a8be77ba6d5bbe94eaa995822e4ab3cbf56ae9aa12"
+    },
+    {
+      "file": "import-result-1440x900.png",
+      "phase": "before",
+      "viewport": "1440x900",
+      "bytes": 257401,
+      "sha256": "81b71fab6ced267002c57a43d4c85829c49ad988e7d3133f39f479c2aebcbec4"
+    },
+    {
+      "file": "import-result-1920x1080.png",
+      "phase": "before",
+      "viewport": "1920x1080",
+      "bytes": 297768,
+      "sha256": "143996bd79dd209da16d60b1ff16838f036d11b1ad593bbb94682444e44a6caf"
+    },
+    {
+      "file": "profile-missing-1440x900.png",
+      "phase": "before",
+      "viewport": "1440x900",
+      "bytes": 186309,
+      "sha256": "7a6b53e54b5e9a53bb24d0d96e0f04263953ffb72ec3a6c21b9d495647f9298f"
+    },
+    {
+      "file": "profile-missing-1920x1080.png",
+      "phase": "before",
+      "viewport": "1920x1080",
+      "bytes": 242131,
+      "sha256": "d44a7c7991f8c0ca8e8b8b858cba20fa03805720da8d7d64473fb6b374697db0"
+    },
+    {
+      "file": "profile-unconfirmed-1440x900.png",
+      "phase": "before",
+      "viewport": "1440x900",
+      "bytes": 215645,
+      "sha256": "9f2de28e8030412b4ccd28b7c3249bcbbc950154bc14b2beaa6bf8439421cca6"
+    },
+    {
+      "file": "profile-unconfirmed-1920x1080.png",
+      "phase": "before",
+      "viewport": "1920x1080",
+      "bytes": 278648,
+      "sha256": "44da3d8203694d785c7506c8469705d59606a291c24b992a155e54e43efe5896"
+    },
+    {
+      "file": "profile-verified-1440x900.png",
+      "phase": "before",
+      "viewport": "1440x900",
+      "bytes": 217438,
+      "sha256": "4809f06f65ef8ec1dd684c33e989fc86918b33f4345e89d78afd1b9ab3aabc4a"
+    },
+    {
+      "file": "profile-verified-1920x1080.png",
+      "phase": "before",
+      "viewport": "1920x1080",
+      "bytes": 280946,
+      "sha256": "3a2d2a10fd20459810e73967baa4fcf12000d2731d99866aa993da8bef26ccb7"
+    },
+    {
+      "file": "comparison-cards-six-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 64828,
+      "sha256": "222164f88f4be3426d87297d1fe4cc71187969b3fa6d800283ba19fd5fa96be5"
+    },
+    {
+      "file": "comparison-cards-six-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 53735,
+      "sha256": "c3fc4b006f9f441adfabb1450a653e066ac52029e0e20cc717f7e3b049471e19"
+    },
+    {
+      "file": "comparison-cards-two-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 26102,
+      "sha256": "0ecd88550823b2c481719f2150fd567dd5d61e57cc50046606d91abde8b75390"
+    },
+    {
+      "file": "comparison-cards-two-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 29272,
+      "sha256": "e5c381ae9562667b515e2f858a1c7d4f7852fc0f88aefa21368b018e956b164c"
+    },
+    {
+      "file": "comparison-empty-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 175766,
+      "sha256": "e6e78a2a8cf28b2a65078ce8f8f31fc94eef7496d8941fb873b61e603e456f34"
+    },
+    {
+      "file": "comparison-empty-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 204241,
+      "sha256": "b9876661e3e298ab06ef8b16eebe78149b59cf085be2d8562e3ab3b61a78ad1d"
+    },
+    {
+      "file": "comparison-missing-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 223187,
+      "sha256": "addbae59c8f94c5a2a8f754347d2819b756a100c72d530526151985169a4b32b"
+    },
+    {
+      "file": "comparison-missing-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 271975,
+      "sha256": "42e478f2398e83fb3c3ea829c0391987ae30baf4bf1c95a7789fd670b4c259c0"
+    },
+    {
+      "file": "comparison-preset-bar-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 21591,
+      "sha256": "b375ad635e8f516bfc1229d3a15b468e3a84ab1b08a23344ed8ed6a4b1a2aecb"
+    },
+    {
+      "file": "comparison-preset-bar-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 25462,
+      "sha256": "a54d17600f834a902f637fbd6b6dd624a5b5d89f4a182b09d3593d5f9313abf8"
+    },
+    {
+      "file": "comparison-preset-saved-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 283604,
+      "sha256": "5d54f8c956fdf645775aaf6e044f98aa352d45cf7fdf0bee34438734468c2362"
+    },
+    {
+      "file": "comparison-preset-saved-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 350679,
+      "sha256": "eb9c8d033156c0cc4204aa8bf43b0b4a8995bfa6de27f3201817d5ac9f08c8f5"
+    },
+    {
+      "file": "comparison-six-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 300252,
+      "sha256": "240fed7d607f3894836c9f2d9023e793d23ed92a9dd4b052a90550a6901e6c2d"
+    },
+    {
+      "file": "comparison-six-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 418629,
+      "sha256": "78c8bdbb7ce7f93344d30c67ca1b145b5256f501f817c0d5b6ea8f6777507eed"
+    },
+    {
+      "file": "comparison-two-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 280055,
+      "sha256": "2ef75212c1f1972dc88d67146f2b4b45666c012b641d9544b71917b081a343a3"
+    },
+    {
+      "file": "comparison-two-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 346239,
+      "sha256": "82a8d152aab9ed6ef4a7e0da1aa901b072d057bca1270127f8a7918cb6d2c976"
+    },
+    {
+      "file": "comparison-unconfirmed-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 225615,
+      "sha256": "0a805a816d888f47f87a2ccdd75e81d41df0dc124309f66d01fd62faf4ec90af"
+    },
+    {
+      "file": "comparison-unconfirmed-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 280566,
+      "sha256": "a1cd438b58ad05ba6d4b4ac2d5a681d7a1027355ee37594c549fb6275bbe55ee"
+    },
+    {
+      "file": "database-default-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 191567,
+      "sha256": "87f930baf89a525d5419389760c4cbb73b272ed2144b53a840cd3b0f9706d420"
+    },
+    {
+      "file": "database-default-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 250178,
+      "sha256": "5c3a6f95483ffa04cffbba0621dd15cc6ea4778b94d3cc068b9abe5fc650c21e"
+    },
+    {
+      "file": "database-empty-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 155475,
+      "sha256": "dfade7d1bf5131c5b7a4a3dde9de29ded7d678a92bccbabd92a277cca4da7237"
+    },
+    {
+      "file": "database-empty-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 183235,
+      "sha256": "78d9b18130f81bd8e13b3ded680784401b118aea73e59ba97adadc464d36371a"
+    },
+    {
+      "file": "database-filtered-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 165245,
+      "sha256": "f17dd79a5a403e542843abdcc3d5e983737121b6ef45901caa5c24b2d3759d63"
+    },
+    {
+      "file": "database-filtered-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 187724,
+      "sha256": "5c1d106456156899eca31cd81d9f0e116e20e4bb877e701048a5d0446bd7e642"
+    },
+    {
+      "file": "database-filters-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 26152,
+      "sha256": "c32dd14c989a02a9530ef8165c77235af318596c4d908db5da5c1b121e2d506d"
+    },
+    {
+      "file": "database-filters-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 27571,
+      "sha256": "773e80fdc07464cdd182b0b94863a0d0eaee77bfc51c63b3625c5d83d51aec35"
+    },
+    {
+      "file": "database-loading-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 156728,
+      "sha256": "dc10aee45589c3c38994a109a74a07d9714ae2dbe9ebe4f02f9755e68f21479f"
+    },
+    {
+      "file": "database-loading-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 177211,
+      "sha256": "783e69e28d1aea25ddb42befdd7468a215f58df373259a7d456a38f4c716dad7"
+    },
+    {
+      "file": "database-paginated-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 188771,
+      "sha256": "4de25e1edd914a9f5683536422200ef3ccb8627378732d4ff82ff9da51033020"
+    },
+    {
+      "file": "database-paginated-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 247381,
+      "sha256": "b19f5917acf1c53d7e655ab8f32258fb8421d154bf578a426e4df14e0598f870"
+    },
+    {
+      "file": "database-table-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 99423,
+      "sha256": "1126372048d6f69ac00088171623ec8593a65617e234f4a8750ce451264a112f"
+    },
+    {
+      "file": "database-table-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 112173,
+      "sha256": "b5c69fcd0ed471799b41d8430c0770ebd05c4f6c444ca6b6e4841c989319b631"
+    },
+    {
+      "file": "heatmap-all-attributes-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 82710,
+      "sha256": "29be86722f85b87098f65a24cea662c2a42b0611046d3a179cf1e9f6ae49d4ed"
+    },
+    {
+      "file": "heatmap-all-attributes-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 77169,
+      "sha256": "2dafc1e6297c4ddfc5139cce86345fd2eed77238058a8d437ea76f66d6225237"
+    },
+    {
+      "file": "heatmap-diverging-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 52468,
+      "sha256": "4261b41229cfcadfe206f7c7b8b35b80c279ab1db83eb2803fdde712deacdc8a"
+    },
+    {
+      "file": "heatmap-diverging-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 46515,
+      "sha256": "f19b9755c499ccb06e0f6fb7d0ffdd7e8cd1716c56499467ce72723927bc0e79"
+    },
+    {
+      "file": "heatmap-diverging-legend-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 14526,
+      "sha256": "4e72b1d6786d9914e6a4edf0b3f59e82f1b16f8bcd8e9a5bb6152f4cda5a5563"
+    },
+    {
+      "file": "heatmap-diverging-legend-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 16294,
+      "sha256": "cd162f21c8790c21a627c2e38afaf9d3af4a0bd41f2884fb31407edf5d0be441"
+    },
+    {
+      "file": "heatmap-diverging-panel-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 80241,
+      "sha256": "c79feb947dc93aa3bdb20bb378dd64438e36d1a1b1bee2381bc6ccddebf6df4e"
+    },
+    {
+      "file": "heatmap-diverging-panel-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 76919,
+      "sha256": "c8c14a87d1693b668ea1bea0684580468e6dc42d942e265e59a1e11d4306513d"
+    },
+    {
+      "file": "heatmap-missing-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 53012,
+      "sha256": "35fa32a0fe8323ce258110b15f1df359dd0fe2adf609456842ac8a2fd5969bfc"
+    },
+    {
+      "file": "heatmap-missing-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 45771,
+      "sha256": "f7c6680489d5a36bb27a8da584925b4707ac8d0576f7253b1ec179a67efedde1"
+    },
+    {
+      "file": "heatmap-missing-legend-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 15409,
+      "sha256": "7e8b1007fc8f0e2622a96d903b6c6f32b32a33bd4567556810559cf6c9569a7d"
+    },
+    {
+      "file": "heatmap-missing-legend-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 16371,
+      "sha256": "1ad20ba5228b4adc4f49dabc6332cf02316895a608a3bd7f46648c37ae1e27c9"
+    },
+    {
+      "file": "heatmap-sequential-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 51135,
+      "sha256": "93586cbc4bb407435c264a4f50fc454b8f364a598fd6beb93f8fbc77ea3cf096"
+    },
+    {
+      "file": "heatmap-sequential-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 46384,
+      "sha256": "6b8dadc99aced9e8dff3ebc4fa2b356b67160231ad4a12ae4d35cfdf4684506a"
+    },
+    {
+      "file": "heatmap-sequential-legend-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 11664,
+      "sha256": "ed8a2ef380dbef31bafaeb9131352a295f9ef69013063e7d7ee2ef339ba1b927"
+    },
+    {
+      "file": "heatmap-sequential-legend-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 12085,
+      "sha256": "b6f5e9fc10b2b1849652679f1ad73e503b76250532dea6be2802e36151edcd05"
+    },
+    {
+      "file": "heatmap-unconfirmed-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 54493,
+      "sha256": "963a60bce0b5ba8247d15a4ff2f816137a23b35a0c734fa15382f9f47814b4e9"
+    },
+    {
+      "file": "heatmap-unconfirmed-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 44831,
+      "sha256": "3a997f7a179f63fed064f68700fc8eec89d9e0ad29d647cac79648c94faef0f6"
+    },
+    {
+      "file": "import-default-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 251927,
+      "sha256": "59a79abf29b3f34942281672f1960d603085e1cabb0a4104655383d9ca730263"
+    },
+    {
+      "file": "import-default-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 294259,
+      "sha256": "13f1f8f2ad5cdb4a7981e0eb6ec35f4ebdb53fc7bcea3b1b560e682a9c8d0284"
+    },
+    {
+      "file": "import-list-panel-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 37277,
+      "sha256": "4bef51dc5be1e5cd9b01796fc2355e20f447c3cabbf3f524beaaa07a310202aa"
+    },
+    {
+      "file": "import-list-panel-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 38696,
+      "sha256": "86a4b951b1d7f7ab5688dca6edd77dc81a26b7ceb95c29f9743a3611fac51224"
+    },
+    {
+      "file": "import-progress-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 154231,
+      "sha256": "fbf2561e1f7e78ecf81ed6fe587221750f6b5794f22b19115839b5d85b5e643e"
+    },
+    {
+      "file": "import-progress-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 176582,
+      "sha256": "bb2998410322757ef809138467a80b841e26ae16c3a815fb2a6522000375d2e3"
+    },
+    {
+      "file": "import-progress-panel-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 11204,
+      "sha256": "f3a0fae18eb32e8e075e91627c17a92362d107c56e53d5c0c158e6a8616a64bc"
+    },
+    {
+      "file": "import-progress-panel-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 11681,
+      "sha256": "cca747a07c2e366a76674de3bcab57b613f658a571b4698b0db0cac870767b23"
+    },
+    {
+      "file": "import-quality-panel-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 45304,
+      "sha256": "fe2bdf961e9995c935145b3dedbf0744c60c9d3118499f8e7ac37aa13d988bd0"
+    },
+    {
+      "file": "import-quality-panel-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 45232,
+      "sha256": "129010933216440fbac1ec9ef60a6cfa4ce2810e2107a8ff13132ec496b04803"
+    },
+    {
+      "file": "import-result-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 256930,
+      "sha256": "35aac137b2fe77c47b5d70feb908f3cb0918ba84a205231d09baf8fb97134a7d"
+    },
+    {
+      "file": "import-result-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 297412,
+      "sha256": "59af0d1945f471ae8f38a6532eff8217e940ee342b669275d3ba81ffafe1d95a"
+    },
+    {
+      "file": "profile-attributes-mental-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 24268,
+      "sha256": "0597e65c0ba37c2d93d43d0fbfd2b4d2637c5aa21114dfeab2ec7cbb603c2f88"
+    },
+    {
+      "file": "profile-attributes-mental-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 24910,
+      "sha256": "ad6eb89b01901865b0065c0e4e5456f5b31ccf790bf80297ae5fa7e06d23457e"
+    },
+    {
+      "file": "profile-attributes-missing-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 25839,
+      "sha256": "3a2e62ab42acc32f83183467fe94cc091d5ded430e2db13e7f5574f661c2b249"
+    },
+    {
+      "file": "profile-attributes-missing-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 25874,
+      "sha256": "6645876b89ef377f22ad63f509e34ed9909c1e5bf7ced5e9bcd2490123470b11"
+    },
+    {
+      "file": "profile-attributes-technical-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 25652,
+      "sha256": "daacb2a5e5cc384df8fd77091982e8383f39e573af2387320550addffe500ff5"
+    },
+    {
+      "file": "profile-attributes-technical-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 26189,
+      "sha256": "fc92b03ed589b6d3efe96d7f9e6448a96c13876d244f1dea90aa103d669683ff"
+    },
+    {
+      "file": "profile-missing-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 185959,
+      "sha256": "ec4e96305fd78c8103766b74417a7624b8a896a4ac28c18a05564241ccfd8051"
+    },
+    {
+      "file": "profile-missing-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 241742,
+      "sha256": "8173557300a616303c6108fd6ae4d98873df51b7eded65ce52a7137368c15b4c"
+    },
+    {
+      "file": "profile-unconfirmed-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 216420,
+      "sha256": "c08426c6b8dba3cfab288d347c4ae01b7e817b585913b4070666d5c1ce4bbd98"
+    },
+    {
+      "file": "profile-unconfirmed-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 279471,
+      "sha256": "a3b22e2121d6a27854b4ef0e1bb5eb29bc15cd345209836433b4dd96ad7b29d3"
+    },
+    {
+      "file": "profile-verified-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 217117,
+      "sha256": "4b8ede6bf57cff046744bcc9427a37a9360b0e0730a38234b0ec6d69d3a4db27"
+    },
+    {
+      "file": "profile-verified-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 280560,
+      "sha256": "84966b47ee6f3230d46a63081b40553caad91646689bf84024564d0e1d64b015"
+    },
+    {
+      "file": "radar-six-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 69530,
+      "sha256": "ff13705c58c11e7e530fd8088d75c782c7e1d3f1a3a467629755051f11ceffa0"
+    },
+    {
+      "file": "radar-six-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 72183,
+      "sha256": "104a3863dd2a44455bdb337ad030d962439b1d0f3ca068499367d1a908343cb7"
+    },
+    {
+      "file": "radar-two-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 52659,
+      "sha256": "d17c468f27bf0622f2fcc35e403559e8acd5664b86c85a07b986a50c540b9f5a"
+    },
+    {
+      "file": "radar-two-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 53080,
+      "sha256": "a5e8e4aa7e7c8d3bf8fd4dd1009b1659d777c622eef2700aebc13a64e2910bd2"
+    },
+    {
+      "file": "radar-two-panel-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 65180,
+      "sha256": "16bac3fd20518fe446ca6e604e15e53bed45296c4acef917a4d453d80e9111eb"
+    },
+    {
+      "file": "radar-two-panel-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 67160,
+      "sha256": "f211aad12cf923edad438bd2e78903214ea516fe00f02342579afd652dcd4422"
+    },
+    {
+      "file": "state-empty-import-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 145971,
+      "sha256": "c95e7963d406c85b3e8b504c4d520b1f9ec6d1cd9b5d82622715b107f876c965"
+    },
+    {
+      "file": "state-empty-import-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 165257,
+      "sha256": "b8d5c5f7027ec53cae40fad9c314d2c8bec0ce27fbb6af184c9830bb8108c2e5"
+    },
+    {
+      "file": "state-error-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 79642,
+      "sha256": "6f2b13745e69a0cb9a084109c83f4703d7a55122ca8a82a8001cd0d161739441"
+    },
+    {
+      "file": "state-error-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 82685,
+      "sha256": "982d9d2b6746a497e4048e5d8c3e9609d017d356349a933bec77cc4c6cff7fd7"
+    },
+    {
+      "file": "state-error-panel-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 16527,
+      "sha256": "6a2ca187c20f8b0a8a9f46f7b4231a49ca8714f2f34906b2fc9473269b3f6505"
+    },
+    {
+      "file": "state-error-panel-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 10192,
+      "sha256": "e1409cf620acfc2c1a1a05ac8da6f52a814e8f90225639124378d96dbbf6e672"
+    }
+  ]
+}
