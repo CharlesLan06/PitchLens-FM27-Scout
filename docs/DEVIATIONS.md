@@ -31,7 +31,7 @@
 | 2 | `field_quality` 表记录字段质量 | 每个导入只写 86 条**聚合**字段行（player 70 / club 13 / nation 3）；逐球员质量写在 `save_player_snapshots.quality_status` | 若逐球员×字段展开约 300 万行，导入体积和写入时间不可接受。当前设计能回答“该导入哪些字段可信”，球员级异常由 snapshot 状态和 note 表达。若 3A/2B 需要逐球员 provenance，可再增加明细表。 |
 | 3 | 单事务写入 `save_imports`、快照、clubs、nations、field_quality | **成功路径**在单事务内完成；**失败路径**在主事务回滚后，用独立事务写一条 `failed` 导入记录和 section 错误行 | 若失败记录也随主事务回滚，就无法向 UI 解释失败原因。失败记录只含元数据，不包含任何业务数据；业务表全部回滚。这是对“导入在事务中完成，失败回滚”的必要补充。 |
 | 4 | `nations.name` | 可空；真实存档无国家名表，`field_quality` 标 `missing`，不伪造名称 | 存档只提供 `nation_id` / `database_id`；显示层后续用内置映射，映射来源需单独记录许可证。 |
-| 5 | CA/PA | 存储 `ca` / `pa`，`ability.status` 固定 `unconfirmed`，`data_quality.ability_status=unconfirmed` | Gate 1 第 2 条：语义对拍不属于 2A；对拍（≥20 名球员）通过前，UI 不得显示 verified。 |
+| 5 | CA/PA | Task 2A 存储 `ca` / `pa`，`ability.status` 固定 `unconfirmed`；2026-12-05 经 17/17 人工对拍后升级为 `verified`（限 build `27.1.1+2511875`，见 §11） | 2A 当时未做语义对拍；对拍完成后按用户批准升级。 |
 | 6 | `potential_range_code` | 无值时标 `not_applicable`，不是 `missing` | Gate 1 第 3 条；FM27 不发布有意义的潜力区间代码。真实存档 0/42,347 有值。 |
 | 7 | 未注册 build | `27.1.1+2511875` 允许导入，`known_build=false`、`is_experimental=true`，结果带 build/build_number；UI 提示留给 3A | Gate 1 第 1 条；fmsave 借用 27.0.0 布局并有结构检查，但无语义验证。其他未知 build 仍拒绝。 |
 | 8 | 全量导入 86 s | 实测 **129.5 s**（86.3 s 解码 + 43.2 s 规范化/校验/写入） | 86 s 是 Gate 1 的 fmsave **解码**口径；2A 无法在不跳过的前提下压到 86 s 总耗时。若验收把 86 s 当总耗时上限，则本项**不满足**，已在 `benchmark.md` §14.5 明示。优化写入路径已把首版 186 s 降到 129 s。 |
@@ -55,7 +55,7 @@
 | Gate 1 条件 | 落实 | 证据 |
 | --- | --- | --- |
 | 1. 未注册 build 默认实验性；结果带 build/known_build；UI 提示；unconfirmed 不得显示为 verified | `SaveImportSchema.build`、`known_build`、`is_experimental`；schema `AbilitySchema.status` 默认 `unconfirmed`；真实导入 `known_build=false` | `test_version_detector.py`、`test_import_service.py`、真实导入 JSON；UI 提示留给 3A |
-| 2. CA/PA 语义对拍是 3A 前独立任务 | 2A 只存 `ca/pa` 并标 `unconfirmed`；未做对拍 | `field_quality` ability 两行 `unconfirmed`；`docs/DEVIATIONS.md` 记录待办 |
+| 2. CA/PA 语义对拍是 3A 前独立任务 | 已完成：20 人抽样、17 人能定位且 CA/PA 均 17/17 一致；用户接受 17 人直接升级，CA/PA 现为 `verified`（限 build `27.1.1+2511875`） | `docs/ca_pa_validation.md` §7–§9、`field_quality` ability 两行 `verified`、`test_field_validation.py` |
 | 3. 状态枚举四值；`potential_range_code` 为 `not_applicable` | `FieldStatus` 四值；`mapping.NOT_APPLICABLE_FIELDS`；真实导入 1 行 `not_applicable` | `test_schemas.py`、`test_adapter.py`、`data_quality_report.json.task_2a_contract` |
 | 4. 流式写库；禁止全量 list；分块 + 单事务；峰值 ≤1.5× 解码 | `iter_players()` 逐条 yield；每 1,000 条一个 chunk；单事务；446.6 MB | `import_service.py`、`benchmark.md` §14.4 |
 | 5. 性能基线写 `docs/benchmark.md`；search ≤300 ms、compare ≤1 s | §14 基线；2B 已实现 search/compare；真实数据验收 `player.search` p95 ≤194 ms、`player.compare` p95 ≤9 ms | `benchmark.md` §15；`tests/test_performance.py` 4 项通过 |
@@ -65,8 +65,9 @@
 
 ## 4. 未完成 / 风险
 
-1. **CA/PA 游戏内对拍未做**：3A 前至少抽 20 名球员，确认 CA/PA 语义；结果决定 UI 上 verified 还是
-   unconfirmed。这不是 2A 的缺陷，而是明确推迟的独立任务。
+1. **CA/PA 语义对拍已完成但有例外**：20 人抽样中 17 人可定位，CA/PA 均 17/17 一致；用户接受以
+   17 人（低于原定 ≥20 门槛）直接升级，例外与影响见 §11。仍只覆盖 build `27.1.1+2511875`，其他
+   build 的新导入不会自动继承。
 2. **真实存档导入未纳入 CI**：`pytest` 用 fixture；真实存档 42k 球员导入需手工运行（约 129 s）。
 3. **国家名映射**：存档无国家名；2B 已实现外部 CSV 映射（`services/nation_name_resolver.py`）。
    `docs/nation_name_map.csv` 已按 227/251 补全并重导入；来源、交叉验证与许可证声明见 §10。
@@ -87,7 +88,7 @@
 ```powershell
 cd "E:\DSH PitchLens Project\pitchlens\backend"
 
-# 测试（93 项，约 11 秒；其中 4 项性能验收需 var\real.db，否则 skip）
+# 测试（107 项，约 11 秒；其中 4 项性能验收需 var\real.db，否则 skip）
 .\.venv\Scripts\python.exe -m pytest -q
 
 # 空库迁移
@@ -118,7 +119,7 @@ cd "E:\DSH PitchLens Project\pitchlens\backend"
 | 国家名外部映射 | `services/nation_name_resolver.py`、导入集成、`docs/nation_name_map.csv`（251 个 id） | 导入写 verified/unconfirmed + note；fmsave 适配层未改 |
 | 检索/导出视图 | `services/player_view.py`、`services/exporters.py` | 字段级三态；CSV/XLSX |
 | 有序名字索引 | `alembic/versions/9c1f2a7b4d10_ordered_name_index.py` | 默认排序与深分页 ≤300 ms |
-| 自动化测试 | `backend/tests/test_rpc_protocol.py` 等 7 个文件 | `pytest` 93 passed |
+| 自动化测试 | `backend/tests/test_rpc_protocol.py` 等 7 个文件 | `pytest` 107 passed |
 | 契约/基准文档 | `docs/rpc_contract.md`、`docs/benchmark.md` §15、DECISIONS 019–024 | 见 §8 |
 | 独立启动 | `pitchlens rpc-serve` / `python -m pitchlens_backend.rpc` | stdio 冒烟通过，退出码 0 |
 
@@ -130,7 +131,7 @@ cd "E:\DSH PitchLens Project\pitchlens\backend"
 | 2 | 导出 | 后端把文件写到显式 `destination`，或数据库同目录 `exports/`；Electron 主进程仍应按 PL-DEC-018 决定最终保存路径并经 RPC 传入 | 便于独立测试；最终写盘职责不改变 |
 | 3 | `save.summary` 无性能要求 | 42,347 球员聚合约 0.64 s | 一次聚合多个统计；不属验收项 |
 | 4 | `nation.name` 缺失 | 来源为外部映射 CSV，不是 fmsave 解析；未补全时姓名留空、状态 unconfirmed、note 注明来源 | fmsave 能力边界（不读安装目录国家名） |
-| 5 | 属性 verified、CA/PA unconfirmed | 即使 `snapshot.quality_status=unconfirmed`，52 项属性仍按字段级 verified；CA/PA 固定 unconfirmed | 指令要求，且快照级状态不覆盖字段级证据 |
+| 5 | 属性 verified、CA/PA unconfirmed（2B 时） | 即使 `snapshot.quality_status=unconfirmed`，52 项属性仍按字段级 verified；CA/PA 于 2026-12-05 经人工验证升级为 verified（限 build `27.1.1+2511875`，见 §11） | 快照级状态不覆盖字段级证据；CA/PA 升级依据人工对拍 |
 | 6 | 契约放 `shared/contracts/` | 2B 写在 `docs/rpc_contract.md`；Task 3/4 应同步为 TypeScript 类型 | 本 Task 只动后端 |
 | 7 | 打包准备 | `alembic.ini`、`alembic/` 不在 wheel/包内（见 §9）；`migrate.py` 已支持 `_MEIPASS` | 无法在本 Task 实际打包 |
 | 8 | 性能验收 | 真实 42,347 人：search p95 ≤194 ms、compare p95 ≤9 ms | 达标（≤300 ms / ≤1 s） |
@@ -142,7 +143,7 @@ cd "E:\DSH PitchLens Project\pitchlens\backend"
 ```powershell
 cd "E:\DSH PitchLens Project\pitchlens\backend"
 
-# 全量测试（真实 var\real.db 存在时 93 passed，含 4 项性能验收）
+# 全量测试（真实 var\real.db 存在时 107 passed，含 4 项性能验收）
 .\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\python.exe -m pytest -m perf -q
 
@@ -235,9 +236,41 @@ Bonaire (214395)、Saint Barthélemy (82082526)。
   `player.search` 亦支持用 `#238` / `#239` 占位筛选。
 - 名称语言：英文原名（England、Spain、Cuba），不提供中文翻译；未来本地化通过新增 `display_name` 列实现，
   不修改 `name` 的语义与 provenance。
+- CA/PA 升级后 `quality_json` 计数变化：verified 286 → 288、unconfirmed 50 → 48（2 行为 player 聚合
+  ability 字段，见 §11）；其余计数不变。
 
 ### 10.6 许可证与分发声明
 
 该映射表**仅本地使用**，不随产品分发（不进入 wheel、PyInstaller `datas` 或 Electron 安装包）。来源为社区
 整理的事实性 UID→名称对照；若未来需要随产品分发，必须单独评估来源条款/许可证，或替换为可再分发数据源。
 `docs/nation_name_map.csv` 中的 `note` 列保留了每行的来源标记，便于追溯。
+
+---
+
+## 11. CA/PA 人工验证升级（17/20 例外，用户批准）
+
+### 11.1 结论
+
+- 抽样 20 人（`seed=20241205`，A–D 四档各 5 人）；17 人在游戏内可定位，3 人不可定位（不计入分母）。
+- 可定位的 17 人中，CA 17/17、PA 17/17 与 fmsave 读值**精确一致**（`docs/ca_pa_validation.md` §7）。
+- 原计划门槛为“≥20 名可定位球员通过”。用户于 2026-12-05 明确接受以 17 人升级，属于**经批准的例外**。
+
+### 11.2 实现
+
+- `services/field_validation.py` 是唯一覆盖表：`ability.current` / `ability.potential`，`game=FM27`，
+  `build=27.1.1+2511875`，note 指向 `docs/ca_pa_validation.md`。
+- 导入时 `apply_manual_verifications()` 只把**仍为 unconfirmed 的 player 级聚合字段**升为 `verified`；
+  missing / not_applicable / 其他实体不受影响，重复应用幂等。
+- 既有 `backend/var/real.db` 由一次性脚本 `backend/tests/manual/promote_manual_verifications.py` 就地更新：
+  2 行 `field_quality` 升级 + `save_imports.quality_json` 变为 verified 288 / unconfirmed 48；导入 id 保留
+  `b4146b03-2019-4eb3-bd6d-737b21f7bf82`，不重导入。
+- 读取层：`player.get` 返回字段级状态；`player.search` 列表 `ability.status` 取 CA/PA 两字段合并结果
+  （都 verified 才 verified）；`player.compare` 输出 `ca_status` / `pa_status`，不再固定 unconfirmed。
+- snapshot 级 `quality_status` 仍为 unconfirmed，**不做**整体 verified 覆盖。
+
+### 11.3 影响与限制
+
+- 仅覆盖 build `27.1.1+2511875`。其他 build 的新导入不会自动继承；若对拍扩展，先在覆盖表登记新 build。
+- 若未来重新抽样发现不一致，按 PL-DEC-025 的撤销路径处理：删除覆盖表条目，重导入或就地回退那 2 行，
+  并把结论写回 `docs/ca_pa_validation.md`。
+- 3 名不可定位球员（16–18 岁、无公开比赛记录）已在审核文档留档；它们不影响 17/17 的一致性结论。

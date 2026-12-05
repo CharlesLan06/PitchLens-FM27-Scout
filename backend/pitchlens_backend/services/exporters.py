@@ -7,7 +7,7 @@ from collections.abc import Iterable, Iterator
 from pathlib import Path
 from typing import Any
 
-from ..schemas.player import ATTRIBUTE_NAMES
+from ..schemas.player import ATTRIBUTE_NAMES, flatten_attribute_mapping
 
 BASE_COLUMNS = (
     "player_uid",
@@ -35,7 +35,7 @@ def export_columns(include_attributes: bool) -> list[str]:
 def _expand(row: dict[str, Any], include_attributes: bool) -> list[Any]:
     values: list[Any] = [row.get(name) for name in BASE_COLUMNS]
     if include_attributes:
-        attributes = row.get("attributes_json") or {}
+        attributes = flatten_attribute_mapping(row.get("attributes_json"))
         values.extend(attributes.get(name) for name in ATTRIBUTE_NAMES)
     return values
 

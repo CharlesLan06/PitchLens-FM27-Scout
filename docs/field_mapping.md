@@ -17,7 +17,7 @@
 | `derived` | PitchLens 由其他字段计算，不直接存 fmsave 值 |
 | `absent` | 存档结构里不存在，无法由 fmsave 提供 |
 
-`verified` 只代表 fmsave 的验证结论；真实存档已确认"能读到"，但 CA/PA、姓名、俱乐部归属、合同工资等 `unconfirmed` 字段仍需按 Gate 1 要求在游戏内对拍语义。
+`verified` 只代表 fmsave 的验证结论；真实存档已确认"能读到"，但 CA/PA、姓名、俱乐部归属、合同工资等 `unconfirmed` 字段仍需按 Gate 1 要求在游戏内对拍语义（其中 CA/PA 已于 2026-12-05 在 build `27.1.1+2511875` 上完成 17/20 人工对拍并升级，见 `ca_pa_validation.md`、PL-DEC-025）。
 
 ### 0.2 单位与空值
 

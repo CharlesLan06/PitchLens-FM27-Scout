@@ -467,6 +467,11 @@ not_applicable 1（本节测量时国家名尚未补全映射，因此 name 为�
 数据集上测得：球员/俱乐部/国家规模、索引与查询路径均未变化（仅国家名标签补全，另 `nation_name` 增加
 `#<nation_id>` 占位筛选），故未重跑表格。
 
+2026-12-05 同日完成 CA/PA 17/20 人工对拍并由用户批准升级（PL-DEC-025）：`ability.current` /
+`ability.potential` 两行升为 verified，该库 `quality_json` 变为 verified 288 / unconfirmed 48（其余不变）。
+查询结构与性能路径不变，上表数字仍适用；`player.get` / `player.compare` 仅状态标签由 unconfirmed 变为
+verified。
+
 测量脚本为本地未跟踪的 `backend/var/measure_2b.py`：每个场景先预热 2 次，再取 8 次，报告 p50 / p95 /
 max（毫秒）。查询走 RPC handler 同款调用链（`SaveRepository`/`PlayerRepository` + `player_view`）。
 
@@ -522,5 +527,6 @@ max（毫秒）。查询走 RPC handler 同款调用链（`SaveRepository`/`Play
 - `pytest -q`：93 passed（含 4 项 `perf` 标记的真实数据验收）；无 `var/real.db` 时 4 项自动 skip；
 - `pitchlens rpc-serve` 独立启动，单行 NDJSON 请求/stdout 响应正常，日志全部在 stderr，退出码 0；
 - `save.import` 通过 RPC 触发时可收到单调不回退的 progress，cancel 后返回 `cancelled` 且不残留业务行；
-- 52 项属性字段级 verified、CA/PA 固定 unconfirmed、缺失值 → missing、potential_range_code → not_applicable；
+- 52 项属性字段级 verified、CA/PA 在 build `27.1.1+2511875` 上经人工对拍升级为 verified（PL-DEC-025）、
+  缺失值 → missing、potential_range_code → not_applicable；
 - 国家名 label 回退顺序 `name → #<nation_id> → "Unknown"`，不返回空字符串。

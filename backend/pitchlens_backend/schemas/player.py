@@ -220,6 +220,33 @@ class AttributesSchema(BaseModel):
         return result
 
 
+def flatten_attribute_mapping(raw: Any) -> dict[str, int | None]:
+    """Return the 52 attributes keyed by bare name.
+
+    Storage keeps ``attributes_json`` grouped by technical/goalkeeping/mental/
+    physical/hidden.  Older rows and test fixtures may already be flat, so both
+    shapes are accepted here: a reader must never silently lose every attribute.
+    """
+    if not isinstance(raw, dict):
+        return {}
+    if any(group in raw for group in ATTRIBUTE_GROUPS):
+        flat: dict[str, int | None] = {}
+        for group, names in ATTRIBUTE_GROUPS.items():
+            values = raw.get(group)
+            if isinstance(values, dict):
+                flat.update({name: values.get(name) for name in names})
+        return flat
+    return {name: raw.get(name) for name in ATTRIBUTE_NAMES}
+
+
+def grouped_attribute_mapping(flat: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Wrap a flat attribute mapping in the grouped storage shape."""
+    return {
+        group: {name: flat.get(name) for name in names}
+        for group, names in ATTRIBUTE_GROUPS.items()
+    }
+
+
 class PositionsSchema(BaseModel):
     """Natural/accomplished positions plus the 15 numeric position ratings."""
 

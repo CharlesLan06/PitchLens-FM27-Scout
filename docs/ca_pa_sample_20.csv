@@ -1,0 +1,21 @@
+﻿序号,player_uid,姓名,年龄,国籍,俱乐部,最适位置,CA_fmsave,PA_fmsave,PA可验证性,CA_游戏内,PA_游戏内,是否一致,备注
+1,2002092772,José Vicente Alonso,16,#170,莱加内斯,MC,33,100,unknown,不可定位,不可定位,,nation_name_missing
+2,2000514450,Freddie Jolland,18,#139,剑桥联足球俱乐部,MC,62,117,unknown,不可定位,不可定位,,nation_name_missing
+3,2000592675,Antoine Tard,18,#143,克莱蒙足球俱乐部,DM,63,79,unknown,不可定位,不可定位,,nation_name_missing
+4,43255235,Davide Cipolletti,26,#150,泰拉莫,DC,82,88,unknown,82,88,一致,nation_name_missing
+5,2000260917,Jethro Medine,20,#139,伯明翰城足球俱乐部,DR,89,101,unknown,89,101,一致,nation_name_missing
+6,28120042,Lewis Fiorini,25,#167,基尔马诺克足球俱乐部,MC,103,137,unknown,103,137,一致,nation_name_missing
+7,2000129448,Lassana Diabaté,24,#26,德约利巴竞技俱乐部,GK,105,126,unknown,105,126,一致,nation_name_missing
+8,2000198450,Junior Zé,21,#172,布伦瑞克足球俱乐部,AML,108,121,unknown,108,121,一致,nation_name_missing
+9,2000254423,Samuel Nibombé,20,#131,摩纳哥足球俱乐部,DM,108,160,unknown,108,160,一致,nation_name_missing
+10,2000191835,Keyrol Figueroa,21,#107,曼斯菲尔德镇足球俱乐部,STC,113,133,unknown,113,133,一致,nation_name_missing
+11,2000052704,Matěj Jurásek,24,#137,诺维奇城足球俱乐部,AMR,132,145,unknown,132,145,一致,nation_name_missing
+12,2000051522,Agustín Ojeda,23,#187,纽约城足球俱乐部,AML,136,140,unknown,136,140,一致,nation_name_missing
+13,29114968,Corentin Tolisso,33,#143,奥林匹克里昂,DM,139,145,unknown,139,145,一致,nation_name_missing
+14,2000175690,Kodai Sano,23,#61,埃因霍温飞利浦体育俱乐部,MC,140,154,unknown,140,154,一致,nation_name_missing
+15,93064994,Gabriel Gudmundsson,28,#171,利兹联足球俱乐部,DL,142,142,unknown,142,142,一致,nation_name_missing
+16,83320121,Renato Veiga,24,#162,比利亚雷亚尔,DC,160,168,unknown,160,168,一致,nation_name_missing
+17,91175856,Yann Aurel Bisseck,26,#145,蓝黑米兰足球俱乐部,DC,161,161,unknown,161,161,一致,nation_name_missing
+18,2000171013,Aleksandar Pavlović,23,#145,拜仁慕尼黑足球俱乐部,DM,165,172,unknown,165,172,一致,nation_name_missing
+19,55070298,Rúben Dias,30,#162,曼彻斯特城足球俱乐部,DC,170,177,unknown,170,177,一致,nation_name_missing
+20,92039022,Joshua Kimmich,32,#145,拜仁慕尼黑足球俱乐部,DM,178,183,unknown,178,183,一致,nation_name_missing

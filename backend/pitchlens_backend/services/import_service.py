@@ -64,6 +64,7 @@ from ..schemas.imports import (
 from ..schemas.nation import NationSchema
 from ..schemas.player import PlayerSchema
 from ..utils.memory import MemoryProbe, MemoryStats, elapsed_ms
+from .field_validation import apply_manual_verifications
 from .nation_name_resolver import NationNameResolver
 
 logger = logging.getLogger(__name__)
@@ -649,6 +650,12 @@ class ImportService:
     ) -> tuple[int, QualitySummarySchema]:
         adapter = self._require_adapter(state)
         evidence = adapter.aggregate_field_evidence() + adapter.section_evidence()
+        if state.version is not None:
+            evidence = apply_manual_verifications(
+                evidence,
+                game=state.version.game,
+                build=state.version.build or "",
+            )
         rows: list[dict[str, Any]] = []
         counts: Counter[str] = Counter()
         for item in evidence:

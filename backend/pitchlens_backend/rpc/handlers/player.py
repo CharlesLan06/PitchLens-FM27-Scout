@@ -6,7 +6,7 @@ import time
 
 from ...engines.comparison import PlayerComparisonInput, compare
 from ...repositories.errors import RecordNotFoundError
-from ...schemas.player import ATTRIBUTE_NAMES
+from ...schemas.player import ATTRIBUTE_NAMES, flatten_attribute_mapping
 from ...schemas.rpc import (
     ComparisonResult,
     PlayerCompareParams,
@@ -42,7 +42,8 @@ def player_search(
     import_id = resolve_import_id(app, params.import_id)
     rows, total = app.players.search(import_id, params)
     nation_quality = app.players.nation_name_quality(import_id)
-    items = [list_item(row, nation_quality) for row in rows]
+    ability_quality = app.players.aggregate_player_quality(import_id)
+    items = [list_item(row, nation_quality, ability_quality) for row in rows]
     warnings: list[str] = []
     named = sum(
         1
@@ -111,13 +112,16 @@ def player_compare(
             resource="player",
         )
     nation_quality = app.players.nation_name_quality(import_id)
+    aggregate_quality = app.players.aggregate_player_quality(import_id)
+    ca_status = aggregate_quality.get("ability.current", ("unconfirmed", None))[0]
+    pa_status = aggregate_quality.get("ability.potential", ("unconfirmed", None))[0]
 
     inputs: list[PlayerComparisonInput] = []
     for uid in params.player_uids:
         snapshot = snapshots[uid]
         quality = app.players.player_field_quality(import_id, uid)
         values, statuses = attribute_quality(
-            snapshot.get("attributes_json") or {}, quality
+            flatten_attribute_mapping(snapshot.get("attributes_json")), quality
         )
         nation_status, nation_note = quality_nation(
             snapshot.get("nation_name"), nation_quality, snapshot.get("nation_id")
@@ -140,6 +144,8 @@ def player_compare(
                 attribute_status=statuses,
                 ca=snapshot.get("ca"),
                 pa=snapshot.get("pa"),
+                ca_status=ca_status,
+                pa_status=pa_status,
                 snapshot_quality=snapshot.get("quality_status") or "unconfirmed",
             )
         )

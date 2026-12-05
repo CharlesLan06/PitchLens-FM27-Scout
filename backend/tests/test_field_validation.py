@@ -1,0 +1,93 @@
+"""Unit tests for the explicit manual-verification override list."""
+
+from __future__ import annotations
+
+import pytest
+
+from pitchlens_backend.parser.fmsave_adapter import FieldEvidence
+from pitchlens_backend.schemas.enums import EntityType, FieldStatus
+from pitchlens_backend.services.field_validation import (
+    MANUAL_VERIFICATIONS,
+    apply_manual_verifications,
+    manual_note,
+)
+
+GAME = "FM27"
+BUILD = "27.1.1+2511875"
+
+
+def _evidence(
+    field_name: str,
+    *,
+    status: FieldStatus = FieldStatus.UNCONFIRMED,
+    entity: EntityType = EntityType.PLAYER,
+    note: str | None = "adapter",
+) -> FieldEvidence:
+    return FieldEvidence(
+        entity=entity,
+        field_name=field_name,
+        status=status,
+        present=42347,
+        total=42347,
+        note=note,
+    )
+
+
+def test_registered_build_upgrades_ca_and_pa() -> None:
+    evidence = [
+        _evidence("ability.current"),
+        _evidence("ability.potential"),
+        _evidence("attributes.finishing"),
+    ]
+    upgraded = apply_manual_verifications(evidence, game=GAME, build=BUILD)
+    by_field = {item.field_name: item for item in upgraded}
+    assert by_field["ability.current"].status is FieldStatus.VERIFIED
+    assert by_field["ability.potential"].status is FieldStatus.VERIFIED
+    assert by_field["attributes.finishing"].status is FieldStatus.UNCONFIRMED
+    assert "adapter" in by_field["ability.current"].note
+    assert "docs/ca_pa_validation.md" in by_field["ability.current"].note
+
+
+def test_other_build_is_untouched() -> None:
+    evidence = [_evidence("ability.current")]
+    result = apply_manual_verifications(evidence, game=GAME, build="27.2.0+999999")
+    assert result[0].status is FieldStatus.UNCONFIRMED
+    assert result[0].note == "adapter"
+
+
+def test_other_game_is_untouched() -> None:
+    evidence = [_evidence("ability.potential")]
+    result = apply_manual_verifications(evidence, game="FM26", build=BUILD)
+    assert result[0].status is FieldStatus.UNCONFIRMED
+
+
+@pytest.mark.parametrize("status", [FieldStatus.MISSING, FieldStatus.NOT_APPLICABLE])
+def test_non_unconfirmed_statuses_are_not_upgraded(status: FieldStatus) -> None:
+    evidence = [_evidence("ability.current", status=status)]
+    result = apply_manual_verifications(evidence, game=GAME, build=BUILD)
+    assert result[0].status is status
+
+
+def test_non_player_entities_are_not_upgraded() -> None:
+    evidence = [
+        _evidence("ability.current", entity=EntityType.NATION),
+        _evidence("ability.potential", entity=EntityType.CLUB),
+    ]
+    result = apply_manual_verifications(evidence, game=GAME, build=BUILD)
+    assert all(item.status is FieldStatus.UNCONFIRMED for item in result)
+
+
+def test_manual_note_points_at_validation_document() -> None:
+    note = manual_note("ability.current", game=GAME, build=BUILD)
+    assert note is not None
+    assert "docs/ca_pa_validation.md" in note
+    assert manual_note("ability.current", game=GAME, build="0") is None
+
+
+def test_override_list_is_scoped_to_player_ability_fields() -> None:
+    assert {item.field_name for item in MANUAL_VERIFICATIONS} == {
+        "ability.current",
+        "ability.potential",
+    }
+    assert {item.game for item in MANUAL_VERIFICATIONS} == {"FM27"}
+    assert {item.build for item in MANUAL_VERIFICATIONS} == {"27.1.1+2511875"}

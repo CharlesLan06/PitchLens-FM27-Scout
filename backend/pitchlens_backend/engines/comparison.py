@@ -10,7 +10,8 @@ Output contract (stable keys)
 ``baseline_uid``       the first requested player
 ``metrics``            all 52 attributes, canonical order, with statuses,
                        spreads, leaders and deltas against the baseline
-``ability``            CA/PA per player (always ``unconfirmed`` in Task 2B)
+``ability``            CA/PA per player with field-level status (verified only
+                       when the build passed manual in-game validation)
 ``weighting``          equal | custom | role_profile, with normalized weights
 ``scores``             weighted score, coverage and top contributions per player
 ``missing_fields``     metric -> uids without a value
@@ -56,15 +57,12 @@ class PlayerComparisonInput:
     attribute_status: Mapping[str, str] = field(default_factory=dict)
     ca: int | None = None
     pa: int | None = None
-    ability_status: str = FieldStatus.UNCONFIRMED.value
+    ca_status: str = FieldStatus.UNCONFIRMED.value
+    pa_status: str = FieldStatus.UNCONFIRMED.value
     snapshot_quality: str = FieldStatus.UNCONFIRMED.value
 
 
-def _status_for(
-    value: int | None, status: str | None, *, force: FieldStatus | None = None
-) -> str:
-    if force is not None:
-        return force.value if value is not None else FieldStatus.MISSING.value
+def _status_for(value: int | None, status: str | None) -> str:
     if value is None:
         return FieldStatus.MISSING.value
     if status is None:
@@ -211,17 +209,23 @@ def compare(
             ability[uid_key] = {
                 "ca": {
                     "value": item.ca,
-                    "status": _status_for(
-                        item.ca, None, force=FieldStatus.UNCONFIRMED
+                    "status": _status_for(item.ca, item.ca_status),
+                    "note": (
+                        "manual in-game validation for this build; see "
+                        "docs/ca_pa_validation.md"
+                        if item.ca_status == FieldStatus.VERIFIED.value
+                        else "CA is not field-level verified for this build"
                     ),
-                    "note": "CA is not field-level verified by fmsave",
                 },
                 "pa": {
                     "value": item.pa,
-                    "status": _status_for(
-                        item.pa, None, force=FieldStatus.UNCONFIRMED
+                    "status": _status_for(item.pa, item.pa_status),
+                    "note": (
+                        "manual in-game validation for this build; see "
+                        "docs/ca_pa_validation.md"
+                        if item.pa_status == FieldStatus.VERIFIED.value
+                        else "PA is not field-level verified for this build"
                     ),
-                    "note": "PA is not field-level verified by fmsave",
                 },
                 "snapshot_quality": item.snapshot_quality,
             }
@@ -238,9 +242,10 @@ def compare(
             )
     if ability and any(
         row["ca"]["status"] != FieldStatus.VERIFIED.value  # type: ignore[index]
+        or row["pa"]["status"] != FieldStatus.VERIFIED.value  # type: ignore[index]
         for row in ability.values()
     ):
-        warnings.append("CA/PA are unconfirmed for this save build")
+        warnings.append("CA/PA are not fully field-level verified for this build")
     if missing_fields:
         warnings.append(
             f"{len(missing_fields)} attribute(s) have missing values; "

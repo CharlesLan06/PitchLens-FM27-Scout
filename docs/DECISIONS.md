@@ -351,6 +351,31 @@
 
 ---
 
+### PL-DEC-025：CA/PA 人工验证升级依据（17/20，用户批准）
+
+**决策**
+
+- 对 `game=FM27` 且 `build=27.1.1+2511875`，导入时把 `ability.current` / `ability.potential`
+  从 `unconfirmed` 升为 `verified`。依据 `docs/ca_pa_validation.md`：20 人抽样中 17 人可定位，
+  CA 17/17、PA 17/17 精确一致。
+- 用户明确接受以 17 人（低于原定 ≥20 门槛）升级；该例外仅限上述 build，其他 build 不继承。
+- 覆盖表 `services/field_validation.py` 是唯一入口；只升级 player 级聚合字段中仍为 unconfirmed 的行。
+- snapshot 级 `quality_status` 不因此改为 verified；列表/详情/比较均读字段级状态。
+
+**理由**
+
+- fmsave 对 CA/PA 的语义没有官方确认；逐人游戏内对拍是当前唯一可行证据。
+- 覆盖表可审计、可撤销、与 adapter 解耦，避免为一次性结论改动解析层。
+
+**后果**
+
+- Task 3A 在该 build 上可显示 verified；其他 build 仍显示 unconfirmed。
+- 撤销路径：删除覆盖表条目并重导入（新导入不再升级）；既有库可扩展
+  `backend/tests/manual/promote_manual_verifications.py` 做回退，并把新结论写回审核文档。
+- 3 名不可定位球员（16–18 岁、无公开记录）留档，不影响 17/17 一致性结论。
+
+---
+
 ## 3. 尚未决策（OPEN）
 
 以下问题**不是已定决策**，不得在文档或实现中写成既成事实：
@@ -386,3 +411,4 @@
 | --- | --- |
 | 2026-12-03 | 创建初始决策记录：冻结 8 项技术与产品边界，新增 10 项初始化工程决策 |
 | 2026-12-04 | Task 2B 定稿：新增 PL-DEC-019～024（RPC 信封、Repository 写边界、性能目标与索引、国家名外部映射、导入进度/取消、导出边界）；修订 PL-DEC-011 的信封表述；关闭 OPEN-009，更新 OPEN-004/005 |
+| 2026-12-05 | 新增 PL-DEC-025（CA/PA 经 17/20 人工对拍升级，用户批准例外）；国家名外部映射（227/251）已重导入验证 |

@@ -9,7 +9,11 @@ from __future__ import annotations
 from typing import Any
 
 from ..schemas.enums import FieldStatus
-from ..schemas.player import ATTRIBUTE_NAMES, POSITION_CODES
+from ..schemas.player import (
+    ATTRIBUTE_NAMES,
+    POSITION_CODES,
+    flatten_attribute_mapping,
+)
 from ..parser.mapping import NOT_APPLICABLE_FIELDS
 
 QualityMap = dict[str, tuple[str, str | None]]
@@ -53,8 +57,36 @@ def nation_view(
     }
 
 
-def ability_ref(ca: int | None, pa: int | None) -> dict[str, Any]:
-    return {"ca": ca, "pa": pa, "status": _UNCONFIRMED.value}
+def ability_ref(
+    ca: int | None,
+    pa: int | None,
+    status: str | FieldStatus = _UNCONFIRMED,
+) -> dict[str, Any]:
+    field_status = status if isinstance(status, FieldStatus) else FieldStatus(status)
+    if ca is None and pa is None:
+        field_status = _MISSING
+    return {"ca": ca, "pa": pa, "status": field_status.value}
+
+
+def combined_ability_status(
+    ca: int | None,
+    pa: int | None,
+    ability_quality: QualityMap | None,
+) -> str:
+    """One search-row badge for CA/PA.
+
+    ``verified`` only when both values are present and both fields are verified;
+    a missing pair is ``missing``; everything else stays ``unconfirmed``.
+    """
+    if ca is None and pa is None:
+        return _MISSING.value
+    if ability_quality is None:
+        return _UNCONFIRMED.value
+    ca_status = ability_quality.get("ability.current", (_UNCONFIRMED.value, None))[0]
+    pa_status = ability_quality.get("ability.potential", (_UNCONFIRMED.value, None))[0]
+    if ca_status == _VERIFIED.value and pa_status == _VERIFIED.value:
+        return _VERIFIED.value
+    return _UNCONFIRMED.value
 
 
 def position_view(
@@ -63,7 +95,11 @@ def position_view(
     return {"primary": primary, "group": group}
 
 
-def list_item(row: dict[str, Any], nation_quality: QualityMap) -> dict[str, Any]:
+def list_item(
+    row: dict[str, Any],
+    nation_quality: QualityMap,
+    ability_quality: QualityMap | None = None,
+) -> dict[str, Any]:
     """One ``player.search`` table row (no attributes)."""
     nation_id = row.get("nation_id")
     quality_status, note = nation_quality.get(
@@ -76,7 +112,11 @@ def list_item(row: dict[str, Any], nation_quality: QualityMap) -> dict[str, Any]
         "nation": nation_view(nation_id, row.get("nation_name"), quality_status, note),
         "club": {"club_uid": row.get("club_uid"), "name": row.get("club_name")},
         "position": position_view(row.get("primary_position"), row.get("position_group")),
-        "ability": ability_ref(row.get("ca"), row.get("pa")),
+        "ability": ability_ref(
+            row.get("ca"),
+            row.get("pa"),
+            combined_ability_status(row.get("ca"), row.get("pa"), ability_quality),
+        ),
         "quality_status": row.get("quality_status", _UNCONFIRMED.value),
     }
 
@@ -129,7 +169,7 @@ def build_detail(
 ) -> dict[str, Any]:
     """Build a ``player.get`` payload with an explicit status per field."""
     quality: QualityMap = {**aggregate_quality, **player_quality}
-    attributes = snapshot.get("attributes_json") or {}
+    attributes = flatten_attribute_mapping(snapshot.get("attributes_json"))
     positions = snapshot.get("positions_json") or {}
     contract_json = snapshot.get("contract_json")
 
@@ -258,6 +298,7 @@ __all__ = [
     "ability_ref",
     "attribute_quality",
     "build_detail",
+    "combined_ability_status",
     "list_item",
     "nation_view",
     "position_view",

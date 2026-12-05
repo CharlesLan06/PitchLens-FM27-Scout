@@ -26,7 +26,11 @@ from pitchlens_backend.database.session import (
 from pitchlens_backend.rpc import handlers
 from pitchlens_backend.rpc.context import ApplicationContext
 from pitchlens_backend.rpc.server import RpcServer
-from pitchlens_backend.schemas.player import ATTRIBUTE_NAMES, POSITION_CODES
+from pitchlens_backend.schemas.player import (
+    ATTRIBUTE_NAMES,
+    POSITION_CODES,
+    grouped_attribute_mapping,
+)
 
 IMPORT_ID = "imp-seed-0001"
 NOW = datetime(2026, 1, 1, 12, 0, 0)
@@ -190,7 +194,7 @@ def seed_dataset(
                     positions_json=positions,
                     ca=ca,
                     pa=pa,
-                    attributes_json=attributes,
+                    attributes_json=grouped_attribute_mapping(attributes),
                     contract_json=contract_for(uid),
                     quality_status="unconfirmed",
                     pace=attributes.get("pace"),

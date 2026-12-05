@@ -11,6 +11,7 @@ from ...engines.role_scoring import (
     score_attributes,
 )
 from ...repositories.errors import RecordNotFoundError
+from ...schemas.player import flatten_attribute_mapping
 from ...schemas.rpc import (
     PlayerRoleScore,
     RoleListParams,
@@ -81,7 +82,9 @@ def role_score(
     scores: list[dict] = []
     for uid in params.player_uids:
         snapshot = snapshots[uid]
-        result = score_attributes(snapshot.get("attributes_json") or {}, weights)
+        result = score_attributes(
+            flatten_attribute_mapping(snapshot.get("attributes_json")), weights
+        )
         scores.append(
             PlayerRoleScore(
                 player_uid=uid,
