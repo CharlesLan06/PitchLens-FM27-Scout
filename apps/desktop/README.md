@@ -81,9 +81,9 @@ pnpm --dir apps/desktop exec playwright test --project=real
 - `real` imports
   `backend/tests/poc_parser/tmp_saves/Lan Charles-阿斯顿维拉 (v03).fm`
   through the actual UI and asserts 42,347 players, build `27.1.1+2511875`,
-  the experimental banner, fresh-import quality counts, and a verified
-  profile. It also opens `backend/var/real.db` and asserts its enhanced
-  288/48/0/1 quality counts.
+  the experimental banner, the bundled nation map (English nation labels, no
+  bare numeric id), and a verified profile. It also opens
+  `backend/var/real.db` and checks both quality scopes.
 - Tests are tagged `[mock]` / `[real]` in their titles. Failures store
   screenshots and traces under `tests/results/`; visual artifacts are written
   to `tests/artifacts/`. Both directories are ignored.
@@ -91,6 +91,21 @@ pnpm --dir apps/desktop exec playwright test --project=real
 `known_build=false` is independent of manual CA/PA promotion: a real import of
 the checked FM27 build still displays the experimental banner even though CA/PA
 are verified for that build.
+
+## Quality scopes
+
+`save.summary` exposes two counts that must not be added together:
+
+| Scope | Rows | Real import | UI |
+| --- | --- | --- | --- |
+| Field registry (`field_quality.entity_uid = '*'`) | 86 | 61 verified / 24 unconfirmed / 0 missing / 1 N/A | Default four tiles |
+| Entity x field (all `field_quality` rows) | 337 | 288 verified / 48 unconfirmed / 0 missing / 1 N/A | Collapsible details |
+
+The 251 extra rows are per-nation `nation.name` evidence. The registry is the
+“how many registered fields are trustworthy” view; the entity scope is the
+“how many evidence rows exist” view. `real-save.spec.ts` checks the registry
+scope and the 337-row details; `real-existing.spec.ts` does the same against the
+enhanced `backend/var/real.db`.
 
 ## Security model
 

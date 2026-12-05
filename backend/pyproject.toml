@@ -26,6 +26,9 @@ pitchlens-rpc = "pitchlens_backend.rpc.__main__:main"
 [tool.setuptools.packages.find]
 include = ["pitchlens_backend*"]
 
+[tool.setuptools.package-data]
+"pitchlens_backend.resources" = ["*.csv"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"

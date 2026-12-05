@@ -32,19 +32,25 @@ test.describe('[real] Real save import @real', () => {
       await expect(page.getByTestId('experimental-banner')).toContainText('该 build 未经 fmsave 验证');
       await expect(page.getByText('27.1.1+2511875').first()).toBeVisible();
       await expect(page.getByText('42,347').first()).toBeVisible();
-      // A fresh import writes the 86 registry rows (52 attributes + CA/PA +
-      // positions + contract + club/nation aggregate) and no per-nation rows.
-      // The pre-existing enhanced database has 337 rows including 251 nation
-      // name rows; that case is covered by real-existing.spec.ts.
+      // A fresh import also loads the bundled nation map, so it writes the
+      // full 337 field-evidence rows (86 registry + 251 per-nation name rows).
+      // The UI default is still the 86-row registry scope.
+      await expect(page.getByTestId('quality-field-registry-total')).toContainText('86 行');
       await expect(page.getByTestId('quality-verified')).toContainText('61');
-      await expect(page.getByTestId('quality-unconfirmed')).toContainText('23');
-      await expect(page.getByTestId('quality-missing')).toContainText('1');
+      await expect(page.getByTestId('quality-unconfirmed')).toContainText('24');
+      await expect(page.getByTestId('quality-missing')).toContainText('0');
       await expect(page.getByTestId('quality-not_applicable')).toContainText('1');
+      await page.getByTestId('quality-entity-details').locator('summary').click();
+      await expect(page.getByTestId('quality-entity-verified')).toContainText('288');
+      await expect(page.getByTestId('quality-entity-total')).toContainText('337 行');
       await page.getByTestId('dismiss-experimental-banner').click();
 
       await page.getByTestId('nav-database').click();
       await expect(page.getByText('42,347 人')).toBeVisible({ timeout: 60_000 });
-      await page.locator('[data-testid^="player-row-"]').first().click();
+      const firstRow = page.locator('[data-testid^="player-row-"]').first();
+      await expect(firstRow.getByTestId('nation-cell')).toHaveText('Norway');
+      await expect(firstRow.getByTestId('nation-cell')).not.toHaveText(/^\d+$/);
+      await firstRow.click();
 
       await expect(page.getByTestId('profile-name')).toBeVisible({ timeout: 30_000 });
       await expect(page.locator('[data-testid^="attr-row-"]')).toHaveCount(52);

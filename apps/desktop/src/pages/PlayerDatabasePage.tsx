@@ -161,6 +161,7 @@ const columns: ColumnDef<PlayerListItem, never>[] = [
               placeholder ? 'font-mono text-amber-300/90' : 'text-slate-300'
             }`}
             title={nation.note ?? nation.label}
+            data-testid="nation-cell"
           >
             {nation.label}
           </span>

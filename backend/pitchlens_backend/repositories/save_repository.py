@@ -133,6 +133,19 @@ class SaveRepository(Repository):
                 .group_by(FieldQuality.entity_type, FieldQuality.status)
             ):
                 field_quality.setdefault(str(entity), {})[str(status)] = int(count)
+            # The 86-row registry view excludes per-entity evidence rows such as
+            # the 251 nation.name rows added by the bundled map.  Keep both so
+            # the UI can label the two scopes explicitly.
+            registry_quality = {"verified": 0, "unconfirmed": 0, "missing": 0, "not_applicable": 0}
+            for status, count in session.execute(
+                select(FieldQuality.status, func.count())
+                .where(
+                    FieldQuality.save_import_id == import_id,
+                    FieldQuality.entity_uid == "*",
+                )
+                .group_by(FieldQuality.status)
+            ):
+                registry_quality[str(status)] = int(count)
             age_min, age_avg, age_max = session.execute(
                 select(
                     func.min(SavePlayerSnapshot.age),
@@ -158,6 +171,7 @@ class SaveRepository(Repository):
             "import_id": import_id,
             "counts": summary.counts.model_dump(mode="json"),
             "quality": summary.quality.model_dump(mode="json"),
+            "quality_field_registry": registry_quality,
             "snapshot_quality": snapshot_quality,
             "field_quality_by_entity": field_quality,
             "age": {

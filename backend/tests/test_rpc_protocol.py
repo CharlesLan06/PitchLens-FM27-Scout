@@ -111,6 +111,9 @@ def test_progress_notifications_and_successful_import(rpc_app, synthetic_save) -
     )[0]
     assert summary["success"] is True
     assert summary["data"]["counts"]["players"] == data["counts"]["players"]
+    registry = summary["data"]["quality_field_registry"]
+    assert sum(registry.values()) == 86
+    assert sum(summary["data"]["quality"].values()) == 337
 
 
 def test_cancel_stops_import(rpc_app, synthetic_save) -> None:

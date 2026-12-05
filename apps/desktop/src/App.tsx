@@ -286,7 +286,7 @@ export default function App() {
               本地 sidecar
             </div>
             <select
-              className="select h-9 min-w-[190px] max-w-[300px] text-[11px]"
+              className="select h-9 min-w-[190px] max-w-[360px] text-[11px]"
               value={activeId ?? ''}
               onChange={(event) => handleSelectImport(event.target.value)}
               disabled={imports.length === 0}
@@ -301,7 +301,7 @@ export default function App() {
               ))}
             </select>
             {activeImport ? (
-              <div className="hidden shrink-0 flex-col items-end xl:flex">
+              <div className="hidden shrink-0 flex-col items-end 2xl:flex">
                 <span className="font-mono text-[9px] text-muted">
                   {activeImport.build ?? 'build 未知'}
                 </span>

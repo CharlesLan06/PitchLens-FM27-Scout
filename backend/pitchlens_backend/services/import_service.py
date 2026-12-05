@@ -65,7 +65,8 @@ from ..schemas.nation import NationSchema
 from ..schemas.player import PlayerSchema
 from ..utils.memory import MemoryProbe, MemoryStats, elapsed_ms
 from .field_validation import apply_manual_verifications
-from .nation_name_resolver import NationNameResolver
+from .nation_mapping import nation_name_quality_rows
+from .nation_name_resolver import NationNameResolver, load_default_nation_resolver
 
 logger = logging.getLogger(__name__)
 
@@ -148,7 +149,9 @@ class ImportService:
         self._adapter_factory = adapter_factory or FmSaveAdapter.open
         self._progress = progress
         self._cancel_check = cancel_check
-        self._nation_names = nation_names
+        self._nation_names = (
+            nation_names if nation_names is not None else load_default_nation_resolver()
+        )
 
     # -- progress / cancellation ------------------------------------------
 
@@ -701,43 +704,10 @@ class ImportService:
     def _nation_name_quality_rows(self, state: _ImportState) -> list[dict[str, Any]]:
         """Per-nation ``name`` evidence plus one aggregate row (external map).
 
-        Only called when an external name map is configured.  Without one the
-        adapter's single aggregate ``missing`` row is kept (Task 2A behaviour).
+        Shares the exact builder used by the desktop demo seed; only called when
+        a name map is configured (bundled by default).
         """
-        rows: list[dict[str, Any]] = []
-        resolved = 0
-        total = len(state.nations)
-        for nation_id, database_id in state.nations:
-            name = self._nation_names.resolve(database_id)  # type: ignore[union-attr]
-            if name is not None:
-                resolved += 1
-                status = FieldStatus.VERIFIED
-                note = "source: external_map"
-            else:
-                status = FieldStatus.UNCONFIRMED
-                note = "source: external_map, missing in map"
-            rows.append(
-                {
-                    "entity_uid": str(nation_id),
-                    "field_name": "name",
-                    "status": status.value,
-                    "note": note,
-                }
-            )
-        all_resolved = total > 0 and resolved == total
-        rows.append(
-            {
-                "entity_uid": "*",
-                "field_name": "name",
-                "status": (
-                    FieldStatus.VERIFIED.value
-                    if all_resolved
-                    else FieldStatus.UNCONFIRMED.value
-                ),
-                "note": f"source: external_map ({resolved}/{total} resolved)",
-            }
-        )
-        return rows
+        return nation_name_quality_rows(state.nations, self._nation_names)  # type: ignore[arg-type]
 
     # -- phase: failure ----------------------------------------------------
 

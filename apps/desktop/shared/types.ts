@@ -129,6 +129,7 @@ export interface DatasetSummary {
   import_id: string;
   counts: ImportCounts;
   quality: QualitySummary;
+  quality_field_registry: QualitySummary;
   snapshot_quality: Record<string, number>;
   field_quality_by_entity: Record<string, Record<string, number>>;
   age: { min: number | null; avg: number | null; max: number | null };

@@ -28,6 +28,10 @@ def real_app():
     if latest.counts.players < 1000:
         app.close()
         pytest.skip("real database import is too small for acceptance")
+    # Warm SQLite/OS page cache so the latency gates measure query cost rather
+    # than first-touch disk reads after a reboot. The benchmark numbers in
+    # docs/benchmark.md are also warm-cache measurements.
+    dispatch(app, "player.search", {"page": 1, "page_size": 200})
     yield app
     app.close()
 

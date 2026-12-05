@@ -43,25 +43,34 @@ from pitchlens_backend.schemas.player import (  # noqa: E402
     ATTRIBUTE_NAMES,
     grouped_attribute_mapping,
 )
+from pitchlens_backend.services.nation_mapping import (  # noqa: E402
+    nation_name_quality_rows,
+)
+from pitchlens_backend.services.nation_name_resolver import (  # noqa: E402
+    NationNameResolver,
+)
 
 NOW = datetime(2026, 12, 1, 12, 0, 0)
 KNOWN_IMPORT = "demo-known-import"
 EXPERIMENTAL_IMPORT = "demo-experimental-import"
+DEMO_NATION_MAP = Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "demo_nation_map.csv"
 
-NATIONS: dict[int, str | None] = {
-    1: "England",
-    2: "Spain",
-    3: "Brazil",
-    4: "Germany",
-    5: "France",
-    6: "Italy",
-    7: "Portugal",
-    8: "Netherlands",
-    9: "Argentina",
-    10: "Belgium",
-    11: "Croatia",
-    12: "Japan",
-    999: None,  # deliberately unmapped: UI must show #999
+# nation_id -> FM database id.  Names are resolved through the same bundled-map
+# code path as a real import; 999 deliberately has no database id.
+NATIONS: dict[int, int] = {
+    1: 500001,
+    2: 500002,
+    3: 500003,
+    4: 500004,
+    5: 500005,
+    6: 500006,
+    7: 500007,
+    8: 500008,
+    9: 500009,
+    10: 500010,
+    11: 500011,
+    12: 500012,
+    999: 500999,
 }
 
 CLUBS: dict[int, str] = {
@@ -133,7 +142,7 @@ def quality_rows(
     import_id: str,
     *,
     verified_ability: bool,
-    nation_quality_rows: bool,
+    resolver: NationNameResolver,
 ) -> tuple[list[FieldQuality], dict[str, int]]:
     rows: list[FieldQuality] = []
 
@@ -149,19 +158,58 @@ def quality_rows(
             )
         )
 
+    # Player aggregate rows mirror Task 2A's 70-row player registry: 52
+    # attributes, ability, positions, contract and identity fields.
     for attribute in ATTRIBUTE_NAMES:
         add("player", "*", f"attributes.{attribute}", "verified")
     add("player", "*", "ability.current", "verified" if verified_ability else "unconfirmed")
     add("player", "*", "ability.potential", "verified" if verified_ability else "unconfirmed")
     add("player", "*", "ability.potential_range_code", "not_applicable")
     add("player", "*", "positions", "verified")
-    add("player", "*", "contract.value", "verified" if verified_ability else "unconfirmed")
-    add("player", "*", "contract.wage", "verified" if verified_ability else "unconfirmed")
+    add("player", "*", "contract.value", "unconfirmed")
+    add("player", "*", "contract.wage", "unconfirmed")
+    add("player", "*", "contract.start", "unconfirmed")
+    add("player", "*", "contract.end", "verified")
+    add("player", "*", "contract.kind", "verified")
+    add("player", "*", "contract.on_loan", "verified")
+    add("player", "*", "contract.squad_status", "verified")
+    for field in ("age", "club_name", "club_uid", "name", "nation_id", "uid", "unique_id"):
+        add("player", "*", field, "unconfirmed")
 
-    if nation_quality_rows:
-        for nation_id, name in NATIONS.items():
-            if name is not None:
-                add("nation", str(nation_id), "name", "verified")
+    # Club registry rows: 13, matching the Task 2A real dataset shape.
+    club_verified = {"reputation", "last_league_position"}
+    for field in (
+        "club_uid",
+        "unique_id",
+        "name",
+        "short_name",
+        "nation_id",
+        "fa_nation_id",
+        "city_id",
+        "reputation",
+        "last_league_position",
+        "parent_club_uid",
+        "parent_club_name",
+        "teams",
+        "gender",
+    ):
+        add("club", "*", field, "verified" if field in club_verified else "unconfirmed")
+
+    # Nation aggregate rows.  The name aggregate is supplied by the shared
+    # mapping helper, so replace the adapter's aggregate row exactly once.
+    add("nation", "*", "nation_id", "unconfirmed")
+    add("nation", "*", "database_id", "unconfirmed")
+    for row in nation_name_quality_rows(list(NATIONS.items()), resolver):
+        rows.append(
+            FieldQuality(
+                save_import_id=import_id,
+                entity_type="nation",
+                entity_uid=row["entity_uid"],
+                field_name=row["field_name"],
+                status=row["status"],
+                note=row.get("note"),
+            )
+        )
 
     counts = {"verified": 0, "unconfirmed": 0, "missing": 0, "not_applicable": 0}
     for row in rows:
@@ -179,13 +227,13 @@ def insert_import(
     known_build: bool,
     started_at: datetime,
     players: list[dict[str, Any]],
-    nation_quality_rows: bool,
+    resolver: NationNameResolver,
 ) -> None:
     is_experimental = not known_build
     rows, quality = quality_rows(
         import_id,
         verified_ability=known_build,
-        nation_quality_rows=nation_quality_rows,
+        resolver=resolver,
     )
     timings = {
         "copy_ms": 180,
@@ -230,12 +278,12 @@ def insert_import(
         )
 
     with session_factory() as session, session.begin():
-        for nation_id, name in NATIONS.items():
+        for nation_id, database_id in NATIONS.items():
             session.merge(
                 Nation(
                     nation_id=nation_id,
-                    database_id=500000 + nation_id,
-                    name=name,
+                    database_id=database_id,
+                    name=resolver.resolve(database_id),
                     last_seen_import_id=import_id,
                     updated_at=started_at,
                 )
@@ -385,6 +433,13 @@ def main() -> int:
     upgrade_database(db_path)
     factory = create_session_factory(engine)
 
+    # The demo map is only a fixture for synthetic nation database ids.  Both
+    # demo imports resolve names through the same NationNameResolver + quality
+    # helper used by the real import service.
+    resolver = NationNameResolver.from_csv(DEMO_NATION_MAP)
+    if not resolver:
+        raise SystemExit(f"demo nation map is empty: {DEMO_NATION_MAP}")
+
     insert_import(
         factory,
         import_id=EXPERIMENTAL_IMPORT,
@@ -394,7 +449,7 @@ def main() -> int:
         known_build=False,
         started_at=NOW,
         players=make_experimental_players(),
-        nation_quality_rows=True,
+        resolver=resolver,
     )
     insert_import(
         factory,
@@ -405,7 +460,7 @@ def main() -> int:
         known_build=True,
         started_at=NOW + timedelta(seconds=60),
         players=make_known_players(),
-        nation_quality_rows=True,
+        resolver=resolver,
     )
     engine.dispose()
     print(f"[seed] demo database ready: {db_path}")

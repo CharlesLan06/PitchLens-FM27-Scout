@@ -75,7 +75,7 @@ pitchlens --db pitchlens.db rpc-serve
 
 | 方法 | params（要点） | data（要点） |
 | --- | --- | --- |
-| `save.import` | `path`，可选 `nation_map`（CSV 路径） | `SaveImport` 摘要；执行期间发送 `progress` |
+| `save.import` | `path`，可选 `nation_map`（CSV 路径） | `SaveImport` 摘要；执行期间发送 `progress`；未传 `nation_map` 时加载包内 `resources/nation_name_map.csv` |
 | `save.list` | `limit`（默认 50） | `{imports: [...], count}` |
 | `save.summary` | 可选 `import_id`（默认最近 ready） | 数据集统计：counts、quality、age/ability 聚合、nations named/unnamed、timings |
 | `player.search` | 分页 + 筛选，见 §5 | `{import_id,total,page,page_size,page_count,items,elapsed_ms,warnings}` |
@@ -94,6 +94,21 @@ pitchlens --db pitchlens.db rpc-serve
 | `export.players_xlsx` | 同上 | 同上（`format: xlsx`） |
 | `role.list` | — | `{profiles}`（内置角色画像与权重） |
 | `role.score` | `player_uids`、`role_code`，可选 `weights` | 每位球员 0–20/0–100 评分、覆盖率、贡献明细 |
+
+### 4.1 质量计数口径
+
+`save.summary` 同时返回两个**不可相加**的口径：
+
+- `quality_field_registry`：`field_quality.entity_uid = '*'` 的字段注册行，固定
+  **86** 行（球员 70 + 俱乐部 13 + 国家队聚合 3）。这是 Save Import 页面默认展示的
+  “字段级三态”数字；真实存档加载映射后为 61 verified / 24 unconfirmed / 0 missing /
+  1 not_applicable。
+- `quality`：全部 `field_quality` 行，包含 251 条 `nation.name` 逐国家映射行，共
+  **337** 行。真实存档为 288 verified / 48 unconfirmed / 0 missing / 1 not_applicable。
+  它回答“有多少条证据”，不是“有多少个注册字段”。
+
+`save.import` 未显式传 `nation_map` 时默认加载包内资源；资源缺失/损坏时国家名降级为
+`unconfirmed`，不中断导入。
 
 ## 5. `player.search` 参数
 

@@ -366,7 +366,11 @@ class PlayerRepository(Repository):
             return [dict(row) for row in session.execute(stmt).mappings().all()]
 
     def nation_name_quality(self, import_id: str) -> dict[str, tuple[str, str | None]]:
-        """Per-nation name status keyed by nation id (``*`` = aggregate)."""
+        """Per-nation name status keyed by nation id (``*`` = aggregate).
+
+        Intentionally unscoped: per-nation rows are preferred by the caller,
+        while ``*`` is the fallback when a specific nation has no name row.
+        """
         result: dict[str, tuple[str, str | None]] = {}
         for row in self.quality_rows(import_id, entity_type="nation"):
             if row["field_name"] != "name":

@@ -183,6 +183,7 @@ export const datasetSummarySchema = z
     import_id: importIdSchema,
     counts: importCountsSchema,
     quality: qualitySummarySchema,
+    quality_field_registry: qualitySummarySchema,
     snapshot_quality: z.record(z.number().int().nonnegative()),
     field_quality_by_entity: z.record(z.record(z.number().int().nonnegative())),
     age: z.object({

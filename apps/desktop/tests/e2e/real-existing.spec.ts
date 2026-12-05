@@ -6,24 +6,32 @@ import { REPO_ROOT, launchApp, screenshot } from './helpers';
 /**
  * REAL DATABASE: the checked-out `backend/var/real.db` is a real save that was
  * imported before Task 3A and then enhanced with 251 per-nation name rows and
- * CA/PA promotion. Its quality counts are 288 verified / 48 unconfirmed / 1 N/A
- * (337 field_quality rows), which is the granularity users see in the app.
+ * CA/PA promotion. The default UI shows the 86-row field-registry scope
+ * (61/24/0/1); the 337-row entity x field scope is in the details panel.
  */
 test.describe('[real] Existing enhanced real database @real', () => {
-  test('shows 288 verified / 48 unconfirmed and opens a verified profile', async () => {
+  test('shows registry and entity quality scopes and opens a verified profile', async () => {
     const dbPath = path.join(REPO_ROOT, 'backend', 'var', 'real.db');
     test.skip(!fs.existsSync(dbPath), `real database not found: ${dbPath}`);
 
     const { page, close } = await launchApp({ dbPath });
     try {
-      await expect(page.getByTestId('quality-verified')).toContainText('288');
-      await expect(page.getByTestId('quality-unconfirmed')).toContainText('48');
+      await expect(page.getByTestId('quality-field-registry-total')).toContainText('86 行');
+      await expect(page.getByTestId('quality-verified')).toContainText('61');
+      await expect(page.getByTestId('quality-unconfirmed')).toContainText('24');
       await expect(page.getByTestId('quality-missing')).toContainText('0');
       await expect(page.getByTestId('quality-not_applicable')).toContainText('1');
+      await page.getByTestId('quality-entity-details').locator('summary').click();
+      await expect(page.getByTestId('quality-entity-verified')).toContainText('288');
+      await expect(page.getByTestId('quality-entity-unconfirmed')).toContainText('48');
+      await expect(page.getByTestId('quality-entity-total')).toContainText('337 行');
       await expect(page.getByTestId('experimental-banner')).toBeVisible();
 
       await page.getByTestId('nav-database').click();
       await expect(page.getByText('42,347 人')).toBeVisible({ timeout: 60_000 });
+      const firstNation = page.locator('[data-testid="nation-cell"]').first();
+      await expect(firstNation).not.toHaveText(/^\d+$/);
+      await expect(firstNation).toHaveText('Norway');
       await page.locator('[data-testid^="player-row-"]').first().click();
 
       await expect(page.getByTestId('profile-name')).toBeVisible({ timeout: 30_000 });

@@ -19,10 +19,17 @@ test.describe('[mock] Save import list and import switching', () => {
       await expect(page.getByTestId('experimental-banner')).toBeVisible();
       await expect(page.getByTestId('experimental-banner')).toContainText('该 build 未经 fmsave 验证');
       await expect(page.getByTestId('experimental-banner')).toContainText('字段语义可能不准确');
-      await expect(page.getByTestId('quality-verified')).toContainText('65');
-      await expect(page.getByTestId('quality-unconfirmed')).toContainText('4');
+      await expect(page.getByTestId('quality-verified')).toContainText('59');
+      await expect(page.getByTestId('quality-unconfirmed')).toContainText('26');
       await expect(page.getByTestId('quality-missing')).toContainText('0');
       await expect(page.getByTestId('quality-not_applicable')).toContainText('1');
+      await expect(page.getByTestId('quality-field-registry-total')).toContainText('86 行');
+      await page.getByTestId('quality-entity-details').locator('summary').click();
+      await expect(page.getByTestId('quality-entity-verified')).toContainText('71');
+      await expect(page.getByTestId('quality-entity-total')).toContainText('99 行');
+      await expect(page.getByTestId('quality-entity-details')).toContainText(
+        '两种口径不可并排相加',
+      );
 
       await page.getByTestId('dismiss-experimental-banner').click();
       await expect(page.getByTestId('experimental-banner')).toHaveCount(0);

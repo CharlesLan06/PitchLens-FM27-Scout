@@ -25,6 +25,7 @@ from pitchlens_backend.parser.errors import (
 from pitchlens_backend.parser.fmsave_adapter import FmSaveAdapter
 from pitchlens_backend.parser.version_detector import VersionInfo
 from pitchlens_backend.schemas.enums import FieldStatus, ImportStatus, SupportTier
+from pitchlens_backend.schemas.player import ATTRIBUTE_GROUPS
 from pitchlens_backend.services.import_service import (
     ImportConfig,
     ImportService,
@@ -74,6 +75,18 @@ def test_snapshot_nullability_and_materialized_columns(service, session_factory,
         assert snapshot.primary_position
         assert snapshot.positions_json
         assert sum(len(group) for group in snapshot.attributes_json.values()) == 52
+        assert set(snapshot.attributes_json) == set(ATTRIBUTE_GROUPS)
+        assert all(
+            len(snapshot.attributes_json[group]) == len(names)
+            for group, names in ATTRIBUTE_GROUPS.items()
+        )
+        assert {
+            name
+            for group, values in snapshot.attributes_json.items()
+            for name in values
+        } == {
+            name for names in ATTRIBUTE_GROUPS.values() for name in names
+        }
 
 
 def test_reimport_by_hash_is_idempotent(service, session_factory, synthetic_save):

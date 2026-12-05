@@ -115,8 +115,15 @@ export function SaveImportPage({
   const active = imports.find((item) => item.id === activeId) ?? null;
   const activeSummary = summary && summary.import_id === activeId ? summary : null;
   const quality = activeSummary?.quality ?? active?.quality ?? null;
+  const registryQuality = activeSummary?.quality_field_registry ?? null;
   const qualityTotal = quality
     ? quality.verified + quality.unconfirmed + quality.missing + quality.not_applicable
+    : 0;
+  const registryTotal = registryQuality
+    ? registryQuality.verified +
+      registryQuality.unconfirmed +
+      registryQuality.missing +
+      registryQuality.not_applicable
     : 0;
 
   useEffect(() => {
@@ -370,10 +377,12 @@ export function SaveImportPage({
         <section className="card p-5">
           <SectionHeader
             title="数据质量概览"
-            subtitle="按 field_quality 字段行统计"
+            subtitle="字段注册口径：每个注册字段一行（86 行，不含逐国家映射行）"
             right={
-              qualityTotal > 0 ? (
-                <span className="chip font-mono">{formatNumber(qualityTotal)} 行</span>
+              registryQuality ? (
+                <span className="chip font-mono" data-testid="quality-field-registry-total">
+                  {formatNumber(registryTotal)} 行
+                </span>
               ) : undefined
             }
           />
@@ -383,12 +392,12 @@ export function SaveImportPage({
                 <div key={index} className="skeleton h-[78px]" />
               ))}
             </div>
-          ) : quality ? (
+          ) : registryQuality ? (
             <>
               <div className="grid grid-cols-2 gap-2.5">
                 {QUALITY_ITEMS.map((item) => {
-                  const value = quality[item.key];
-                  const share = qualityTotal > 0 ? Math.round((value / qualityTotal) * 100) : 0;
+                  const value = registryQuality[item.key];
+                  const share = registryTotal > 0 ? Math.round((value / registryTotal) * 100) : 0;
                   return (
                     <div key={item.key} className="card-flat px-3.5 py-3" data-testid={`quality-${item.key}`}>
                       <div className="flex items-center justify-between">
@@ -409,11 +418,56 @@ export function SaveImportPage({
               <div className="mt-3 flex items-start gap-2 rounded-lg bg-[#0a111a] p-2.5 text-[10px] leading-4 text-faint">
                 <InfoIcon size={13} className="mt-0.5 shrink-0" />
                 <span>
-                  计数单位是 field_quality 注册字段行，不是“每名球员 × 字段”。球员 / 俱乐部字段使用聚合行；
-                  nation.name 按国家逐行记录（当前 {formatNumber(active?.counts.nations ?? 0)} 个国家）。
-                  因此 verified 数包含 52 项属性、CA/PA 等球员字段与逐国籍映射，不等于每名球员的已验字段数。
+                  这里只统计 <span className="font-mono">entity_uid=&apos;*&apos;</span> 的注册字段行：
+                  球员 70 + 俱乐部 13 + 国家队聚合 3。nation.name 的 251 条逐国家行属于
+                  “实体×字段”口径，不计入本组数字。加载映射后，nation.name 聚合行会从
+                  missing 变为 unconfirmed（仍有未映射国家），所以 missing 少 1、unconfirmed 多 1。
                 </span>
               </div>
+
+              <details
+                className="group mt-3 rounded-lg border border-line-soft bg-[#0a111a]"
+                data-testid="quality-entity-details"
+              >
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2.5 text-[11px] font-medium text-muted hover:text-ink">
+                  <span className="flex items-center gap-2">
+                    <ChevronRightIcon
+                      size={12}
+                      className="transition-transform group-open:rotate-90"
+                    />
+                    查看实体 × 字段口径（含逐国家映射证据）
+                  </span>
+                  <span className="chip font-mono">{formatNumber(qualityTotal)} 行</span>
+                </summary>
+                <div className="border-t border-line-soft p-3">
+                  <div className="grid grid-cols-2 gap-2">
+                    {QUALITY_ITEMS.map((item) => (
+                      <div
+                        key={item.key}
+                        className="flex items-center justify-between rounded-md bg-surface-1/70 px-2.5 py-2"
+                        data-testid={`quality-entity-${item.key}`}
+                      >
+                        <span className="text-[10px] text-faint">{item.label}</span>
+                        <span className={`font-mono text-[13px] font-semibold ${item.tone}`}>
+                          {formatNumber(quality?.[item.key] ?? 0)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                  <div
+                    className="mt-2 flex items-center justify-between text-[10px] text-faint"
+                    data-testid="quality-entity-total"
+                  >
+                    <span>实体×字段总行数</span>
+                    <span className="font-mono">{formatNumber(qualityTotal)} 行</span>
+                  </div>
+                  <p className="mt-2 text-[10px] leading-4 text-faint">
+                    该口径把每名球员、每家俱乐部、每个国家的具体字段证据都算作一行，包括
+                    251 条 <span className="font-mono">nation.name</span> 映射行。它回答“有多少条证据”，
+                    而不是“有多少个注册字段”。两种口径不可并排相加。
+                  </p>
+                </div>
+              </details>
             </>
           ) : (
             <div className="text-[12px] text-muted">选择一个 ready 导入以查看质量数据。</div>

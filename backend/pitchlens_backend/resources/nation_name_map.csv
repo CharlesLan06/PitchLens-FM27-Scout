@@ -1,0 +1,252 @@
+nation_database_id,name,note
+5,Algeria,source: FM Base 2010 UID list
+6,Angola,source: FM Base 2010 UID list
+7,Benin,source: FM Base 2010 UID list
+8,Botswana,source: FM Base 2010 UID list
+9,Burkina Faso,source: FM Base 2010 UID list
+10,Burundi,source: FM Base 2010 UID list
+11,Cameroon,source: FM Base 2010 UID list
+12,Cape Verde,source: FM Base 2010 UID list
+13,Central African Republic,source: FM Base 2010 UID list
+14,Chad,source: FM Base 2010 UID list
+15,Djibouti,source: FM Base 2010 UID list
+16,Egypt,source: FM Base 2010 UID list
+17,Equatorial Guinea,source: FM Base 2010 UID list
+18,Ethiopia,source: FM Base 2010 UID list
+19,Gabon,source: FM Base 2010 UID list
+20,Gambia,source: FM Base 2010 UID list
+21,Ghana,source: FM Base 2010 UID list
+22,Guinea,source: FM Base 2010 UID list
+23,Guinea-Bissau,source: FM Base 2010 UID list
+24,Ivory Coast,source: FM Base 2010 UID list
+25,Kenya,source: FM Base 2010 UID list
+26,Lesotho,source: FM Base 2010 UID list
+27,Liberia,source: FM Base 2010 UID list
+28,Libya,source: FM Base 2010 UID list
+29,Madagascar,source: FM Base 2010 UID list
+30,Malawi,source: FM Base 2010 UID list
+31,Mali,source: FM Base 2010 UID list
+32,Mauritania,source: FM Base 2010 UID list
+33,Mauritius,source: FM Base 2010 UID list
+34,Morocco,source: FM Base 2010 UID list
+35,Mozambique,source: FM Base 2010 UID list
+36,Namibia,source: FM Base 2010 UID list
+37,Niger,source: FM Base 2010 UID list
+38,Nigeria,source: FM Base 2010 UID list
+39,Rwanda,source: FM Base 2010 UID list
+40,Sao Tome & Principe,source: FM Base 2010 UID list
+41,Senegal,source: FM Base 2010 UID list
+42,Seychelles,source: FM Base 2010 UID list
+43,Sierra Leone,source: FM Base 2010 UID list
+44,Somalia,source: FM Base 2010 UID list
+45,South Africa,source: FM Base 2010 UID list
+46,Sudan,source: FM Base 2010 UID list
+47,Swaziland,source: FM Base 2010 UID list
+48,Tanzania,source: FM Base 2010 UID list
+49,Congo,source: FM Base 2010 UID list
+50,Togo,source: FM Base 2010 UID list
+51,Tunisia,source: FM Base 2010 UID list
+52,Uganda,source: FM Base 2010 UID list
+53,Republic of Congo,source: FM Base 2010 UID list
+54,Zambia,source: FM Base 2010 UID list
+55,Zimbabwe,source: FM Base 2010 UID list
+106,Afghanistan,source: FM Base 2010 UID list
+107,Bahrain,source: FM Base 2010 UID list
+108,Bangladesh,source: FM Base 2010 UID list
+109,Brunei,source: FM Base 2010 UID list
+110,China,source: FM Base 2010 UID list
+111,Hong Kong,source: FM Base 2010 UID list
+112,India,source: FM Base 2010 UID list
+113,Indonesia,source: FM Base 2010 UID list
+114,Iran,source: FM Base 2010 UID list
+115,Iraq,source: FM Base 2010 UID list
+116,Japan,source: FM Base 2010 UID list
+117,Jordan,source: FM Base 2010 UID list
+118,Cambodia,source: FM Base 2010 UID list
+119,Kazakhstan,source: FM Base 2010 UID list
+120,Kuwait,source: FM Base 2010 UID list
+121,Kyrgyzstan,source: FM Base 2010 UID list
+122,Laos,source: FM Base 2010 UID list
+123,Lebanon,source: FM Base 2010 UID list
+124,Macau,source: FM Base 2010 UID list
+125,Malaysia,source: FM Base 2010 UID list
+126,Maldives,source: FM Base 2010 UID list
+127,Myanmar,source: FM Base 2010 UID list
+128,Nepal,source: FM Base 2010 UID list
+129,North Korea,source: FM Base 2010 UID list
+130,Oman,source: FM Base 2010 UID list
+131,Pakistan,source: FM Base 2010 UID list
+132,Qatar,source: FM Base 2010 UID list
+133,Saudi Arabia,source: FM Base 2010 UID list
+134,Singapore,source: FM Base 2010 UID list
+135,South Korea,source: FM Base 2010 UID list
+136,Sri Lanka,source: FM Base 2010 UID list
+137,Syria,source: FM Base 2010 UID list
+138,Chinese Taipei,source: FM Base 2010 UID list
+139,Tajikistan,source: FM Base 2010 UID list
+140,Thailand,source: FM Base 2010 UID list
+141,Philippines,source: FM Base 2010 UID list
+142,Turkmenistan,source: FM Base 2010 UID list
+143,United Arab Emirates,source: FM Base 2010 UID list
+144,Uzbekistan,source: FM Base 2010 UID list
+145,Vietnam,source: FM Base 2010 UID list
+146,Yeme,source: FM Base 2010 UID list
+359,Antigua & Barbuda,source: FM Base 2010 UID list
+360,Aruba,source: FM Base 2010 UID list
+361,Barbados,source: FM Base 2010 UID list
+362,Belize,source: FM Base 2010 UID list
+363,Bermuda,source: FM Base 2010 UID list
+364,Canada,source: FM Base 2010 UID list
+365,Cayman Islands,source: FM Base 2010 UID list
+366,Costa Rica,source: FM Base 2010 UID list
+367,Cuba,source: FM Base 2010 UID list
+368,Dominica,source: FM Base 2010 UID list
+370,El Salvador,source: FM Base 2010 UID list
+371,Grenada,source: FM Base 2010 UID list
+373,Guatemala,source: FM Base 2010 UID list
+374,Guyana,source: FM Base 2010 UID list
+375,Haiti,source: FM Base 2010 UID list
+376,Honduras,source: FM Base 2010 UID list
+377,Jamaica,source: FM Base 2010 UID list
+379,Mexico,source: FM Base 2010 UID list
+380,Netherlands Antilles,source: FM Base 2010 UID list
+381,Nicaragua,source: FM Base 2010 UID list
+382,Panama,source: FM Base 2010 UID list
+383,Puerto Rico,source: FM Base 2010 UID list
+384,St Lucia,source: FM Base 2010 UID list
+385,St Kitts & Nevis,source: FM Base 2010 UID list
+386,St Vincent,source: FM Base 2010 UID list
+387,Surinam,source: FM Base 2010 UID list
+388,Bahamas,source: FM Base 2010 UID list
+389,Trinidad & Tobago,source: FM Base 2010 UID list
+390,USA,source: FM Base 2010 UID list
+574,,no players or clubs; suspected historical/deprecated entry; unconfirmed
+575,,no players or clubs; suspected historical/deprecated entry; unconfirmed
+577,,no players or clubs; suspected historical/deprecated entry; unconfirmed
+583,,no players or clubs; suspected historical/deprecated entry; unconfirmed
+584,,no players or clubs; suspected historical/deprecated entry; unconfirmed
+752,Albania,source: FM Base 2010 UID list
+753,Andorra,source: FM Base 2010 UID list
+754,Armenia,source: FM Base 2010 UID list
+755,Austria,source: FM Base 2010 UID list
+756,Azerbaijan,source: FM Base 2010 UID list
+757,Belgium,source: FM Base 2010 UID list
+758,Belarus,source: FM Base 2010 UID list
+759,Bosnia,source: FM Base 2010 UID list
+760,Bulgaria,source: FM Base 2010 UID list
+761,Croatia,source: FM Base 2010 UID list
+762,Cyprus,source: FM Base 2010 UID list
+763,Czech Republic,source: FM Base 2010 UID list
+764,Denmark,source: FM Base 2010 UID list
+765,England,source: FM Base 2010 UID list
+766,Estonia,source: FM Base 2010 UID list
+767,Faroe Islands,source: FM Base 2010 UID list
+768,Finland,source: FM Base 2010 UID list
+769,France,source: FM Base 2010 UID list
+770,Georgia,source: FM Base 2010 UID list
+771,Germany,source: FM Base 2010 UID list
+772,Greece,source: FM Base 2010 UID list
+773,Hungary,source: FM Base 2010 UID list
+774,Iceland,source: FM Base 2010 UID list
+775,Israel,source: FM Base 2010 UID list
+776,Italy,source: FM Base 2010 UID list
+777,Latvia,source: FM Base 2010 UID list
+778,Liechtenstein,source: FM Base 2010 UID list
+779,Lithuania,source: FM Base 2010 UID list
+780,Luxembourg,source: FM Base 2010 UID list
+781,FYR Macedonia,source: FM Base 2010 UID list
+782,Malta,source: FM Base 2010 UID list
+783,Moldova,source: FM Base 2010 UID list
+784,Holland,source: FM Base 2010 UID list
+785,N. Ireland,source: FM Base 2010 UID list
+786,Norway,source: FM Base 2010 UID list
+787,Poland,source: FM Base 2010 UID list
+788,Portugal,source: FM Base 2010 UID list
+789,Ireland,source: FM Base 2010 UID list
+790,Romania,source: FM Base 2010 UID list
+791,Russia,source: FM Base 2010 UID list
+792,San Marino,source: FM Base 2010 UID list
+793,Scotland,source: FM Base 2010 UID list
+794,Slovakia,source: FM Base 2010 UID list
+795,Slovenia,source: FM Base 2010 UID list
+796,Spain,source: FM Base 2010 UID list
+797,Sweden,source: FM Base 2010 UID list
+798,Switzerland,source: FM Base 2010 UID list
+799,Turkey,source: FM Base 2010 UID list
+800,Ukraine,source: FM Base 2010 UID list
+801,Wales,source: FM Base 2010 UID list
+802,Serbia,source: FM Base 2010 UID list
+1435,Australia,source: FM Base 2010 UID list
+1436,Cook Islands,source: FM Base 2010 UID list
+1437,Fiji,source: FM Base 2010 UID list
+1438,New Zealand,source: FM Base 2010 UID list
+1439,Papua New Guinea,source: FM Base 2010 UID list
+1440,Solomon Islands,source: FM Base 2010 UID list
+1441,Tahiti,source: FM Base 2010 UID list
+1442,Tonga,source: FM Base 2010 UID list
+1443,Vanuatu,source: FM Base 2010 UID list
+1444,Samoa,source: FM Base 2010 UID list
+1649,Argentina,source: FM Base 2010 UID list
+1650,Bolivia,source: FM Base 2010 UID list
+1651,Brazil,source: FM Base 2010 UID list
+1652,Chile,source: FM Base 2010 UID list
+1653,Colombia,source: FM Base 2010 UID list
+1654,Ecuador,source: FM Base 2010 UID list
+1655,Paraguay,source: FM Base 2010 UID list
+1656,Peru,source: FM Base 2010 UID list
+1657,Uruguay,source: FM Base 2010 UID list
+1658,Venezuela,source: FM Base 2010 UID list
+1662,Palestine,source: FM Base 2010 UID list
+100349,,no players or clubs; suspected historical/deprecated entry; unconfirmed
+103277,,no players or clubs; suspected historical/deprecated entry; unconfirmed
+114502,,no players or clubs; suspected historical/deprecated entry; unconfirmed
+129504,American Samoa,source: FM Base 2010 UID list
+129505,Mongolia,source: FM Base 2010 UID list
+129508,Guam,source: FM Base 2010 UID list
+129511,Eritrea,source: FM Base 2010 UID list
+129514,Anguilla,source: FM Base 2010 UID list
+129517,British Virgin Islands,source: FM Base 2010 UID list
+129520,Montserrat,source: FM Base 2010 UID list
+129523,US Virgin Islands,source: FM Base 2010 UID list
+129526,Turks and Caicos Islands,source: FM Base 2010 UID list
+129532,New Caledonia,source: FM Base 2010 UID list
+131012,Bhutan,source: FM Base 2010 UID list
+142527,Dominican Republic,source: FM Base 2010 UID list
+145174,,no players or clubs; suspected historical/deprecated entry; unconfirmed
+208996,,no players or clubs; suspected historical/deprecated entry; unconfirmed
+209002,Kiribati,confirmed via club/player evidence
+214394,Gibraltar,confirmed via club/player evidence
+214395,Bonaire,confirmed via club/player evidence
+215446,Crimea,confirmed via club/player evidence
+217945,Kosovo,confirmed via club/player evidence
+219003,,no players or clubs; suspected historical/deprecated entry; unconfirmed
+788980,,no players or clubs; suspected historical/deprecated entry; unconfirmed
+788987,,no players or clubs; suspected historical/deprecated entry; unconfirmed
+788995,,no players or clubs; suspected historical/deprecated entry; unconfirmed
+788999,,no players or clubs; suspected historical/deprecated entry; unconfirmed
+917496,French Guiana,confirmed via club/player evidence
+917498,Guadeloupe,confirmed via club/player evidence
+917502,Martinique,confirmed via club/player evidence
+917506,Sint Maarten,confirmed via club/player evidence
+917508,Saint-Martin,confirmed via club/player evidence
+917510,Réunion,confirmed via club/player evidence
+918740,Mayotte,confirmed via club/player evidence
+918745,Wallis and Futuna,confirmed via club/player evidence
+918748,Saint Pierre and Miquelon,confirmed via club/player evidence
+919586,Comoros,source: FM Base 2010 UID list
+5626565,,no players or clubs; suspected historical/deprecated entry; unconfirmed
+5626837,East Timor,source: FM Base 2010 UID list
+5630219,,no players or clubs; suspected historical/deprecated entry; unconfirmed
+8162661,,1 player Edoardo Cavaliere (Reggiana); source unverified
+13100103,,1 player Charles Tariku; club name suggests Horn of Africa; source unverified
+13113220,South Sudan,confirmed via club/player evidence
+13116454,,no players or clubs; suspected historical/deprecated entry; unconfirmed
+15064643,Micronesia,confirmed via club/player evidence
+23008660,Northern Mariana Islands,confirmed via club/player evidence
+23088616,Tuvalu,confirmed via club/player evidence
+29118470,,no players or clubs; suspected historical/deprecated entry; unconfirmed
+52024163,,no players or clubs; suspected historical/deprecated entry; unconfirmed
+62002127,Montenegro,source: FM Base 2010 UID list
+62003815,,no players or clubs; suspected historical/deprecated entry; unconfirmed
+82082526,Saint Barthélemy,confirmed via club/player evidence
+82082540,,no players or clubs; suspected historical/deprecated entry; unconfirmed

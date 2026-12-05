@@ -3,10 +3,15 @@
 Why this exists
 ---------------
 fmsave does not read national team names from the game installation: the save
-format itself does not carry a human-readable ``nation.name``.  PitchLens must
-therefore stay honest and report ``nation.name`` as ``missing`` unless the user
-supplies an external map.  This service loads that map and answers lookups by
-Football Manager database id (``nations.database_id``), never by fmsave row id.
+format itself does not carry a human-readable ``nation.name``.  PitchLens
+therefore reports a name only when it can resolve the database id through the
+bundled community map (or a user-supplied replacement).  This service loads that
+map and answers lookups by Football Manager database id
+(``nations.database_id``), never by fmsave row id.
+
+The bundled CSV is ``pitchlens_backend/resources/nation_name_map.csv``.  A
+packaged (PyInstaller) build may place it under ``sys._MEIPASS``; explicit
+``--nation-map`` paths always take precedence over the bundled default.
 
 The CSV format is::
 
@@ -21,11 +26,16 @@ are an error because silently picking one would make imports non-deterministic.
 from __future__ import annotations
 
 import csv
+import logging
+import sys
 from collections.abc import Mapping
 from pathlib import Path
 
 REQUIRED_COLUMNS = ("nation_database_id", "name")
 MAX_NAME_LENGTH = 128
+DEFAULT_RESOURCE_NAME = "nation_name_map.csv"
+
+logger = logging.getLogger(__name__)
 
 
 class NationNameResolver:
@@ -43,14 +53,14 @@ class NationNameResolver:
         self.path = path
 
     @classmethod
-    def empty(cls) -> "NationNameResolver":
+    def empty(cls, *, source: str = "external_map") -> "NationNameResolver":
         """An explicitly configured but empty map.
 
         Imports with this resolver mark every nation name ``unconfirmed`` with
         ``missing in map`` instead of the plain ``missing`` used when no map was
         supplied at all.
         """
-        return cls({})
+        return cls({}, source=source)
 
     @classmethod
     def from_csv(cls, path: str | Path) -> "NationNameResolver":
@@ -121,4 +131,58 @@ class NationNameResolver:
         return f"NationNameResolver({len(self._mapping)} entries, source={self.source!r})"
 
 
-__all__ = ["REQUIRED_COLUMNS", "NationNameResolver"]
+def default_nation_map_path() -> Path | None:
+    """Return the bundled map path, preferring the packaged (``_MEIPASS``) copy.
+
+    Development installs resolve the file next to this module.  PyInstaller
+    onedir builds are expected to bundle the CSV either as
+    ``<meipass>/pitchlens_backend/resources/...`` or ``<meipass>/resources/...``
+    (both are accepted so Task 4 can choose either layout).
+    """
+    candidates: list[Path] = []
+    meipass = getattr(sys, "_MEIPASS", None)
+    if meipass:
+        base = Path(meipass)
+        candidates.extend(
+            [
+                base / "pitchlens_backend" / "resources" / DEFAULT_RESOURCE_NAME,
+                base / "resources" / DEFAULT_RESOURCE_NAME,
+            ]
+        )
+    candidates.append(
+        Path(__file__).resolve().parent.parent / "resources" / DEFAULT_RESOURCE_NAME
+    )
+    for candidate in candidates:
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def load_default_nation_resolver() -> NationNameResolver:
+    """Load the bundled map, degrading to an empty resolver on missing/corrupt data.
+
+    A missing or unreadable bundled resource must never abort an import: the
+    import still succeeds, but every nation name is reported ``unconfirmed``
+    with ``missing in map`` evidence.  Explicit ``--nation-map`` paths are
+    deliberately *not* routed through this fallback (they raise).
+    """
+    path = default_nation_map_path()
+    if path is None:
+        logger.warning("bundled nation name map not found; nation names will be unconfirmed")
+        return NationNameResolver.empty(source="bundled_missing")
+    try:
+        resolver = NationNameResolver.from_csv(path)
+    except (OSError, UnicodeError, ValueError) as exc:
+        logger.warning("bundled nation name map is unusable (%s); degrading", exc)
+        return NationNameResolver.empty(source="bundled_invalid")
+    resolver.source = "bundled"
+    return resolver
+
+
+__all__ = [
+    "DEFAULT_RESOURCE_NAME",
+    "REQUIRED_COLUMNS",
+    "NationNameResolver",
+    "default_nation_map_path",
+    "load_default_nation_resolver",
+]

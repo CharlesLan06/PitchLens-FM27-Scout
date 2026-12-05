@@ -14,6 +14,7 @@ from pitchlens_backend.database.session import (
     create_session_factory,
     sqlite_url_for_path,
 )
+from pitchlens_backend.parser.fmsave_adapter import FmSaveAdapter
 from pitchlens_backend.services.import_service import ImportConfig, ImportService
 from pitchlens_backend.services.nation_name_resolver import NationNameResolver
 
@@ -118,16 +119,115 @@ def test_import_writes_external_map_evidence(engine, synthetic_save, tmp_path: P
         assert row.note == "source: external_map, missing in map"
 
 
-def test_without_resolver_keeps_missing_status(engine, synthetic_save) -> None:
+def test_missing_bundled_resource_degrades_to_unconfirmed(
+    engine, synthetic_save, monkeypatch
+) -> None:
+    import pitchlens_backend.services.import_service as import_service_module
+
+    monkeypatch.setattr(
+        import_service_module,
+        "load_default_nation_resolver",
+        lambda: NationNameResolver.empty(source="bundled_missing"),
+    )
     schema = _import(engine, synthetic_save)
     with engine.connect() as connection:
         rows = connection.execute(
             text(
-                "SELECT status, note FROM field_quality "
+                "SELECT entity_uid, status, note FROM field_quality "
                 "WHERE entity_type = 'nation' AND field_name = 'name'"
             )
         ).all()
-    assert len(rows) == 1
-    assert rows[0].status == "missing"
-    assert "No values observed" in (rows[0].note or "")
     assert schema.counts.nations > 0
+    assert len(rows) == schema.counts.nations + 1  # per-nation + aggregate
+    assert all(row.status == "unconfirmed" for row in rows)
+    per_nation_rows = [row for row in rows if row.entity_uid != "*"]
+    assert all("missing in map" in (row.note or "") for row in per_nation_rows)
+
+
+def test_default_bundled_map_loads() -> None:
+    from pitchlens_backend.services.nation_name_resolver import (
+        default_nation_map_path,
+        load_default_nation_resolver,
+    )
+
+    path = default_nation_map_path()
+    assert path is not None and path.is_file()
+    resolver = load_default_nation_resolver()
+    assert len(resolver) == 227
+    assert resolver.resolve(765) == "England"
+    assert resolver.source == "bundled"
+
+
+def test_default_map_prefers_packaged_meipass(tmp_path: Path, monkeypatch) -> None:
+    import sys
+
+    from pitchlens_backend.services.nation_name_resolver import (
+        default_nation_map_path,
+        load_default_nation_resolver,
+    )
+
+    bundled = tmp_path / "pitchlens_backend" / "resources" / "nation_name_map.csv"
+    bundled.parent.mkdir(parents=True)
+    _write_csv(bundled, [(500001, "Packagedland")])
+    monkeypatch.setattr(sys, "_MEIPASS", str(tmp_path), raising=False)
+    assert default_nation_map_path() == bundled
+    resolver = load_default_nation_resolver()
+    assert resolver.resolve(500001) == "Packagedland"
+
+
+def test_missing_default_map_returns_empty_resolver(tmp_path: Path, monkeypatch) -> None:
+    import pitchlens_backend.services.nation_name_resolver as resolver_module
+
+    monkeypatch.setattr(resolver_module, "default_nation_map_path", lambda: None)
+    resolver = resolver_module.load_default_nation_resolver()
+    assert len(resolver) == 0
+    assert resolver.source == "bundled_missing"
+
+
+def test_import_defaults_to_bundled_map(engine, real_save) -> None:
+    """Real IDs imported without an explicit --nation-map resolve 227/251."""
+    class _CappedAdapter:
+        def __init__(self, inner: FmSaveAdapter, limit: int) -> None:
+            self._inner = inner
+            self._limit = limit
+
+        def __getattr__(self, name: str):
+            return getattr(self._inner, name)
+
+        def iter_players(self):
+            for index, row in enumerate(self._inner.iter_players()):
+                if index >= self._limit:
+                    break
+                yield row
+
+    schema = _import(
+        engine,
+        real_save,
+        adapter_factory=lambda path: _CappedAdapter(FmSaveAdapter.open(path), 100),
+    )
+    with engine.connect() as connection:
+        named = connection.execute(
+            text("SELECT COUNT(*) FROM nations WHERE name IS NOT NULL")
+        ).scalar_one()
+        per_nation = connection.execute(
+            text(
+                "SELECT COUNT(*) FROM field_quality "
+                "WHERE entity_type = 'nation' AND field_name = 'name' "
+                "AND entity_uid != '*'"
+            )
+        ).scalar_one()
+        aggregate = connection.execute(
+            text(
+                "SELECT COUNT(*) FROM field_quality "
+                "WHERE entity_type = 'nation' AND entity_uid = '*'"
+            )
+        ).scalar_one()
+    assert schema.counts.players == 100
+    assert named == 227
+    assert per_nation == 251
+    assert aggregate == 3
+    assert schema.counts.field_quality_rows == 337
+    assert schema.quality.verified == 288
+    assert schema.quality.unconfirmed == 48
+    assert schema.quality.missing == 0
+    assert schema.quality.not_applicable == 1

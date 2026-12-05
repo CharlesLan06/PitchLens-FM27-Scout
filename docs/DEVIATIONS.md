@@ -241,9 +241,12 @@ Bonaire (214395)、Saint Barthélemy (82082526)。
 
 ### 10.6 许可证与分发声明
 
-该映射表**仅本地使用**，不随产品分发（不进入 wheel、PyInstaller `datas` 或 Electron 安装包）。来源为社区
-整理的事实性 UID→名称对照；若未来需要随产品分发，必须单独评估来源条款/许可证，或替换为可再分发数据源。
-`docs/nation_name_map.csv` 中的 `note` 列保留了每行的来源标记，便于追溯。
+该映射表自 Task 3A 国籍 bug 修复起**随 backend 包分发**：`docs/nation_name_map.csv` 复制为
+`backend/pitchlens_backend/resources/nation_name_map.csv`，由 `nation_name_resolver` 从模块相邻的
+`resources/` 目录加载；PyInstaller 打包态优先查找 `sys._MEIPASS/pitchlens_backend/resources/` 与
+`sys._MEIPASS/resources/`，并须在 PyInstaller `datas` 中保留（Task 4）。来源为社区整理的事实性
+UID→名称对照；发布前仍需复核来源条款，或替换为可再分发数据源。`docs/nation_name_map.csv` 中的
+`note` 列保留了每行的来源标记，便于追溯。
 
 ---
 
@@ -274,3 +277,82 @@ Bonaire (214395)、Saint Barthélemy (82082526)。
 - 若未来重新抽样发现不一致，按 PL-DEC-025 的撤销路径处理：删除覆盖表条目，重导入或就地回退那 2 行，
   并把结论写回 `docs/ca_pa_validation.md`。
 - 3 名不可定位球员（16–18 岁、无公开比赛记录）已在审核文档留档；它们不影响 17/17 的一致性结论。
+
+---
+
+## 12. 国籍显示 bug 根因（2026-12-05 确认）
+
+### 12.1 结论
+
+Task 3A 的真实导入没有加载 `--nation-map`，因此 `save.import` 只写入了 3 条 nation 聚合
+`field_quality` 行，没有逐国家 `name` 行；`nations.name` 保持为空，UI 只能回退显示 `#<nation_id>`。
+模拟 seed 直接在 `nations` 表写入了名称，掩盖了真实导入路径的问题。
+
+### 12.2 证据
+
+Task 3A Playwright 使用的临时数据库在测试清理时已删除；用**同一存档、同一未传 `--nation-map`
+的 CLI 路径**重新导入复现：
+
+| 项目 | 复现值 |
+| --- | --- |
+| 复现 import id | `9b3525d1-8838-46cc-b5d9-c898d6e7164e` |
+| 存档 | `Lan Charles-阿斯顿维拉 (v03).fm`，hash `65134a1e…1ebe3` |
+| counts | players 42,347 / clubs 25,898 / nations 251 / field_quality_rows **86** |
+| `nations.name` 非空 | **0 / 251** |
+| nation `field_quality` 行 | **3**，全部 `entity_uid='*'`：`nation_id` unconfirmed、`database_id` unconfirmed、`name` **missing** |
+| 质量计数 | 61 verified / 23 unconfirmed / 1 missing / 1 not_applicable |
+
+对照旧导入 `b4146b03-2019-4eb3-bd6d-737b21f7bf82`（Task 2B 映射后重导入）：
+
+| 项目 | 旧导入 |
+| --- | --- |
+| `nations.name` 非空 | **227 / 251** |
+| field_quality 总数 | **337** |
+| nation 逐国家 `name` 行 | **251**（227 verified / 24 unconfirmed） |
+| nation 聚合行 | **3** |
+| 质量计数 | 288 verified / 48 unconfirmed / 0 missing / 1 not_applicable |
+
+模拟 seed（`apps/desktop/scripts/seed_demo_db.py`）确实在 `Nation(...)` 中直接写入
+`NATIONS` 字典的名称，并只生成 12 条逐国家行、没有 3 条 nation 聚合行；`demo-desktop.db`
+中 13 个国家有 12 个非空名称。该路径与真实导入不同，故 mock 测试通过但真实导入失败。
+
+### 12.3 修复方向
+
+- backend 包内分发 `nation_name_map.csv`，未显式传 `--nation-map` 时默认加载。
+- seed 改为走同一个 resolver/质量行生成路径，不再直接写 `nations.name`。
+- 资源缺失时降级为 unconfirmed（不崩溃），而不是回退为 missing。
+- 质量概览默认展示 86 行注册字段口径，337 行实体×字段口径放入折叠说明。
+
+### 12.4 修复落地与验证
+
+- `import_service` 在 `nation_names is None` 时调用 `load_default_nation_resolver()`；显式
+  `--nation-map` / RPC `nation_map` 仍优先。种子脚本与真实导入共用
+  `services/nation_mapping.py::nation_name_quality_rows`，mock 不再直接写 `nations.name`。
+- 资源路径：开发态为 `pitchlens_backend/resources/nation_name_map.csv`；打包态依次查找
+  `sys._MEIPASS/pitchlens_backend/resources/nation_name_map.csv`、
+  `sys._MEIPASS/resources/nation_name_map.csv`。缺文件或解析失败时返回空 resolver，
+  `nation.name` 降级为 unconfirmed，不抛异常。
+- 修复后真实重导入（未传 `--nation-map`）：import id `64bf0e71-261b-4f50-9b7b-5977cf44067e`，
+  34.2s；`nations.name` **227/251**，`field_quality`
+  总行数 **337**，nation 逐国家 `name` 行 **251** + 聚合行 **3**，质量 **288/48/0/1**；
+  注册字段口径为 **61/24/0/1**（`nation.name` 聚合行由 missing 变为 unconfirmed，因此
+  未加载映射时的 61/23/1/1 不再成立）。
+- Playwright 真实导入断言国籍列无纯数字 id，至少一条显示英文名（首行 `Norway`）。
+
+---
+
+## 13. attributes_json 真实形状回归缺口（Task 3 收尾）
+
+Task 2B 的 RPC 集成测试使用 `rpc_support.py` 的 6 人合成数据；种子虽然调用
+`grouped_attribute_mapping`，但没有断言落库后的 JSON 一定是“5 组 × 52 键”的分组形状，
+也没有用真实导入样本验证 `player.get` 的 52 项属性。因此“分组存储被当作扁平结构读取”的
+回归没有被集成测试捕获。
+
+修复后补充：
+
+- `backend/tests/test_import_service.py` 断言 `attributes_json` 的顶层键恰好是 5 个分组，
+  每组键数与 `ATTRIBUTE_GROUPS` 一致，并集为 52 项。
+- `backend/tests/test_real_sample_detail.py` 用真实存档截取 100 名球员导入，直接调用
+  `player.get`，断言返回 52 个扁平属性键、全部 `verified`，且至少一名样本 52 项值非空。
+- `docs/rpc_contract.md` 已明确“分组存储、扁平返回”；`player.get.attributes` 是
+  `{attribute_name: {value,status,note}}`，不是按技术/精神/身体嵌套。
