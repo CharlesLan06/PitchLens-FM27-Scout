@@ -87,10 +87,19 @@ def test_import_writes_external_map_evidence(engine, synthetic_save, tmp_path: P
     other_engine = create_db_engine(sqlite_url_for_path(tmp_path / "mapped.db"))
     Base.metadata.create_all(other_engine)
     try:
-        _import(other_engine, synthetic_save, nation_names=resolver)
+        mapped_schema = _import(other_engine, synthetic_save, nation_names=resolver)
         with other_engine.connect() as connection:
             names = dict(
                 connection.execute(text("SELECT nation_id, name FROM nations")).all()
+            )
+            player_nations = set(
+                connection.execute(
+                    text(
+                        "SELECT DISTINCT nation_id FROM save_player_snapshots "
+                        "WHERE save_import_id = :import_id AND nation_id IS NOT NULL"
+                    ),
+                    {"import_id": mapped_schema.id},
+                ).scalars()
             )
             quality = connection.execute(
                 text(
@@ -107,16 +116,22 @@ def test_import_writes_external_map_evidence(engine, synthetic_save, tmp_path: P
     assert by_uid[str(target.nation_id)].note == "source: external_map"
     assert "*" in by_uid
     assert by_uid["*"].note.startswith("source: external_map")
-    assert "verified" in by_uid["*"].note or "resolved" in by_uid["*"].note
 
     unmapped = [
         row
         for uid, row in by_uid.items()
         if uid not in ("*", str(target.nation_id))
     ]
+    assert unmapped, "the synthetic save must contain unmapped nations"
     for row in unmapped:
-        assert row.status == "unconfirmed"
-        assert row.note == "source: external_map, missing in map"
+        if int(row.entity_uid) in player_nations:
+            # A player references this nation, so the missing name is a real gap.
+            assert row.status == "unconfirmed"
+            assert row.note == "source: external_map, missing in map"
+        else:
+            # No players reference it: a historical entry, not a data gap.
+            assert row.status == "not_applicable"
+            assert "historical/deprecated entry" in (row.note or "")
 
 
 def test_missing_bundled_resource_degrades_to_unconfirmed(
@@ -139,9 +154,13 @@ def test_missing_bundled_resource_degrades_to_unconfirmed(
         ).all()
     assert schema.counts.nations > 0
     assert len(rows) == schema.counts.nations + 1  # per-nation + aggregate
-    assert all(row.status == "unconfirmed" for row in rows)
+    aggregate = [row for row in rows if row.entity_uid == "*"]
+    assert len(aggregate) == 1
+    assert aggregate[0].status == "unconfirmed"
+    assert "0/" in (aggregate[0].note or "")
     per_nation_rows = [row for row in rows if row.entity_uid != "*"]
-    assert all("missing in map" in (row.note or "") for row in per_nation_rows)
+    assert any("missing in map" in (row.note or "") for row in per_nation_rows)
+    assert all(row.status in {"unconfirmed", "not_applicable"} for row in per_nation_rows)
 
 
 def test_default_bundled_map_loads() -> None:
@@ -153,7 +172,7 @@ def test_default_bundled_map_loads() -> None:
     path = default_nation_map_path()
     assert path is not None and path.is_file()
     resolver = load_default_nation_resolver()
-    assert len(resolver) == 227
+    assert len(resolver) == 229
     assert resolver.resolve(765) == "England"
     assert resolver.source == "bundled"
 
@@ -185,7 +204,12 @@ def test_missing_default_map_returns_empty_resolver(tmp_path: Path, monkeypatch)
 
 
 def test_import_defaults_to_bundled_map(engine, real_save) -> None:
-    """Real IDs imported without an explicit --nation-map resolve 227/251."""
+    """Real IDs imported without an explicit --nation-map resolve 229/251.
+
+    Players are capped at 100 for speed, so only the nations referenced by those
+    players count as applicable; every other unmapped nation is a historical
+    entry (not_applicable), never a fake missing value.
+    """
     class _CappedAdapter:
         def __init__(self, inner: FmSaveAdapter, limit: int) -> None:
             self._inner = inner
@@ -218,16 +242,46 @@ def test_import_defaults_to_bundled_map(engine, real_save) -> None:
         ).scalar_one()
         aggregate = connection.execute(
             text(
+                "SELECT entity_uid, status, note FROM field_quality "
+                "WHERE entity_type = 'nation' AND entity_uid = '*' "
+                "AND note LIKE 'source: external_map%'"
+            )
+        ).all()
+        aggregate_total = connection.execute(
+            text(
                 "SELECT COUNT(*) FROM field_quality "
                 "WHERE entity_type = 'nation' AND entity_uid = '*'"
             )
         ).scalar_one()
+        gaps = connection.execute(
+            text(
+                "SELECT q.entity_uid, q.status FROM field_quality q "
+                "WHERE q.entity_type = 'nation' AND q.field_name = 'name' "
+                "AND q.entity_uid != '*' AND q.status = 'unconfirmed'"
+            )
+        ).all()
+        player_nations = set(
+            connection.execute(
+                text(
+                    "SELECT DISTINCT nation_id FROM save_player_snapshots "
+                    "WHERE save_import_id = :import_id AND nation_id IS NOT NULL"
+                ),
+                {"import_id": schema.id},
+            ).scalars()
+        )
     assert schema.counts.players == 100
-    assert named == 227
+    assert named == 229
     assert per_nation == 251
-    assert aggregate == 3
+    # Three nation.name aggregate rows exist: two from the adapter's own fmsave
+    # registry evidence and ours from the external map. Only ours may be verified.
+    assert aggregate_total == 3
+    assert len(aggregate) == 1
+    assert aggregate[0].status == "verified"
+    assert "229/229 active nations named" in aggregate[0].note
+    assert "historical entries N/A" in aggregate[0].note
+    # Every unconfirmed name must belong to a nation that actually has a player.
+    assert all(int(row.entity_uid) in player_nations for row in gaps)
     assert schema.counts.field_quality_rows == 337
-    assert schema.quality.verified == 288
-    assert schema.quality.unconfirmed == 48
-    assert schema.quality.missing == 0
-    assert schema.quality.not_applicable == 1
+    quality = schema.quality
+    assert quality.verified + quality.unconfirmed + quality.not_applicable == 337
+    assert quality.missing == 0

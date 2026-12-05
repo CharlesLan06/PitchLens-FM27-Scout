@@ -22,11 +22,19 @@ export function resolveRuntimePaths(): RuntimePaths {
     : path.resolve(app.getAppPath(), '..', '..');
   const backendDir = path.join(repoRoot, 'backend');
 
+  // Dev builds open the canonical real database (the imported FM27 save) when it
+  // exists, so the UI shows the real 42,347-player dataset instead of silently
+  // creating an empty `desktop-dev.db`. `PITCHLENS_DB` always wins, and the
+  // fallback keeps an empty checkout usable.
+  const devDb = fs.existsSync(path.join(backendDir, 'var', 'real.db'))
+    ? path.join(backendDir, 'var', 'real.db')
+    : path.join(backendDir, 'var', 'desktop-dev.db');
+
   const dbPath = envDb
     ? path.resolve(envDb)
     : packaged
       ? path.join(userData, 'pitchlens.db')
-      : path.join(backendDir, 'var', 'desktop-dev.db');
+      : devDb;
 
   fs.mkdirSync(path.dirname(dbPath), { recursive: true });
 

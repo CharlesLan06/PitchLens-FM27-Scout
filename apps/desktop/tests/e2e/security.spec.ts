@@ -59,12 +59,12 @@ test.describe('[mock] Renderer isolation', () => {
       });
 
       expect(result.hasBridge).toBe(true);
-      expect(result.bridgeKeys).toEqual(['export', 'player', 'save']);
+      expect(result.bridgeKeys).toEqual(['comparisonPreset', 'export', 'player', 'role', 'save']);
       expect(result.hasRequire).toBe(false);
       expect(result.hasProcess).toBe(false);
       expect(result.hasModule).toBe(false);
       expect(result.hasIpcRenderer).toBe(false);
-      expect(result.hasCompare).toBe(false);
+      expect(result.hasCompare).toBe(true);
       expect(result.nodeImport).toBe('blocked');
     } finally {
       await close();

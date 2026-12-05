@@ -27,6 +27,8 @@ class ComparisonPresetRepository(Repository):
         description: str | None,
         player_uids: list[int],
         weights: dict[str, float] | None,
+        role_profile: str | None = None,
+        save_import_id: str | None = None,
         preset_id: str | None = None,
     ) -> dict[str, Any]:
         now = utc_now()
@@ -43,6 +45,8 @@ class ComparisonPresetRepository(Repository):
                 row.description = description
                 row.player_uids_json = list(player_uids)
                 row.weights_json = weights_json
+                row.role_profile = role_profile
+                row.save_import_id = save_import_id
                 row.updated_at = now
             else:
                 row = ComparisonPreset(
@@ -51,6 +55,8 @@ class ComparisonPresetRepository(Repository):
                     description=description,
                     player_uids_json=list(player_uids),
                     weights_json=weights_json,
+                    role_profile=role_profile,
+                    save_import_id=save_import_id,
                     created_at=now,
                     updated_at=now,
                 )
@@ -95,6 +101,8 @@ class ComparisonPresetRepository(Repository):
             "description": row.description,
             "player_uids": list(row.player_uids_json or []),
             "weights": dict(row.weights_json) if row.weights_json else None,
+            "role_profile": row.role_profile,
+            "save_import_id": row.save_import_id,
             "created_at": row.created_at,
             "updated_at": row.updated_at,
         }

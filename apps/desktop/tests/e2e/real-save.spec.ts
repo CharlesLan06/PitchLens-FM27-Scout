@@ -36,12 +36,12 @@ test.describe('[real] Real save import @real', () => {
       // full 337 field-evidence rows (86 registry + 251 per-nation name rows).
       // The UI default is still the 86-row registry scope.
       await expect(page.getByTestId('quality-field-registry-total')).toContainText('86 行');
-      await expect(page.getByTestId('quality-verified')).toContainText('61');
-      await expect(page.getByTestId('quality-unconfirmed')).toContainText('24');
+      await expect(page.getByTestId('quality-verified')).toContainText('62');
+      await expect(page.getByTestId('quality-unconfirmed')).toContainText('23');
       await expect(page.getByTestId('quality-missing')).toContainText('0');
       await expect(page.getByTestId('quality-not_applicable')).toContainText('1');
       await page.getByTestId('quality-entity-details').locator('summary').click();
-      await expect(page.getByTestId('quality-entity-verified')).toContainText('288');
+      await expect(page.getByTestId('quality-entity-verified')).toContainText('291');
       await expect(page.getByTestId('quality-entity-total')).toContainText('337 行');
       await page.getByTestId('dismiss-experimental-banner').click();
 

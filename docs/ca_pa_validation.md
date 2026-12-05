@@ -89,7 +89,7 @@
 
 - **PA 限制**：本批次全部为 `unknown`，可能包含随机 PA 球员。**若 PA 不匹配但 CA 匹配，不能直接判定
   fmsave 读取错误**；只有用户能在游戏内确认“固定 PA”的样本，才能用于 PA 一致率。
-- 国籍名：本批次生成于国籍映射完成之前，因此输出 `#<nation_id>`；映射表 `docs/nation_name_map.csv` 已于 2026-12-05 补齐 227/251，`#170 = Spain`、`#139 = England`、`#143 = France` 等，对拍本身不受影响。
+- 国籍名：本批次生成于国籍映射完成之前，因此输出 `#<nation_id>`；映射表（当时位于 `docs/nation_name_map.csv`，现已收敛为包内资源 `backend/pitchlens_backend/resources/nation_name_map.csv`）于 2026-12-05 补齐 227/251，后经用户确认 Monaco/Zanzibar 达到 229/229 适用国家，`#170 = Spain`、`#139 = England`、`#143 = France` 等，对拍本身不受影响。
 
 ## 5. 20 人对照表
 

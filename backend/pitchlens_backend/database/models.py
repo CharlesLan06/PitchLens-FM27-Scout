@@ -321,6 +321,12 @@ class ComparisonPreset(Base):
     weights_json: Mapped[dict[str, float]] = mapped_column(
         JSON, nullable=False, default=dict
     )
+    # Optional extra context captured with the preset so it can be restored
+    # exactly (Task 3B.3): the role profile used for scoring, and the save
+    # import the players came from.  Both are loosely coupled strings: the
+    # preset must stay loadable if the role list or the import changes.
+    role_profile: Mapped[str | None] = mapped_column(String(64))
+    save_import_id: Mapped[str | None] = mapped_column(String(36))
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
 

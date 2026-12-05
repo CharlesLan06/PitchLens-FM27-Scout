@@ -55,7 +55,7 @@ Runtime environment variables:
 
 | Variable | Purpose |
 | --- | --- |
-| `PITCHLENS_DB` | SQLite database path. Defaults to `backend/var/desktop-dev.db` in dev and `userData/pitchlens.db` when packaged. |
+| `PITCHLENS_DB` | SQLite database path. In dev it defaults to `backend/var/real.db` when present (else `backend/var/desktop-dev.db`); `userData/pitchlens.db` when packaged. |
 | `PITCHLENS_USER_DATA` | Isolated Electron `userData` directory (used by tests and multiple local profiles). |
 | `PITCHLENS_SIDECAR` | Explicit packaged sidecar executable; otherwise `resources/sidecar/pitchlens-backend/pitchlens-backend.exe` (onedir) or the flat fallback. |
 

@@ -1,4 +1,9 @@
-import type { IpcResult } from '@shared/types';
+import type {
+  ComparisonParams,
+  IpcResult,
+  PresetSaveParams,
+  RoleScoreParams,
+} from '@shared/types';
 
 export class ApiError extends Error {
   constructor(
@@ -39,6 +44,17 @@ export const api = {
       call(window.pitchlens.player.search(params)),
     get: (playerUid: number, importId?: string) =>
       call(window.pitchlens.player.get({ playerUid, importId })),
+    compare: (params: ComparisonParams) => call(window.pitchlens.player.compare(params)),
+  },
+  comparisonPreset: {
+    save: (params: PresetSaveParams) => call(window.pitchlens.comparisonPreset.save(params)),
+    list: () => call(window.pitchlens.comparisonPreset.list()),
+    delete: (presetId: string) =>
+      call(window.pitchlens.comparisonPreset.delete({ presetId })),
+  },
+  role: {
+    list: () => call(window.pitchlens.role.list()),
+    score: (params: RoleScoreParams) => call(window.pitchlens.role.score(params)),
   },
   export: {
     csv: (params: Parameters<typeof window.pitchlens.export.playersCsv>[0]) =>

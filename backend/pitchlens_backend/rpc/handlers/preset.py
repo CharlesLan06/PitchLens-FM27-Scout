@@ -26,6 +26,8 @@ def preset_save(
         description=params.description,
         player_uids=params.player_uids,
         weights=params.weights,
+        role_profile=params.role_profile,
+        save_import_id=params.save_import_id,
         preset_id=params.preset_id,
     )
     return ComparisonPresetView.model_validate(view).model_dump(mode="json")

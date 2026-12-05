@@ -70,7 +70,9 @@
    build 的新导入不会自动继承。
 2. **真实存档导入未纳入 CI**：`pytest` 用 fixture；真实存档 42k 球员导入需手工运行（约 129 s）。
 3. **国家名映射**：存档无国家名；2B 已实现外部 CSV 映射（`services/nation_name_resolver.py`）。
-   `docs/nation_name_map.csv` 已按 227/251 补全并重导入；来源、交叉验证与许可证声明见 §10。
+   映射表已收敛为单一来源 `backend/pitchlens_backend/resources/nation_name_map.csv`（229/251 有名字，
+   22 个无球员的历史条目留空并在导入时标 `not_applicable`，聚合行升为 verified）；来源、交叉验证与
+   许可证声明见 §10，Monaco/Zanzibar 的用户确认与 22 条历史条目处理见 §10.7。
 4. **字段级逐球员 provenance 未落库**：当前 `field_quality` 是导入级聚合；若 3A 要逐球员显示“该字段为何
    unconfirmed”，需要扩展明细表或从 `quality_status + note` 推导。
 5. **性能总耗时超 86 s 基线口径**：见偏差 #8；2B 已把写入路径继续压到 30.5 s（热缓存、无 tracemalloc），
@@ -116,7 +118,7 @@ cd "E:\DSH PitchLens Project\pitchlens\backend"
 | 19 个 RPC 方法 | `backend/pitchlens_backend/rpc/handlers/{save,player,shortlist,preset,export,role}.py` | `save.*`、`player.*`、`shortlist.*`、`comparison_preset.*`、`export.*`、`role.*` |
 | Repository 层 | `repositories/{save,player,shortlist,comparison_preset}_repository.py`、`base.py`、`errors.py` | 所有写操作经 Repository；`test_shortlist` 等 |
 | 比较/角色评分引擎 | `engines/comparison.py`、`engines/role_scoring.py`（8 组内置画像） | 2–6 人标准化对照；逻辑不进 handler |
-| 国家名外部映射 | `services/nation_name_resolver.py`、导入集成、`docs/nation_name_map.csv`（251 个 id） | 导入写 verified/unconfirmed + note；fmsave 适配层未改 |
+| 国家名外部映射 | `services/nation_name_resolver.py`、导入集成、`backend/pitchlens_backend/resources/nation_name_map.csv`（251 个 id，单一来源） | 导入写 verified/unconfirmed/not_applicable + note；fmsave 适配层未改 |
 | 检索/导出视图 | `services/player_view.py`、`services/exporters.py` | 字段级三态；CSV/XLSX |
 | 有序名字索引 | `alembic/versions/9c1f2a7b4d10_ordered_name_index.py` | 默认排序与深分页 ≤300 ms |
 | 自动化测试 | `backend/tests/test_rpc_protocol.py` 等 7 个文件 | `pytest` 107 passed |
@@ -194,7 +196,7 @@ fmsave 官方文档明确说明：存档中不存储国家名称，fmsave 也不
 | 来源 | FM Base 论坛帖 “Unique ID's of Nations and Clubs”（2010-08-03） |
 | URL | `https://fm-base.co.uk/threads/unique-ids-of-nations-and-clubs.40543/` |
 | 获取日期 | 2026-12-05 |
-| 本地落地 | `docs/nation_name_map.csv`（`nation_database_id,name,note`，251 行） |
+| 本地落地 | `backend/pitchlens_backend/resources/nation_name_map.csv`（`nation_database_id,name,note`，251 行；`docs/` 下不再保留副本，见 `docs/nation_name_map.md`） |
 
 ### 10.3 交叉验证记录
 
@@ -211,14 +213,18 @@ fmsave 官方文档明确说明：存档中不存储国家名称，fmsave 也不
 
 此外，来源表中 208 个 id 与存档 `database_id` 全部精确命中（208/208），没有出现来源表有、存档无的 id。
 
-### 10.4 覆盖与分类（227/251）
+### 10.4 覆盖与分类（229/251，22 条历史条目留空）
 
 | 类别 | 数量 | `note` 内容 |
 | --- | --- | --- |
 | FM Base 2010 UID 表 | 208 | `source: FM Base 2010 UID list` |
 | 俱乐部/球员证据确认 | 19 | `confirmed via club/player evidence` |
-| 疑似历史/停用条目（无球队、无球员） | 22 | `no players or clubs; suspected historical/deprecated entry; unconfirmed` |
-| 未知（各 1 名球员） | 2 | 8162661：`1 player Edoardo Cavaliere (Reggiana); source unverified`；13100103：`1 player Charles Tariku; club name suggests Horn of Africa; source unverified` |
+| 用户确认的 FM 独立国籍 | 2 | 8162661 / 13100103：`confirmed by user (FM existing nationality)` |
+| 历史/停用条目（存档中无球员、无俱乐部） | 22 | 名字留空（CSV 行保留，`note` 为 `no players or clubs; suspected historical/deprecated entry; unconfirmed`） |
+
+22 个历史条目在导入时标 `not_applicable`（note `historical/deprecated entry; no players in save; ignored`，
+不参与聚合判定）：574、575、577、583、584、100349、103277、114502、145174、208996、219003、788980、
+788987、788995、788999、5626565、5630219、13116454、29118470、52024163、62003815、82082540。
 
 19 个证据确认项：Gibraltar (214394)、Kosovo (217945)、French Guiana (917496)、Guadeloupe (917498)、
 Martinique (917502)、Sint Maarten (917506)、Saint-Martin (917508)、Réunion (917510)、Mayotte (918740)、
@@ -228,25 +234,48 @@ Bonaire (214395)、Saint Barthélemy (82082526)。
 
 ### 10.5 重导入结果（真实存档）
 
-- 导入 id：`b4146b03-2019-4eb3-bd6d-737b21f7bf82`；源文件哈希 `65134a1e098367d144d972db7833bb50ab4aeb9e894f4fb4e3fdafdc33c1ebe3`。
-- `nations`：251 行；`name` 非空 227 行，空 24 行。
-- `field_quality`（`entity_type='nation' AND field_name='name'`）：逐国家 227 行 verified、24 行 unconfirmed；
-  另有 1 行聚合 `entity_uid='*'`（227/251，状态 unconfirmed），供 `save.summary` 使用。
-- 有球员的国籍 206 个：204 个可显示名称，2 个（8162661、13100103）回退显示 `#<nation_id>`，不返回空字符串；
-  `player.search` 亦支持用 `#238` / `#239` 占位筛选。
+- 源文件哈希 `65134a1e098367d144d972db7833bb50ab4aeb9e894f4fb4e3fdafdc33c1ebe3`；最终保留的导入为
+  `9bf0b126-e706-49e9-b4b4-28be7d0eca1c`（`backend/var/real.db`，由本轮 Task B 重建）。此前迭代中的
+  `real-fixed.db`（导入 `64bf0e71-261b-4f50-9b7b-5977cf44067e`）与 `real.db`（导入
+  `b4146b03-2019-4eb3-bd6d-737b21f7bf82`）数据完全等价，已随库收敛删除，见 §15。
+- `nations`：251 行；`name` 非空 229 行，空 22 行。
+- `field_quality`（`entity_type='nation' AND field_name='name'`）：逐国家 229 行 verified、22 行
+  `not_applicable`；另有 1 行聚合 `entity_uid='*'`，状态 **verified**，note
+  `source: external_map; 229/229 active nations named; 22 historical entries N/A`。
+- 库级计数（337 行）：verified 291 / unconfirmed 23 / missing 0 / not_applicable 23；
+  注册口径（86 行，仅 `entity_uid='*'`）：verified 62 / unconfirmed 23 / missing 0 / not_applicable 1。
+- 无球员引用的国家显示 `#<nation_id>` 占位（如 `#238`），不返回空字符串；`player.search` 支持
+  `#238` / `#239` 占位筛选。
 - 名称语言：英文原名（England、Spain、Cuba），不提供中文翻译；未来本地化通过新增 `display_name` 列实现，
   不修改 `name` 的语义与 provenance。
 - CA/PA 升级后 `quality_json` 计数变化：verified 286 → 288、unconfirmed 50 → 48（2 行为 player 聚合
   ability 字段，见 §11）；其余计数不变。
 
-### 10.6 许可证与分发声明
+### 10.6 单一来源决策（方案 A）
 
-该映射表自 Task 3A 国籍 bug 修复起**随 backend 包分发**：`docs/nation_name_map.csv` 复制为
-`backend/pitchlens_backend/resources/nation_name_map.csv`，由 `nation_name_resolver` 从模块相邻的
-`resources/` 目录加载；PyInstaller 打包态优先查找 `sys._MEIPASS/pitchlens_backend/resources/` 与
-`sys._MEIPASS/resources/`，并须在 PyInstaller `datas` 中保留（Task 4）。来源为社区整理的事实性
-UID→名称对照；发布前仍需复核来源条款，或替换为可再分发数据源。`docs/nation_name_map.csv` 中的
-`note` 列保留了每行的来源标记，便于追溯。
+此前映射表同时存在于 `docs/nation_name_map.csv` 与 `backend/pitchlens_backend/resources/nation_name_map.csv`。
+补 Monaco/Zanzibar 时包内资源被 Excel 占用写入失败，只有 docs 副本被改到，两份内容分叉；打包后的桌面端
+读包内资源、测试读 docs 副本，同一份代码会看到不同的 227/229。Task 3B 采用**方案 A**：
+`backend/pitchlens_backend/resources/nation_name_map.csv` 为唯一来源，删除 `docs/nation_name_map.csv`，
+以 `docs/nation_name_map.md` 说明并指向包内资源；
+`backend/tests/test_nation_name_map_complete.py::test_map_has_a_single_home` 断言 docs 下不存在 CSV 副本。
+方案 B（双份 + 同步测试）不采用，避免两份数据再次分叉。
+
+### 10.7 许可证与分发声明
+
+该映射表**随 backend 包分发**：唯一来源为 `backend/pitchlens_backend/resources/nation_name_map.csv`，
+由 `nation_name_resolver` 从模块相邻的 `resources/` 目录加载；PyInstaller 打包态优先查找
+`sys._MEIPASS/pitchlens_backend/resources/` 与 `sys._MEIPASS/resources/`，并须在 PyInstaller `datas` 中保留
+（Task 4）。来源为社区整理的事实性 UID→名称对照；发布前仍需复核来源条款，或替换为可再分发数据源。
+CSV 的 `note` 列保留每行来源标记，便于追溯。
+
+### 10.8 Monaco / Zanzibar 的用户确认
+
+8162661（1 名球员 Edoardo Cavaliere，Reggiana）与 13100103（1 名球员 Charles Tariku）在来源表中缺失，
+原为 `source unverified`。**用户于 2026-12-05 明确确认**二者均为 FM 中实际存在的独立国籍：
+8162661 = Monaco（摩纳哥）、13100103 = Zanzibar（桑给巴尔）。据此写入
+`confirmed by user (FM existing nationality)`，状态由 `unconfirmed` 变 `verified`；
+该确认只覆盖国籍名，不改变球员数或其它字段口径。
 
 ---
 
@@ -356,3 +385,91 @@ Task 2B 的 RPC 集成测试使用 `rpc_support.py` 的 6 人合成数据；种�
   `player.get`，断言返回 52 个扁平属性键、全部 `verified`，且至少一名样本 52 项值非空。
 - `docs/rpc_contract.md` 已明确“分组存储、扁平返回”；`player.get.attributes` 是
   `{attribute_name: {value,status,note}}`，不是按技术/精神/身体嵌套。
+
+---
+
+## 14. Task 3B：球员比较页（实现与偏差）
+
+### 14.1 IPC 与 RPC 面
+
+- 新增 6 个通道（均在 `apps/desktop/electron/ipc.ts` 注册，preload 白名单同步，仍走
+  `contextBridge` + `deepFreeze`，renderer 无 Node 访问）：`player:compare`、`comparisonPreset:save`、
+  `comparisonPreset:list`、`comparisonPreset:delete`、`role:list`、`role:score`。RPC 总数 19 → 25。
+- 未暴露 shortlist 相关通道（按 3B.1 留给后续任务）。
+- `apps/desktop/tests/e2e/security.spec.ts` 断言桥接键从 `['export','player','save']` 更新为
+  `['comparisonPreset','export','player','role','save']`，并确认 `player.compare` 已暴露、
+  `require/process/module/ipcRenderer` 仍不可见。
+
+### 14.2 比较方案持久化的**增量**字段（不修改既有方法签名）
+
+3B.3 要求方案至少保存 `player_uid` 列表、自定义权重、可选角色 profile 与保存时的 `save_import_id`。
+原 `comparison_presets` 表只有 id/name/description/player_uids_json/weights_json/created_at/updated_at，
+`PresetSaveParams` 也只有 name/description/player_uids/weights。处理方式为**纯增量**：
+
+- 新迁移 `b7d2e5f9c1a4_preset_context`（down_revision `9c1f2a7b4d10`）为 `comparison_presets`
+  增加可空列 `role_profile`、`save_import_id`；`alembic` 版本表为 `schema_migrations`。
+- `PresetSaveParams` 增加可空 `role_profile`、`save_import_id`；`ComparisonPresetView` 回显二者。
+  既有字段与方法名不变，旧方案（两列为 NULL）继续可读。
+- sidecar 启动时 `upgrade_database()` 自动迁移，因此 `backend/var/real.db` 等既有库无需手工操作。
+
+### 14.3 页面与图表
+
+- `apps/desktop/src/pages/ComparisonPage.tsx` + `components/comparison/*`（PlayerPicker、SelectedPlayers、
+  WeightEditor、AttributeMatrix、RadarPanel、HeatmapPanel、RolePanel、PresetBar）与
+  `components/charts/EChart.tsx`（Apache ECharts 6.1.0，按需注册 Radar/Heatmap/Bar + CanvasRenderer）。
+- 2–6 人限制：少于 2 人不发比较请求并提示；达到 6 人禁用搜索框与“加入”按钮。
+- 数据诚实性：差异、权重、角色评分全部由后端 `compare` / `role.score` 计算，前端不重算；
+  missing 单元格显示 `—`（非 0），雷达图维度在任一球员缺值时整维跳过并在面板列出“跳过原因：并非 0 值”；
+  热力图不生成缺失单元格；角色评分在 coverage 不足时标“数据不完整”，完全无数据时标“不评分”；
+  CA/PA 或属性存在 unconfirmed 时页面顶部横幅明示，tooltip 标注“（未确认）”。
+
+### 14.4 开发态默认数据库（Task B2 决策）
+
+此前开发态默认 `backend/var/desktop-dev.db`（并不存在），启动会静默新建空库、看不到任何导入。
+现改为：存在 `backend/var/real.db` 时默认打开它，否则回退 `desktop-dev.db`；`PITCHLENS_DB` 仍最优先，
+打包态仍是 `<userData>/pitchlens.db`。Playwright 两个 project 都显式传 `PITCHLENS_DB`，不受影响。
+
+### 14.5 测试
+
+- Mock（`tests/.tmp/e2e-demo.db`，17 passed）：新增 `comparison.spec.ts`（增删换 + 6 人上限）、
+  `comparison-preset.spec.ts`（权重 → 保存 → 重置 → 加载 → 删除）、
+  `comparison-honesty.spec.ts`（missing 属性跳过、unconfirmed CA/PA 横幅、tooltip 纯函数断言）。
+- Real（`backend/var/real.db`）：`comparison-real.spec.ts` 完成“搜索 → 选 2 人 → 比较 → 调权重 →
+  保存方案 → 清空 → 重新加载 → 图表复核 → 删除方案”闭环；方案在测试结束前删除，真实库不留测试数据。
+- 3B.8 未做项：Shortlist UI、Dashboard、存档自动检测、比较算法前端实现，均按指令不实现。
+
+## 15. 库与导入列表梳理（Task B，2026-12-05）
+
+### 15.1 处理前的故障态
+
+`backend/var/` 下有 4 个"真实"库文件，彼此数据等价但导入 id 不同，UI 与测试各指向不同文件，
+这正是"重启后看不到导入 / 看到 0 球员空库"的来源：
+
+| 文件 | ready 导入 | 说明 |
+| --- | --- | --- |
+| `real.db` | `b4146b03-2019-4eb3-bd6d-737b21f7bf82` | 首轮真实导入（337 行 field_quality） |
+| `real-fixed.db` | `64bf0e71-261b-4f50-9b7b-5977cf44067e` | 修 CA/PA 与 337 行口径后的增强导入 |
+| `rootcause-before.db` | 1 条故障复现导入 | 故障复现，仅作取证 |
+| `real.db.pre-nation-map.bak` | 同上（映射前快照） | 备份 |
+
+`backend/var/desktop-dev.db` 则**不存在**，而开发态默认指向它，于是每次启动都新建空库。
+
+### 15.2 处理方式：收敛为单一库，删除而非 archive
+
+- 直接删除 `backend/var/real.db` 后用正式 CLI 全量重导（`init-db` → `import-save`），得到唯一库与
+  唯一导入 `9bf0b126-e706-49e9-b4b4-28be7d0eca1c`。**没有删除任何 .fm 原存档**，重新导入全部来自原文件。
+- 其余 3 个库文件（`real-fixed.db`、`rootcause-before.db`、`real.db.pre-nation-map.bak`）、
+  探针库 `_probe.db` 在数据核对通过后删除，不留 archived 行——它们不是"旧数据"，而是"同一数据的重复副本"，
+  保留只会继续制造"UI 连错库"的歧义；原始取证信息已在 §10 与 git 历史中记录。
+- 选择删除行而不是 `archived` 标记：`save_imports` 表没有 archived 概念，且重复副本的导入 id 从未被任何
+  方案/测试引用（当时 presets 为 0）。
+
+### 15.3 处理后的最终库状态
+
+- **1 个真实库**：`backend/var/real.db`，**1 条 ready 导入** `9bf0b126-…`（42,347 球员 / 251 国家 /
+  337 行 field_quality），`nations.name` 229/251，Monaco/Zanzibar 已落名，22 个历史国家为 `not_applicable`。
+- **1 个演示库**：`backend/var/demo-desktop.db`，`seed_demo_db.py` 的默认输出（2 条 ready 演示导入：
+  `demo-experimental-import` 60 人、`demo-known-import` 5 人），仅用于本地手动试玩；Playwright 用的是
+  `apps/desktop/tests/.tmp/e2e-demo.db`（每次测试重建），两者互不影响。
+- 开发态默认库（`electron/paths.ts`）：存在 `real.db` 即打开它，否则回退新建 `desktop-dev.db`；
+  `PITCHLENS_DB` 最优先；打包态 `<userData>/pitchlens.db`。

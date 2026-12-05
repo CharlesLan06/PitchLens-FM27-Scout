@@ -361,3 +361,233 @@ export function toRpcExport(
     overwrite: true,
   });
 }
+
+// ---------------------------------------------------------------------------
+// player.compare / comparison presets / role scoring (Task 3B)
+// ---------------------------------------------------------------------------
+
+export const comparisonParamsSchema = z
+  .object({
+    playerUids: z.array(positiveIntSchema).min(2).max(6),
+    importId: importIdSchema.optional(),
+    weights: z.record(z.number().nonnegative()).optional(),
+    roleProfile: z.string().min(1).max(64).optional(),
+    includeAbility: z.boolean().optional(),
+  })
+  .strict()
+  .superRefine((value, ctx) => {
+    if (new Set(value.playerUids).size !== value.playerUids.length) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'playerUids must be unique' });
+    }
+    if (value.weights && value.roleProfile) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'weights and roleProfile are mutually exclusive',
+      });
+    }
+  });
+
+const comparisonPlayerHeadSchema = z
+  .object({
+    player_uid: z.number().int(),
+    name: z.string().nullable(),
+    age: z.number().int().nullable(),
+    nation_label: z.string().nullable(),
+    club_name: z.string().nullable(),
+    primary_position: z.string().nullable(),
+  })
+  .passthrough();
+
+const comparisonMetricRowSchema = z
+  .object({
+    key: z.string(),
+    label: z.string(),
+    group: z.string(),
+    unit: z.string(),
+    values: z.record(z.number().nullable()),
+    statuses: z.record(fieldStatusSchema),
+    baseline_deltas: z.record(z.number().nullable()),
+    spread: z.number().nullable(),
+    leader_uids: z.array(z.number().int()),
+    low_uids: z.array(z.number().int()),
+  })
+  .passthrough();
+
+const comparisonAbilityRowSchema = z
+  .object({
+    ca: numericFieldValueSchema,
+    pa: numericFieldValueSchema,
+    snapshot_quality: fieldStatusSchema,
+  })
+  .passthrough();
+
+const weightingInfoSchema = z
+  .object({
+    source: z.enum(['equal', 'custom', 'role_profile']),
+    profile_code: z.string().nullable(),
+    weights: z.record(z.number()),
+  })
+  .passthrough();
+
+const scoreContributionSchema = z
+  .object({
+    attribute: z.string(),
+    weight: z.number(),
+    value: z.number(),
+    points: z.number(),
+  })
+  .passthrough();
+
+const weightedScoreSchema = z
+  .object({
+    score_0_20: z.number().nullable(),
+    score_0_100: z.number().nullable(),
+    coverage: z.number(),
+    contributions: z.array(scoreContributionSchema),
+    missing: z.array(z.string()),
+  })
+  .passthrough();
+
+export const comparisonResultSchema = z
+  .object({
+    players: z.array(comparisonPlayerHeadSchema),
+    baseline_uid: z.number().int(),
+    metrics: z.array(comparisonMetricRowSchema),
+    ability: z.record(comparisonAbilityRowSchema),
+    weighting: weightingInfoSchema,
+    scores: z.record(weightedScoreSchema),
+    missing_fields: z.record(z.array(z.string())),
+    unverified_fields: z.record(z.array(z.string())),
+    warnings: z.array(z.string()),
+    elapsed_ms: z.number().nonnegative(),
+  })
+  .passthrough();
+
+const nullableWeightsSchema = z.record(z.number()).nullable();
+
+export const presetSaveParamsSchema = z
+  .object({
+    presetId: z.string().min(1).max(64).optional(),
+    name: z.string().min(1).max(120),
+    description: z.string().max(2000).optional(),
+    playerUids: z.array(positiveIntSchema).min(2).max(6),
+    weights: z.record(z.number().nonnegative()).optional(),
+    roleProfile: z.string().max(64).nullable().optional(),
+    saveImportId: z.string().max(64).nullable().optional(),
+  })
+  .strict()
+  .superRefine((value, ctx) => {
+    if (new Set(value.playerUids).size !== value.playerUids.length) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'playerUids must be unique' });
+    }
+  });
+
+export const presetListParamsSchema = z.object({}).strict();
+
+export const presetDeleteParamsSchema = z
+  .object({ presetId: z.string().min(1).max(64) })
+  .strict();
+
+export const comparisonPresetSchema = z
+  .object({
+    id: z.string(),
+    name: z.string(),
+    description: z.string().nullable(),
+    player_uids: z.array(z.number().int()),
+    weights: nullableWeightsSchema,
+    role_profile: z.string().nullable(),
+    save_import_id: z.string().nullable(),
+    created_at: z.string(),
+    updated_at: z.string(),
+  })
+  .passthrough();
+
+export const presetListResponseSchema = z
+  .object({ presets: z.array(comparisonPresetSchema), count: z.number().int().nonnegative() })
+  .passthrough();
+
+export const presetDeleteResultSchema = z
+  .object({ preset_id: z.string(), deleted: z.boolean() })
+  .passthrough();
+
+export const roleProfileSchema = z
+  .object({
+    code: z.string(),
+    name: z.string(),
+    description: z.string(),
+    weights: z.record(z.number()),
+    source: z.string(),
+    license: z.string(),
+    builtin: z.boolean(),
+  })
+  .passthrough();
+
+export const roleListResponseSchema = z
+  .object({ profiles: z.array(roleProfileSchema) })
+  .passthrough();
+
+export const roleScoreParamsSchema = z
+  .object({
+    playerUids: z.array(positiveIntSchema).min(1).max(6),
+    roleCode: z.string().min(1).max(64),
+    importId: importIdSchema.optional(),
+    weights: z.record(z.number().nonnegative()).optional(),
+  })
+  .strict()
+  .superRefine((value, ctx) => {
+    if (new Set(value.playerUids).size !== value.playerUids.length) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'playerUids must be unique' });
+    }
+  });
+
+export const roleScoreResultSchema = z
+  .object({
+    role: roleProfileSchema,
+    scores: z.array(
+      z
+        .object({
+          player_uid: z.number().int(),
+          name: z.string().nullable(),
+          role_code: z.string(),
+          score_0_20: z.number().nullable(),
+          score_0_100: z.number().nullable(),
+          coverage: z.number(),
+          contributions: z.array(scoreContributionSchema),
+          missing: z.array(z.string()),
+        })
+        .passthrough(),
+    ),
+    elapsed_ms: z.number().nonnegative(),
+  })
+  .passthrough();
+
+export function toRpcCompare(params: z.output<typeof comparisonParamsSchema>): Record<string, unknown> {
+  return compact({
+    player_uids: params.playerUids,
+    import_id: params.importId,
+    weights: params.weights,
+    role_profile: params.roleProfile,
+    include_ability: params.includeAbility,
+  });
+}
+
+export function toRpcPresetSave(params: z.output<typeof presetSaveParamsSchema>): Record<string, unknown> {
+  return compact({
+    preset_id: params.presetId,
+    name: params.name,
+    description: params.description,
+    player_uids: params.playerUids,
+    weights: params.weights,
+    role_profile: params.roleProfile ?? undefined,
+    save_import_id: params.saveImportId ?? undefined,
+  });
+}
+
+export function toRpcRoleScore(params: z.output<typeof roleScoreParamsSchema>): Record<string, unknown> {
+  return compact({
+    player_uids: params.playerUids,
+    role_code: params.roleCode,
+    import_id: params.importId,
+    weights: params.weights,
+  });
+}

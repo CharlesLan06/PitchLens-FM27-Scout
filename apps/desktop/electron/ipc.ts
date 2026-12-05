@@ -2,6 +2,9 @@ import { app, BrowserWindow, dialog, ipcMain, type IpcMainInvokeEvent } from 'el
 import path from 'node:path';
 import { z, ZodError } from 'zod';
 import {
+  comparisonParamsSchema,
+  comparisonPresetSchema,
+  comparisonResultSchema,
   datasetSummarySchema,
   exportParamsSchema,
   exportResultSchema,
@@ -10,18 +13,34 @@ import {
   playerGetParamsSchema,
   playerSearchParamsSchema,
   playerSearchResultSchema,
+  presetDeleteParamsSchema,
+  presetDeleteResultSchema,
+  presetListParamsSchema,
+  presetListResponseSchema,
+  presetSaveParamsSchema,
+  roleListResponseSchema,
+  roleScoreParamsSchema,
+  roleScoreResultSchema,
   saveImportSchema,
   saveListSchema,
+  toRpcCompare,
   toRpcExport,
+  toRpcPresetSave,
+  toRpcRoleScore,
   toRpcSearch,
 } from '../shared/ipc';
 import type {
+  ComparisonPreset,
+  ComparisonResult,
   DatasetSummary,
   ExportResult,
   IpcError,
   IpcResult,
   PlayerDetail,
   PlayerSearchResult,
+  PresetListResponse,
+  RoleListResponse,
+  RoleScoreResult,
   SaveImport,
   SaveListResponse,
 } from '../shared/types';
@@ -34,6 +53,12 @@ export const IPC_CHANNELS = {
   saveSummary: 'save:summary',
   playerSearch: 'player:search',
   playerGet: 'player:get',
+  playerCompare: 'player:compare',
+  presetSave: 'comparisonPreset:save',
+  presetList: 'comparisonPreset:list',
+  presetDelete: 'comparisonPreset:delete',
+  roleList: 'role:list',
+  roleScore: 'role:score',
   exportCsv: 'export:playersCsv',
   exportXlsx: 'export:playersXlsx',
   importProgress: 'save:importProgress',
@@ -42,6 +67,9 @@ export const IPC_CHANNELS = {
 const LIST_TIMEOUT = 60_000;
 const SEARCH_TIMEOUT = 60_000;
 const DETAIL_TIMEOUT = 30_000;
+const COMPARE_TIMEOUT = 60_000;
+const PRESET_TIMEOUT = 20_000;
+const ROLE_TIMEOUT = 60_000;
 const IMPORT_TIMEOUT = 30 * 60_000;
 const EXPORT_TIMEOUT = 5 * 60_000;
 
@@ -257,6 +285,94 @@ export function registerIpcHandlers(context: IpcContext): void {
       return parseResponse(playerDetailSchema, data, 'player.get');
     });
   });
+
+  ipcMain.handle(
+    IPC_CHANNELS.playerCompare,
+    (event, payload): Promise<IpcResult<ComparisonResult>> => {
+      assertTrusted(event);
+      return run('player.compare', async () => {
+        const params = parseRequest(comparisonParamsSchema, payload);
+        const data = await sidecar.request<unknown>('player.compare', toRpcCompare(params), {
+          timeoutMs: COMPARE_TIMEOUT,
+        });
+        return parseResponse(comparisonResultSchema, data, 'player.compare');
+      });
+    },
+  );
+
+  ipcMain.handle(
+    IPC_CHANNELS.presetSave,
+    (event, payload): Promise<IpcResult<ComparisonPreset>> => {
+      assertTrusted(event);
+      return run('comparison_preset.save', async () => {
+        const params = parseRequest(presetSaveParamsSchema, payload);
+        const data = await sidecar.request<unknown>(
+          'comparison_preset.save',
+          toRpcPresetSave(params),
+          { timeoutMs: PRESET_TIMEOUT },
+        );
+        return parseResponse(comparisonPresetSchema, data, 'comparison_preset.save');
+      });
+    },
+  );
+
+  ipcMain.handle(
+    IPC_CHANNELS.presetList,
+    (event, payload): Promise<IpcResult<PresetListResponse>> => {
+      assertTrusted(event);
+      return run('comparison_preset.list', async () => {
+        parseRequest(presetListParamsSchema, payload);
+        const data = await sidecar.request<unknown>('comparison_preset.list', {}, {
+          timeoutMs: PRESET_TIMEOUT,
+        });
+        return parseResponse(presetListResponseSchema, data, 'comparison_preset.list');
+      });
+    },
+  );
+
+  ipcMain.handle(
+    IPC_CHANNELS.presetDelete,
+    (event, payload): Promise<IpcResult<{ preset_id: string; deleted: boolean }>> => {
+      assertTrusted(event);
+      return run('comparison_preset.delete', async () => {
+        const params = parseRequest(presetDeleteParamsSchema, payload);
+        const data = await sidecar.request<unknown>(
+          'comparison_preset.delete',
+          { preset_id: params.presetId },
+          { timeoutMs: PRESET_TIMEOUT },
+        );
+        return parseResponse(presetDeleteResultSchema, data, 'comparison_preset.delete');
+      });
+    },
+  );
+
+  ipcMain.handle(
+    IPC_CHANNELS.roleList,
+    (event, payload): Promise<IpcResult<RoleListResponse>> => {
+      assertTrusted(event);
+      return run('role.list', async () => {
+        parseRequest(emptyParamsSchema, payload);
+        const data = await sidecar.request<unknown>('role.list', {}, {
+          timeoutMs: ROLE_TIMEOUT,
+        });
+        return parseResponse(roleListResponseSchema, data, 'role.list');
+      });
+    },
+  );
+
+  ipcMain.handle(
+    IPC_CHANNELS.roleScore,
+    (event, payload): Promise<IpcResult<RoleScoreResult>> => {
+      assertTrusted(event);
+      return run('role.score', async () => {
+        const params = parseRequest(roleScoreParamsSchema, payload);
+        const data = await sidecar.request<unknown>('role.score', toRpcRoleScore(params), {
+          timeoutMs: ROLE_TIMEOUT,
+        });
+        return parseResponse(roleScoreResultSchema, data, 'role.score');
+      });
+    },
+  );
 
   const exportHandler = (format: 'csv' | 'xlsx') =>
     async (event: IpcMainInvokeEvent, payload: unknown): Promise<IpcResult<ExportResult>> => {

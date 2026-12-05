@@ -246,6 +246,157 @@ export interface ImportProgress {
   percent: number;
 }
 
+// ---------------------------------------------------------------------------
+// player.compare
+// ---------------------------------------------------------------------------
+
+export interface ComparisonPlayerHead {
+  player_uid: number;
+  name: string | null;
+  age: number | null;
+  nation_label: string | null;
+  club_name: string | null;
+  primary_position: string | null;
+}
+
+export interface ComparisonMetricRow {
+  key: string;
+  label: string;
+  group: string;
+  unit: string;
+  values: Record<string, number | null>;
+  statuses: Record<string, FieldStatus>;
+  baseline_deltas: Record<string, number | null>;
+  spread: number | null;
+  leader_uids: number[];
+  low_uids: number[];
+}
+
+export interface ComparisonAbilityRow {
+  ca: FieldValue<number>;
+  pa: FieldValue<number>;
+  snapshot_quality: FieldStatus;
+}
+
+export interface WeightingInfo {
+  source: 'equal' | 'custom' | 'role_profile';
+  profile_code: string | null;
+  weights: Record<string, number>;
+}
+
+export interface ScoreContribution {
+  attribute: string;
+  weight: number;
+  value: number;
+  points: number;
+}
+
+export interface WeightedScore {
+  score_0_20: number | null;
+  score_0_100: number | null;
+  coverage: number;
+  contributions: ScoreContribution[];
+  missing: string[];
+}
+
+export interface ComparisonResult {
+  players: ComparisonPlayerHead[];
+  baseline_uid: number;
+  metrics: ComparisonMetricRow[];
+  ability: Record<string, ComparisonAbilityRow>;
+  weighting: WeightingInfo;
+  scores: Record<string, WeightedScore>;
+  missing_fields: Record<string, string[]>;
+  unverified_fields: Record<string, string[]>;
+  warnings: string[];
+  elapsed_ms: number;
+}
+
+export interface ComparisonParams {
+  playerUids: number[];
+  importId?: string;
+  weights?: Record<string, number>;
+  roleProfile?: string;
+  includeAbility?: boolean;
+}
+
+// ---------------------------------------------------------------------------
+// comparison presets
+// ---------------------------------------------------------------------------
+
+export interface ComparisonPreset {
+  id: string;
+  name: string;
+  description: string | null;
+  player_uids: number[];
+  weights: Record<string, number> | null;
+  role_profile: string | null;
+  save_import_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PresetListResponse {
+  presets: ComparisonPreset[];
+  count: number;
+}
+
+export interface PresetSaveParams {
+  presetId?: string;
+  name: string;
+  description?: string;
+  playerUids: number[];
+  weights?: Record<string, number>;
+  roleProfile?: string | null;
+  saveImportId?: string | null;
+}
+
+export interface PresetDeleteParams {
+  presetId: string;
+}
+
+// ---------------------------------------------------------------------------
+// role profiles
+// ---------------------------------------------------------------------------
+
+export interface RoleProfile {
+  code: string;
+  name: string;
+  description: string;
+  weights: Record<string, number>;
+  source: string;
+  license: string;
+  builtin: boolean;
+}
+
+export interface RoleListResponse {
+  profiles: RoleProfile[];
+}
+
+export interface PlayerRoleScore {
+  player_uid: number;
+  name: string | null;
+  role_code: string;
+  score_0_20: number | null;
+  score_0_100: number | null;
+  coverage: number;
+  contributions: ScoreContribution[];
+  missing: string[];
+}
+
+export interface RoleScoreResult {
+  role: RoleProfile;
+  scores: PlayerRoleScore[];
+  elapsed_ms: number;
+}
+
+export interface RoleScoreParams {
+  playerUids: number[];
+  roleCode: string;
+  importId?: string;
+  weights?: Record<string, number>;
+}
+
 export interface IpcError {
   code: string;
   message: string;
@@ -263,6 +414,16 @@ export interface PitchLensApi {
   player: {
     search(params: PlayerSearchParams): Promise<IpcResult<PlayerSearchResult>>;
     get(params: PlayerGetParams): Promise<IpcResult<PlayerDetail>>;
+    compare(params: ComparisonParams): Promise<IpcResult<ComparisonResult>>;
+  };
+  comparisonPreset: {
+    save(params: PresetSaveParams): Promise<IpcResult<ComparisonPreset>>;
+    list(): Promise<IpcResult<PresetListResponse>>;
+    delete(params: PresetDeleteParams): Promise<IpcResult<{ preset_id: string; deleted: boolean }>>;
+  };
+  role: {
+    list(): Promise<IpcResult<RoleListResponse>>;
+    score(params: RoleScoreParams): Promise<IpcResult<RoleScoreResult>>;
   };
   export: {
     playersCsv(params: ExportParams): Promise<IpcResult<ExportResult>>;

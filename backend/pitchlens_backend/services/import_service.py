@@ -129,6 +129,10 @@ class _ImportState:
     memory: MemoryStats | None = None
     # (nation_id, database_id) pairs, used to write per-nation name evidence.
     nations: list[tuple[int, int | None]] = field(default_factory=list)
+    # Nations that actually have at least one player in this save.  Unmapped
+    # nations outside this set are historical entries -> not_applicable evidence
+    # instead of a fake data gap.
+    nations_with_players: set[int] = field(default_factory=set)
 
 
 class ImportService:
@@ -571,6 +575,8 @@ class ImportService:
                     f"player {uid!r} violates the data contract: {exc.errors()[:3]}",
                 ) from exc
 
+            if player.nation is not None:
+                state.nations_with_players.add(player.nation.nation_id)
             player_rows.append(
                 {
                     "player_uid": player.player_uid,
@@ -707,7 +713,11 @@ class ImportService:
         Shares the exact builder used by the desktop demo seed; only called when
         a name map is configured (bundled by default).
         """
-        return nation_name_quality_rows(state.nations, self._nation_names)  # type: ignore[arg-type]
+        return nation_name_quality_rows(
+            state.nations,
+            self._nation_names,  # type: ignore[arg-type]
+            nations_with_players=state.nations_with_players,
+        )
 
     # -- phase: failure ----------------------------------------------------
 

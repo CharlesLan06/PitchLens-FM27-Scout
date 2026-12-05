@@ -143,6 +143,7 @@ def quality_rows(
     *,
     verified_ability: bool,
     resolver: NationNameResolver,
+    players: list[dict[str, Any]],
 ) -> tuple[list[FieldQuality], dict[str, int]]:
     rows: list[FieldQuality] = []
 
@@ -199,7 +200,11 @@ def quality_rows(
     # mapping helper, so replace the adapter's aggregate row exactly once.
     add("nation", "*", "nation_id", "unconfirmed")
     add("nation", "*", "database_id", "unconfirmed")
-    for row in nation_name_quality_rows(list(NATIONS.items()), resolver):
+    for row in nation_name_quality_rows(
+        list(NATIONS.items()),
+        resolver,
+        nations_with_players={player["nation_id"] for player in players},
+    ):
         rows.append(
             FieldQuality(
                 save_import_id=import_id,
@@ -234,6 +239,7 @@ def insert_import(
         import_id,
         verified_ability=known_build,
         resolver=resolver,
+        players=players,
     )
     timings = {
         "copy_ms": 180,

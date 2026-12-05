@@ -444,6 +444,11 @@ class PresetSaveParams(StrictModel):
     description: str | None = Field(default=None, max_length=2000)
     player_uids: list[int] = Field(min_length=2, max_length=6)
     weights: dict[str, float] | None = None
+    # Optional restore context (Task 3B.3): the role profile used for scoring
+    # and the save import the listed players were picked from.  Both are
+    # additive optional fields, so the existing callers stay valid.
+    role_profile: str | None = Field(default=None, max_length=64)
+    save_import_id: str | None = Field(default=None, max_length=64)
 
     @field_validator("player_uids")
     @classmethod
@@ -476,6 +481,8 @@ class ComparisonPresetView(StrictModel):
     description: str | None = None
     player_uids: list[int]
     weights: dict[str, float] | None = None
+    role_profile: str | None = None
+    save_import_id: str | None = None
     created_at: datetime
     updated_at: datetime
 

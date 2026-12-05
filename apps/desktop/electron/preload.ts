@@ -1,5 +1,8 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron';
 import type {
+  ComparisonParams,
+  ComparisonPreset,
+  ComparisonResult,
   DatasetSummary,
   ExportParams,
   ExportResult,
@@ -10,6 +13,12 @@ import type {
   PlayerSearchParams,
   PlayerSearchResult,
   PitchLensApi,
+  PresetDeleteParams,
+  PresetListResponse,
+  PresetSaveParams,
+  RoleListResponse,
+  RoleScoreParams,
+  RoleScoreResult,
   SaveImport,
   SaveListResponse,
 } from '../shared/types';
@@ -20,6 +29,12 @@ const CHANNELS = {
   saveSummary: 'save:summary',
   playerSearch: 'player:search',
   playerGet: 'player:get',
+  playerCompare: 'player:compare',
+  presetSave: 'comparisonPreset:save',
+  presetList: 'comparisonPreset:list',
+  presetDelete: 'comparisonPreset:delete',
+  roleList: 'role:list',
+  roleScore: 'role:score',
   exportCsv: 'export:playersCsv',
   exportXlsx: 'export:playersXlsx',
   importProgress: 'save:importProgress',
@@ -58,6 +73,18 @@ const api: PitchLensApi = {
     search: (params: PlayerSearchParams) =>
       invoke<PlayerSearchResult>(CHANNELS.playerSearch, params),
     get: (params: PlayerGetParams) => invoke<PlayerDetail>(CHANNELS.playerGet, params),
+    compare: (params: ComparisonParams) =>
+      invoke<ComparisonResult>(CHANNELS.playerCompare, params),
+  },
+  comparisonPreset: {
+    save: (params: PresetSaveParams) => invoke<ComparisonPreset>(CHANNELS.presetSave, params),
+    list: () => invoke<PresetListResponse>(CHANNELS.presetList, {}),
+    delete: (params: PresetDeleteParams) =>
+      invoke<{ preset_id: string; deleted: boolean }>(CHANNELS.presetDelete, params),
+  },
+  role: {
+    list: () => invoke<RoleListResponse>(CHANNELS.roleList, {}),
+    score: (params: RoleScoreParams) => invoke<RoleScoreResult>(CHANNELS.roleScore, params),
   },
   export: {
     playersCsv: (params: ExportParams) => invoke<ExportResult>(CHANNELS.exportCsv, params),

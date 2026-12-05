@@ -415,13 +415,24 @@ export function SaveImportPage({
                   );
                 })}
               </div>
-              <div className="mt-3 flex items-start gap-2 rounded-lg bg-[#0a111a] p-2.5 text-[10px] leading-4 text-faint">
+              <div
+                className="mt-3 flex items-start gap-2 rounded-lg bg-[#0a111a] p-2.5 text-[10px] leading-4 text-faint"
+                data-testid="nation-aggregate-note"
+              >
                 <InfoIcon size={13} className="mt-0.5 shrink-0" />
                 <span>
                   这里只统计 <span className="font-mono">entity_uid=&apos;*&apos;</span> 的注册字段行：
                   球员 70 + 俱乐部 13 + 国家队聚合 3。nation.name 的 251 条逐国家行属于
-                  “实体×字段”口径，不计入本组数字。加载映射后，nation.name 聚合行会从
-                  missing 变为 unconfirmed（仍有未映射国家），所以 missing 少 1、unconfirmed 多 1。
+                  “实体×字段”口径，不计入本组数字。
+                  <br />
+                  <span className="text-muted">
+                    nation.name 为聚合字段：只看“适用国家”（存档中至少引用 1 名球员的国家）是否全部有名字。
+                    本存档 251 个国家条目中 229 个有名字；其余 22 个为历史/停用国家条目
+                    （<span className="font-mono">not_applicable</span>，存档中无任何球员），不参与聚合判定。
+                    因此聚合行判为 <span className="font-mono">verified</span>（229/229 适用国家有名字）。
+                    若 229 个适用国家中仍有缺名，聚合行才是 <span className="font-mono">unconfirmed</span>；
+                    只有当 251 个条目全部有名字时，才谈得上 251/251。
+                  </span>
                 </span>
               </div>
 

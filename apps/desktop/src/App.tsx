@@ -14,10 +14,12 @@ import { ErrorPanel, Notice, Spinner } from './components/ui';
 import { SaveImportPage } from './pages/SaveImportPage';
 import { PlayerDatabasePage } from './pages/PlayerDatabasePage';
 import { PlayerProfilePage } from './pages/PlayerProfilePage';
+import { ComparisonPage } from './pages/ComparisonPage';
 
 type View =
   | { kind: 'import' }
   | { kind: 'database' }
+  | { kind: 'compare' }
   | { kind: 'profile'; playerUid: number };
 
 function BrandMark() {
@@ -205,6 +207,25 @@ export default function App() {
               {activeImport ? formatNumber(activeImport.counts.players) : '—'}
             </span>
           </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (!navDatabaseDisabled) setView({ kind: 'compare' });
+            }}
+            disabled={navDatabaseDisabled}
+            data-testid="nav-compare"
+            className={`mb-1 flex w-full items-center gap-2.5 rounded-lg border px-2.5 py-2 text-left text-[12px] font-semibold transition disabled:opacity-40 ${
+              view.kind === 'compare'
+                ? 'border-emerald-400/20 bg-emerald-400/[0.08] text-emerald-200'
+                : 'border-transparent text-muted hover:bg-surface-2 hover:text-ink'
+            }`}
+          >
+            <TrophyIcon size={16} />
+            球员比较
+            <span className="ml-auto rounded bg-emerald-400/10 px-1 py-0.5 font-mono text-[8px] text-emerald-300">
+              new
+            </span>
+          </button>
         </nav>
 
         <div className="mx-3 mt-5 rounded-xl border border-line-soft bg-[#0c131d] p-3">
@@ -254,8 +275,8 @@ export default function App() {
             </p>
           </div>
           <div className="flex items-center justify-between px-1 text-[9px] text-faint">
-            <span>v0.3.0 · Task 3A</span>
-            <span className="font-mono">19 RPC</span>
+            <span>v0.4.0 · Task 3B</span>
+            <span className="font-mono">25 RPC</span>
           </div>
         </div>
       </aside>
@@ -270,7 +291,9 @@ export default function App() {
                 ? '导入存档'
                 : view.kind === 'database'
                   ? '球员库'
-                  : '球员详情'}
+                  : view.kind === 'compare'
+                    ? '球员比较'
+                    : '球员详情'}
             </span>
             {view.kind === 'profile' ? (
               <>
@@ -382,6 +405,13 @@ export default function App() {
                 importId={activeImport.id}
                 playerUid={view.playerUid}
                 onBack={() => setView({ kind: 'database' })}
+              />
+            ) : view.kind === 'compare' && activeImport ? (
+              <ComparisonPage
+                key={`compare-${activeImport.id}`}
+                importId={activeImport.id}
+                importStatus={activeImport.status}
+                onOpenPlayer={openPlayer}
               />
             ) : (
               <div className="pt-10">

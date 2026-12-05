@@ -301,9 +301,14 @@
 **决策**
 
 - fmsave 不读游戏安装目录的国家名；导入时由 `NationNameResolver` 读取
-  `nation_database_id,name` CSV（模板 `docs/nation_name_map.csv`，含本存档全部 251 个 id）。
-- 命中：写 `name`，`field_quality=verified`，note `source: external_map`；未命中：留空，
-  `unconfirmed`，note `source: external_map, missing in map`；未提供映射：保持 `missing`。
+  `nation_database_id,name` CSV（单一来源 `backend/pitchlens_backend/resources/nation_name_map.csv`，
+  含本存档全部 251 个 id；`docs/nation_name_map.md` 为说明，不再保留 CSV 副本）。
+- 命中：写 `name`，`field_quality=verified`，note `source: external_map`；未命中但该国家有球员：
+  留空，`unconfirmed`，note `source: external_map, missing in map`；未命中且无球员：留空，
+  `not_applicable`，note `historical/deprecated entry; no players in save; ignored`（不参与聚合）；
+  未提供映射：保持 `missing`。
+- 聚合行 `entity_uid='*'`：全部适用国家（有球员引用）都有名字时为 `verified`，
+  否则 `unconfirmed`；历史条目数写进 note。
 
 **理由**
 

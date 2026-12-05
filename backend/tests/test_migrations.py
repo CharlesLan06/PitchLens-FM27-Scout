@@ -38,8 +38,13 @@ def test_upgrade_builds_schema_and_indexes(tmp_path: Path, monkeypatch):
         }
         assert EXPECTED_TABLES <= tables
         assert connection.execute("select version_num from schema_migrations").fetchone() == (
-            "9c1f2a7b4d10",
+            "b7d2e5f9c1a4",
         )
+
+        preset_columns = {
+            row[1] for row in connection.execute("pragma table_info('comparison_presets')")
+        }
+        assert {"role_profile", "save_import_id"} <= preset_columns
 
         snapshot_indexes = {
             row[1]

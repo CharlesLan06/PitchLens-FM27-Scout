@@ -462,7 +462,9 @@ JSON 字典构造。删除索引不会把总耗时拉回 86 s，因此不采纳�
 42,347 球员 / 25,898 俱乐部 / 251 国家；字段质量聚合 verified 59 / unconfirmed 25 / missing 1 /
 not_applicable 1（本节测量时国家名尚未补全映射，因此 name 为空、状态 unconfirmed）。
 
-2026-12-05 为落地 `nation.name` 外部映射，用同一存档加 `--nation-map docs/nation_name_map.csv` 重新导入，
+2026-12-05 为落地 `nation.name` 外部映射，用同一存档加 `--nation-map docs/nation_name_map.csv` 重新导入
+（该 CSV 当次位于 `docs/`；随后已收敛为单一来源 `backend/pitchlens_backend/resources/nation_name_map.csv`，
+`docs` 下副本删除，见 `docs/nation_name_map.md`），
 导入 id 变为 `b4146b03-2019-4eb3-bd6d-737b21f7bf82`，`nations.name` 227/251。下表性能数字是在映射前同一
 数据集上测得：球员/俱乐部/国家规模、索引与查询路径均未变化（仅国家名标签补全，另 `nation_name` 增加
 `#<nation_id>` 占位筛选），故未重跑表格。

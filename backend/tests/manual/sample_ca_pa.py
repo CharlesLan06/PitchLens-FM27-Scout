@@ -547,7 +547,7 @@ def _write_markdown(
 
 - **PA 限制**：本批次全部为 `unknown`，可能包含随机 PA 球员。**若 PA 不匹配但 CA 匹配，不能直接判定
   fmsave 读取错误**；只有用户能在游戏内确认“固定 PA”的样本，才能用于 PA 一致率。
-- 国籍名未映射：本批次全部输出 `#<nation_id>`，备注 `nation_name_missing`（映射表 `docs/nation_name_map.csv` 尚未补全）。
+- 国籍名未映射：本批次全部输出 `#<nation_id>`，备注 `nation_name_missing`（映射表当时尚未补全；现唯一来源为 `backend/pitchlens_backend/resources/nation_name_map.csv`）。
 
 ## 5. 20 人对照表
 
