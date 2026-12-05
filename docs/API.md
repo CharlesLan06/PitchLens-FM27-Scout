@@ -1,10 +1,10 @@
-# PitchLens RPC API
+﻿# PitchLens RPC API
 
 PitchLens 的桌面进程（Electron main）与 Python sidecar 之间使用 **stdio + NDJSON** 通信：
 一行一个 JSON 对象，stdout 只承载协议消息，日志全部写入 stderr。完整实现契约见
 [`docs/rpc_contract.md`](rpc_contract.md)；本文件是面向使用者的方法清单与调用示例。
 
-- 版本：PitchLens v1.0.0-rc1（RPC 契约 Task 2B，未做破坏性变更）
+- 版本：PitchLens v1.0.0-rc2（RPC 契约 Task 2B，未做破坏性变更）
 - 入口：`pitchlens-rpc --db <path> [--export-dir DIR] [--workers N]`
 - 默认数据库：`%PITCHLENS_DB%`，未设置时为当前目录 `pitchlens.db`
 - 最大并发：线程池（默认 4；桌面应用以 `--workers 2` 启动）

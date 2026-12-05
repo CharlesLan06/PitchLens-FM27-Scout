@@ -548,3 +548,61 @@ chip / toast 等）。`index.css` 的 `.card/.btn/.input/.chip/.skeleton` 全部
 - 新增 `tests/e2e/visual-states.spec.ts`（mock）：11 档图例与顺序色阶切换、缺失统计行（"绝不按 0"）、
   关键词空态文案、错误摘要剥离堆栈与路径。Mock 21 passed、Real 3 passed、backend 130 passed。
 - 3C.7 未做：不引入新 UI 框架、不替换 ECharts、不做路由拆分、不改比较/评分算法、不改数据模型。
+
+## 17. 打包态 stdio 编码缺陷与中文路径修复（v1.0.0-rc2，2026-12-05）
+
+### 17.1 现象与根因
+
+安装版导入 `D:\Football Manager\Lan Charles-阿斯顿维拉.fm` 失败，UI 显示：
+
+```text
+invalid params: path: Input should be a valid string, unable to parse raw data as a unicode string
+```
+
+根因不是 Electron 或对话框，而是 Python sidecar 的文本流：
+
+- 修复前 `rpc/server.py` 用 `for line in sys.stdin` 读取 NDJSON，完全依赖文本流默认编码；
+  协议输出端 `serve()` 曾单独把 stdout reconfigure 为 `utf-8/replace`，所以 stdout 协议本身
+  是 UTF-8，真正坏掉的是 **stdin**（以及未配置的 stderr 日志）。
+- PyInstaller 6.16.0 的 Windows 进程在 stdout 为管道时使用 `gbk/surrogateescape`：
+  `sys.stdin.gbk/surrogateescape`、`sys.stdout.gbk/surrogateescape`、
+  `sys.stderr.gbk/backslashreplace`，`sys.flags.utf8_mode=0`，preferred encoding `cp936`。
+- 该 bootloader 实测**忽略** `PYTHONIOENCODING=utf-8`、`PYTHONUTF8=1`、
+  `PYTHONLEGACYWINDOWSSTDIO=1`；开发态 `python -m pitchlens_backend.rpc` 默认同样是 gbk，
+  只是 Electron 开发脚本设置了 `PYTHONIOENCODING=utf-8` 才未暴露。因此这是代码依赖平台默认编码
+  的缺陷，打包只是让它变得必现。
+- gbk/surrogateescape 把 UTF-8 字节解成孤立代理字符，Pydantic v2 报
+  `string_unicode: unable to parse raw data as a unicode string`，路径校验失败。
+
+### 17.2 修复（不改 RPC 方法签名、不改业务逻辑）
+
+- `backend/pitchlens_backend/rpc/server.py`：
+  - 启动时 `_configure_stdio()` 将 stdin/stdout 设为 `utf-8/strict`、stderr 设为
+    `utf-8/replace`，并记录实际值：`stdio encodings stdin=... stdout=... stderr=...`；
+  - NDJSON 读取改为 `sys.stdin.buffer.readline()` + `decode("utf-8")`，不再依赖文本流；
+    非法 UTF-8 帧返回 `invalid_request` + 中文提示并继续服务；
+  - 写入改为整行 `encode("utf-8")` 后写 `sys.stdout.buffer` 并 flush；
+  - 测试注入 `StringIO` 时保留文本回退路径。
+- `backend/pitchlens_backend/schemas/rpc.py`：`SaveImportParams.path/nation_map` 的前置校验
+  接受 UTF-8 bytes（兼容旧客户端），字符串先试 `encode("utf-8")`；失败返回
+  `存档路径包含无法识别的字符，请将存档复制到英文路径后重试`，不使用 `errors="ignore"`。
+- `apps/desktop/electron/sidecar.ts`：stdin 显式写 `Buffer.from(line + "\n", "utf8")`；
+  stdout/stderr 已显式 `setEncoding("utf8")`（保留并加注释）。
+
+### 17.3 验证
+
+- 冻结 sidecar 启动日志：`stdio encodings stdin=utf-8/strict stdout=utf-8/strict stderr=utf-8/replace`。
+- 冻结 sidecar + 二进制管道一次导入四种路径全部成功：`save.fm`、
+  `测试存档.fm`、`Lan Charles-阿斯顿维拉.fm`、`测试 目录\Lan Charles-阿斯顿维拉.fm`；
+  同一内容按 hash 去重，指向同一 import 行。
+- 开发态模块入口在 `PYTHONIOENCODING=gbk` 下导入 `D:\pitchlens-test\测试存档.fm` 成功。
+- 缺文件的中文路径返回 `not_found`（消息含原路径），不再出现 Pydantic 英文错误。
+- 原始存档 `D:\Football Manager\Lan Charles-阿斯顿维拉.fm`（122,947,478 B）只读导入成功，
+  36.4 s，42,585 球员；它比 `tmp_saves` 的副本（117,663,796 B，42,347 球员）新，
+  两者 hash 不同，因此数量不同是预期结果，不是回归。
+
+### 17.4 测试与发布
+
+- 新增 `backend/tests/test_stdio_encoding.py`：模拟 gbk TextIOWrapper 包裹二进制管道，
+  覆盖四种中文/空格路径、非法 UTF-8 帧、bytes/孤立代理字符校验、GBK 环境下的模块入口。
+- 版本升级为 `1.0.0-rc2`（rc1 安装包含此缺陷，未通过发布验收）。

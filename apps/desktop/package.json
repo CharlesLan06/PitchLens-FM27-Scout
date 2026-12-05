@@ -1,6 +1,6 @@
 {
   "name": "pitchlens-desktop",
-  "version": "1.0.0-rc1",
+  "version": "1.0.0-rc2",
   "private": true,
   "description": "PitchLens desktop shell (Electron + React + Python sidecar)",
   "author": "PitchLens Contributors",

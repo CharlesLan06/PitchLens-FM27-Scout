@@ -161,8 +161,13 @@ backend\.venv\Scripts\python.exe scripts\verify-sidecar.py
 ```
 
 等价于 `pnpm build:sidecar && pnpm build && electron-builder --win nsis --x64`。
-产物：`apps/desktop/release/PitchLens-Setup-1.0.0-rc1-x64.exe`，并写
-`release-report.json`（大小、SHA256、解包体积）。
+默认产物：`apps/desktop/release/PitchLens-Setup-1.0.0-rc2-x64.exe`，并写
+`release-report.json`（大小、SHA256、解包体积）。若默认目录被占用（例如旧 `app.asar`
+仍被系统索引锁定），可输出到新目录：
+
+```powershell
+.\scripts\build-installer.ps1 -SkipSidecar -OutputDir release-rc2
+```
 
 网络受限时可使用镜像（不改变仓库配置）：
 

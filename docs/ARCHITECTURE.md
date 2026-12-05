@@ -280,7 +280,12 @@ Renderer 发起导出（当前筛选 / 比较集合）
 
 - stdout 每一行必须是一个完整 JSON-RPC 消息；不得输出 banner、版本号、进度条、print 调试或第三方库日志。
 - 所有日志写 stderr；同时可按配置写入轮转日志文件。日志不得包含原始存档内容、完整路径或球员隐私信息。
-- Python 启动时立即把 `sys.stdout` 配置为 UTF-8、无 BOM；任何库若可能写 stdout，必须重定向到 stderr。
+- stdio 通信**必须显式使用 UTF-8 编码**：禁止依赖 `sys.stdin.encoding`、`sys.stdout.encoding`
+  或平台默认 locale。读取用 `sys.stdin.buffer.readline()` + `decode("utf-8")`，写入用
+  `sys.stdout.buffer.write(...encode("utf-8"))` 并 flush；适用所有平台。PyInstaller 打包后的
+  Windows 进程即使设置 `PYTHONIOENCODING`/`PYTHONUTF8` 也可能仍是 `gbk/surrogateescape`，
+  不能把环境变量当作保证（见 `docs/DEVIATIONS.md` §17）。
+- 协议帧解码失败必须返回明确的 `invalid_request` 中文错误，不得静默丢弃字符或回显 traceback。
 - Electron main 持续消费 stderr，避免管道写满导致 sidecar 阻塞。
 - 协议解析失败的帧要记录关联 ID 和错误类别，但不能把畸形内容原样回显给 UI。
 

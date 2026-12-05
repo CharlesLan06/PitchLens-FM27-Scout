@@ -18,17 +18,17 @@ export default defineConfig({
     {
       name: 'mock',
       grepInvert: /@real/,
-      testIgnore: /packaged\.spec\.ts/,
+      testIgnore: /packaged.*\.spec\.ts/,
     },
     {
       name: 'real',
       grep: /@real/,
       timeout: 600_000,
-      testIgnore: /packaged\.spec\.ts/,
+      testIgnore: /packaged.*\.spec\.ts/,
     },
     {
       name: 'packaged',
-      testMatch: /packaged\.spec\.ts/,
+      testMatch: /packaged.*\.spec\.ts/,
       timeout: 900_000,
     },
     {

@@ -603,3 +603,76 @@ pnpm exec playwright test --project=packaged
 - `pytest -q`：130 passed（含真实数据 perf/验收用例）；
 - Playwright mock：21 passed；real：3 passed；
 - 安装包构建不改变 RPC 逻辑，仅新增打包入口与资源收集。
+
+---
+
+## 17. v1.0.0-rc2：中文路径编码修复与重新打包验收（2026-12-05）
+
+rc1 安装版导入 `D:\Football Manager\Lan Charles-阿斯顿维拉.fm` 失败：
+`invalid params: path: Input should be a valid string, unable to parse raw data as a unicode string`。
+根因是 PyInstaller 运行时把 stdio 暴露为 `gbk/surrogateescape`，sidecar 却按文本流默认编码读取
+NDJSON；详见 [`DEVIATIONS.md`](DEVIATIONS.md) §17。
+
+### 17.1 诊断实测
+
+| 场景 | stdin / stdout / stderr | 说明 |
+| --- | --- | --- |
+| 冻结 exe（修复前，无 env） | `gbk/surrogateescape` / `gbk/surrogateescape` / `gbk/backslashreplace` | `utf8_mode=0`，preferred `cp936` |
+| 冻结 exe + `PYTHONIOENCODING=utf-8` | 仍为 gbk | bootloader 忽略该变量 |
+| 冻结 exe + `PYTHONUTF8=1` / `PYTHONLEGACYWINDOWSSTDIO=1` | 仍为 gbk | 同上 |
+| 开发态默认 | `gbk/surrogateescape` | 与冻结态相同；Electron dev 脚本设置 UTF-8 才未暴露 |
+| 开发态 + `PYTHONIOENCODING=utf-8` | `utf-8/strict` | CPython 文本流遵守该变量 |
+| 冻结 exe（修复后） | `utf-8/strict` / `utf-8/strict` / `utf-8/replace` | 启动日志 `stdio encodings ...` |
+
+修复前用一个 GBK 编码的 JSON 行可成功导入中文路径、UTF-8 行反而触发 Pydantic 错误，
+与“按 cp936 解码 UTF-8 字节产生孤立代理字符”一致。
+
+> 表中为通用冻结进程的初始值。sidecar 的 `serve()` 在修复前已单独把 **stdout**
+> reconfigure 为 `utf-8/replace`（协议输出未坏），但 **stdin 从未 reconfigure**，
+> stderr 也未配置；因此根因是 stdin 解码，而不是 stdout 写入。
+
+### 17.2 冻结 sidecar 路径回归（二进制管道）
+
+| 输入路径 | 结果 |
+| --- | --- |
+| `D:\pitchlens-test\save.fm` | 成功 |
+| `D:\pitchlens-test\测试存档.fm` | 成功 |
+| `D:\pitchlens-test\Lan Charles-阿斯顿维拉.fm` | 成功 |
+| `D:\pitchlens-test\测试 目录\Lan Charles-阿斯顿维拉.fm` | 成功 |
+| 不存在的 `D:\pitchlens-test\不存在.fm` | `not_found`，消息保留中文原路径 |
+| `D:\Football Manager\Lan Charles-阿斯顿维拉.fm`（原文件只读） | 成功，36.4 s，42,585 球员 |
+
+同一内容按 SHA-256 幂等去重，四条副本路径都指向同一个 import 行。
+另用 `PYTHONIOENCODING=gbk` 启动开发态 `python -m pitchlens_backend.rpc`，UTF-8 输入同样成功。
+
+### 17.3 安装版验收（rc2）
+
+产物：`apps/desktop/release-rc2/PitchLens-Setup-1.0.0-rc2-x64.exe`
+**141,833,591 B（135.26 MiB）**，SHA256
+`eae53022f5e2794bd7870fc10d41a099c5efabd8da00f81bdc62443656ed8938`。
+静默安装：`/S /D=E:\pitchlens-test`，退出码 0。
+
+测试方式：直接启动 `E:\pitchlens-test\PitchLens.exe`，`PATH` 仅 `System32`，
+全新 userData；命令：
+
+```powershell
+$env:PITCHLENS_PACKAGED_EXE='E:\pitchlens-test\PitchLens.exe'
+pnpm exec playwright test --project=packaged
+```
+
+| 用例 | 结果 |
+| --- | --- |
+| `packaged-encoding.spec.ts` | **passed**；首次启动 1,628 ms；原路径只读导入 37.7 s → 42,585 球员 / 25,898 俱乐部 / 337 行证据；中文目录副本 34.2 s → 42,347 球员；229/251 国籍；注册口径 62/23/0/1；原存档 SHA256 前后均为 `530a92e7…f035d80f`，大小 122,947,478 B 未变 |
+| `packaged.spec.ts` | **passed**；首次启动 581 ms，重启 690 ms；导入副本 → 42,347 人；国籍 `Norway`；52 项属性 + CA/PA verified；2 人雷达/热力图 + 11 档图例；保存方案 → 重启加载；导出 CSV 42,347 行 / 9,533,855 B；关闭后 sidecar 消失 |
+| 合计 | **2 passed（2.3 min）** |
+
+原始存档比 `tmp_saves` 副本新（122,947,478 B / game date 2027-10-24 vs 117,663,796 B /
+2027-09-23），因此 42,585 与 42,347 的差异是数据差异，不是回归。
+
+### 17.4 回归
+
+- `pytest -q`：**134 passed**（新增 `test_stdio_encoding.py` 4 项）；
+- Playwright mock：**21 passed**；real：**3 passed**；
+- 安装包 `win-unpacked` 扫描：不含 `docs/`、`screenshots`、`backend/var`、`backend/tests`、
+  `real.db`、`demo-desktop.db`、`tmp_saves`、`.fm`、开发 `node_modules`；
+  `app.asar` 仅 `dist/**` + `package.json`；`nation_name_map.csv` 安装后可读。

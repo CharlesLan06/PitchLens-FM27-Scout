@@ -1,6 +1,23 @@
 # Changelog
 
-本项目遵循语义化版本；v1.0.0-rc1 为发布候选。
+本项目遵循语义化版本；v1.0.0-rc2 为发布候选（rc1 因打包态编码缺陷未通过验收）。
+
+## [1.0.0-rc2] - 2026-12-05
+
+### 修复
+
+- **打包态中文/空格路径导入失败**：sidecar 的 NDJSON 读写不再依赖
+  `sys.stdin.encoding` / `sys.stdout.encoding` 或平台 locale，改为显式 UTF-8 二进制缓冲区；
+  启动时把 stdio 重配为 `utf-8`。修复 `unable to parse raw data as a unicode string`，
+  支持中文文件名、中文目录与空格路径（见 `docs/DEVIATIONS.md` §17）。
+- 非法 UTF-8 帧与无法解码的路径返回明确中文错误
+  `存档路径包含无法识别的字符，请将存档复制到英文路径后重试`，不崩溃、不回显 traceback。
+
+### 测试
+
+- 新增 `backend/tests/test_stdio_encoding.py`（模拟 gbk/surrogateescape 管道）。
+- 安装版验收补充原路径与中文副本导入、原存档 SHA256 不变检查。
+- 文档补充 sidecar stdio 硬约束、中文路径支持说明与故障排查指引。
 
 ## [1.0.0-rc1] - 2026-12-05
 

@@ -112,6 +112,8 @@ export class SidecarClient {
       }
 
       this.child = child;
+      // The NDJSON protocol is UTF-8 on every platform; decode explicitly
+      // instead of relying on the default encoding of the pipe.
       child.stdout.setEncoding('utf8');
       child.stderr.setEncoding('utf8');
 
@@ -208,8 +210,8 @@ export class SidecarClient {
         onProgress: options.onProgress,
       });
 
-      const frame = `${JSON.stringify({ id, method, params })}\n`;
-      child.stdin.write(frame, 'utf8', (error) => {
+      const frame = Buffer.from(`${JSON.stringify({ id, method, params })}\n`, 'utf8');
+      child.stdin.write(frame, (error) => {
         if (!error) return;
         const pending = this.pending.get(id);
         if (!pending) return;

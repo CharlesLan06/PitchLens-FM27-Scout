@@ -5,17 +5,18 @@
 .DESCRIPTION
     Builds the PyInstaller sidecar, bundles the Electron app with Vite/esbuild,
     then packages everything with electron-builder (NSIS, assisted installer).
-    Writes release/release-report.json with sizes and the installer SHA256.
+    Writes <OutputDir>/release-report.json with sizes and the installer SHA256.
 #>
 [CmdletBinding()]
 param(
-    [switch]$SkipSidecar
+    [switch]$SkipSidecar,
+    [string]$OutputDir = 'release'
 )
 
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
 $desktop = Join-Path $repo 'apps\desktop'
-$release = Join-Path $desktop 'release'
+$release = if ([System.IO.Path]::IsPathRooted($OutputDir)) { $OutputDir } else { Join-Path $desktop $OutputDir }
 
 if (-not $SkipSidecar) {
     & (Join-Path $PSScriptRoot 'build-sidecar.ps1')
@@ -27,7 +28,7 @@ try {
     & pnpm build
     if ($LASTEXITCODE -ne 0) { throw "pnpm build failed with code $LASTEXITCODE" }
 
-    & pnpm exec electron-builder --win nsis --x64
+    & pnpm exec electron-builder --win nsis --x64 "--config.directories.output=$release"
     if ($LASTEXITCODE -ne 0) { throw "electron-builder failed with code $LASTEXITCODE" }
 } finally {
     Pop-Location

@@ -39,6 +39,10 @@ SORT_FIELDS = (
 )
 MAX_PAGE_SIZE = 200
 
+# Shared by the RPC transport and request validation: the wording is shown to
+# the user verbatim and must never leak a traceback or silently drop characters.
+PATH_DECODE_ERROR = "存档路径包含无法识别的字符，请将存档复制到英文路径后重试"
+
 
 class RpcErrorCode(str):
     """Stable error codes used by the RPC failure envelope.
@@ -119,6 +123,27 @@ class SaveSummaryParams(StrictModel):
 class SaveImportParams(StrictModel):
     path: str = Field(min_length=1, max_length=4096)
     nation_map: str | None = Field(default=None, max_length=4096)
+
+    @field_validator("path", "nation_map", mode="before")
+    @classmethod
+    def _decode_path_bytes(cls, value: object) -> object:
+        """Accept UTF-8 bytes (older clients) but never lossy-decode.
+
+        ``sys.stdin`` in a frozen Windows build can hand back bytes or a string
+        with lone surrogates when the locale is cp936; both are rejected here
+        with an actionable Chinese message instead of Pydantic's English one.
+        """
+        if isinstance(value, bytes):
+            try:
+                return value.decode("utf-8")
+            except UnicodeDecodeError as exc:
+                raise ValueError(PATH_DECODE_ERROR) from exc
+        if isinstance(value, str):
+            try:
+                value.encode("utf-8")
+            except UnicodeEncodeError as exc:
+                raise ValueError(PATH_DECODE_ERROR) from exc
+        return value
 
 
 # ---------------------------------------------------------------------------
