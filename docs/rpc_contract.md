@@ -109,6 +109,7 @@ pitchlens --db pitchlens.db rpc-serve
 ## 6. 字段级三态（`player.get`）
 
 - 返回 `attributes/ability/positions` 中每个字段为 `{value, status, note}`，`status ∈ {verified, unconfirmed, missing, not_applicable}`。
+- `attributes_json` 在库内按 5 个属性组分组存储；`player.get` / `player.compare` 在读取时统一扁平化为 52 个裸属性名（扁平输入也兼容），响应中不出现分组嵌套。
 - 52 项属性按字段级证据返回：Task 2A 在导入时写入的 `attributes.*` 聚合证据为 `verified`，因此属性为 `verified`。
 - CA/PA 为字段级状态：默认 `unconfirmed`；在 `game=FM27` 且 `build=27.1.1+2511875` 上，经 17/20 人工对拍并由用户批准升级为 `verified`（PL-DEC-025）。其他 build 不继承；**不因 snapshot 整体未 verified 而把属性降级**（快照级状态只在 `data_quality.snapshot_status` 中体现）。
 - 空值 → `missing`；`ability.potential_range_code` 这类不适用字段 → `not_applicable`；合同为空 → `contract=null` 且 `contract_status=not_applicable`。

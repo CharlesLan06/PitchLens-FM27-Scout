@@ -338,8 +338,19 @@ class PlayerRepository(Repository):
     # -- field quality -----------------------------------------------------
 
     def quality_rows(
-        self, import_id: str, *, entity_type: str | None = None
+        self,
+        import_id: str,
+        *,
+        entity_type: str | None = None,
+        entity_uid: str | None = None,
     ) -> list[dict[str, Any]]:
+        """Read field evidence, optionally scoped by exact entity identity.
+
+        ``entity_uid`` is compared in SQL, never post-filtered in Python, so the
+        aggregate row (``entity_uid='*'``) can never leak into a per-entity
+        lookup.  Callers that need both concrete and aggregate rows (nation
+        names) pass ``entity_uid=None`` and key the result themselves.
+        """
         stmt = select(
             FieldQuality.entity_type,
             FieldQuality.entity_uid,
@@ -349,6 +360,8 @@ class PlayerRepository(Repository):
         ).where(FieldQuality.save_import_id == import_id)
         if entity_type is not None:
             stmt = stmt.where(FieldQuality.entity_type == entity_type)
+        if entity_uid is not None:
+            stmt = stmt.where(FieldQuality.entity_uid == str(entity_uid))
         with self.read() as session:
             return [dict(row) for row in session.execute(stmt).mappings().all()]
 
@@ -366,9 +379,9 @@ class PlayerRepository(Repository):
     ) -> dict[str, tuple[str, str | None]]:
         """Contract-level player field evidence (``entity_uid='*'``)."""
         result: dict[str, tuple[str, str | None]] = {}
-        for row in self.quality_rows(import_id, entity_type="player"):
-            if str(row["entity_uid"]) != "*":
-                continue
+        for row in self.quality_rows(
+            import_id, entity_type="player", entity_uid="*"
+        ):
             result[str(row["field_name"])] = (str(row["status"]), row["note"])
         return result
 
@@ -376,9 +389,9 @@ class PlayerRepository(Repository):
         self, import_id: str, player_uid: int
     ) -> dict[str, tuple[str, str | None]]:
         result: dict[str, tuple[str, str | None]] = {}
-        for row in self.quality_rows(import_id, entity_type="player"):
-            if str(row["entity_uid"]) != str(player_uid):
-                continue
+        for row in self.quality_rows(
+            import_id, entity_type="player", entity_uid=str(player_uid)
+        ):
             result[str(row["field_name"])] = (str(row["status"]), row["note"])
         return result
 
