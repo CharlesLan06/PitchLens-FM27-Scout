@@ -532,3 +532,74 @@ max（毫秒）。查询走 RPC handler 同款调用链（`SaveRepository`/`Play
 - 52 项属性字段级 verified、CA/PA 在 build `27.1.1+2511875` 上经人工对拍升级为 verified（PL-DEC-025）、
   缺失值 → missing、potential_range_code → not_applicable；
 - 国家名 label 回退顺序 `name → #<nation_id> → "Unknown"`，不返回空字符串。
+
+## 16. Task 4 打包与发布验收（2026-12-05）
+
+环境：Windows 11 x64（10.0.26100），Node 24.16.0，pnpm 12.23.0，Python 3.12.14，
+PyInstaller 6.16.0，electron-builder 26.18.0，Electron 45.6.1。数据为真实存档副本
+（117,663,796 B，FM27 build `27.1.1+2511875`）。
+
+### 16.1 PyInstaller onedir sidecar
+
+| 项 | 结果 |
+| --- | --- |
+| 产物 | `backend/packaging/dist/pitchlens-backend/`，onedir |
+| 大小 | **40.5 MiB**（86 个文件），主 exe 11.6 MiB |
+| 随包资源 | `pitchlens_backend/resources/nation_name_map.csv`（229 条）、`alembic.ini`、3 个迁移脚本 |
+| 启动到 RPC ready | **1.54 s**（`save.list` 首次响应） |
+| Alembic | 首次启动执行 3 个迁移，`schema_migrations` = 1 行，12 张表齐全 |
+| 协议 | stdout 只有 NDJSON 响应；日志全部 stderr；`verify-sidecar.py` 通过 |
+| fmsave | `0.17.0`（copy_metadata 生效，未退化为 `0.0.0+unknown`） |
+
+构建脚本 `scripts/build-sidecar.ps1` 额外执行 `--check-bundle`，校验 `_MEIPASS` 下
+`alembic.ini`、迁移版本数与国家映射条目数，结果写入 `backend/packaging/dist/build-report.json`。
+
+### 16.2 安装包
+
+| 项 | 结果 |
+| --- | --- |
+| 产物 | `apps/desktop/release/PitchLens-Setup-1.0.0-rc1-x64.exe` |
+| 大小 | **141,831,948 B（135.26 MiB）** |
+| 解包后 | 418,823,408 B（约 399 MiB） |
+| SHA256 | `fa46120c82b7724f957f1006ea610c3844a5a4d826cd286f199abf7156eaec38` |
+| appId / 目标 | `com.pitchlens.desktop` / NSIS Windows x64 |
+| 安装方式 | 静默安装测试 `/S /D=E:\pitchlens-installed`，退出码 0 |
+
+安装目录抽查：`resources/app.asar` 仅含 `dist/**` 与 `package.json`；sidecar 位于
+`resources/sidecar/pitchlens-backend/`；`nation_name_map.csv` 位于
+`resources/sidecar/pitchlens-backend/_internal/pitchlens_backend/resources/`，安装后可读。
+安装包与解包目录均**不含** `docs/screenshots/`、`backend/var/`、`backend/tests/`、
+`real.db`、`demo-desktop.db`、`tmp_saves/`、`.fm` 存档或开发态 `node_modules`。
+
+### 16.3 安装后端到端验收（packaged.spec.ts）
+
+启动方式：直接执行安装后的 `PitchLens.exe`，`PATH` 仅保留 `System32`（无 Python/Node/pnpm），
+临时 userData 模拟首次启动；测试命令：
+
+```powershell
+$env:PITCHLENS_PACKAGED_EXE='E:\pitchlens-installed\PitchLens.exe'
+pnpm exec playwright test --project=packaged
+```
+
+| 步骤 | 结果 |
+| --- | --- |
+| 首次启动到应用外壳 | **722 ms**（多次观测 722–1,244 ms；首次冷启动含 Defender 扫描约 4.0 s） |
+| 空状态 | 导入页显示“暂无导入记录” |
+| 导入真实存档副本 | 31.1 s，42,347 球员 / 25,898 俱乐部；注册口径 86 行 62/23/0/1，全量口径 337 行 291/23/0/23 |
+| 球员库 | 42,347 人；首行国籍显示 `Norway`；档案 52 项属性，CA/PA `data-status=verified` |
+| 比较页 | 搜索 “a” 531 ms，添加 2 人，雷达图与热力图 canvas 渲染，图例 11 档发散色阶，汇总含“偏高” |
+| 比较方案 | 保存成功；重启后加载方案恢复 2 人与权重 |
+| 重启 | 747 ms，导入记录与方案持久化 |
+| 导出 CSV | 42,347 行，**9,533,855 B**，`export.players_csv` 3,229 ms；表头 `player_uid,name,...` |
+| sidecar 清理 | 关闭窗口后 `pitchlens-backend` 进程 15 s 内消失（两次启动/关闭均验证） |
+
+整条用例 **46.0 s 通过**，无重试。
+
+> **环境说明**：以上为**开发机模拟，非真正干净环境**。干净性通过“只给 `System32` 的 PATH +
+> 全新 userData”模拟，未使用独立虚拟机；Windows 上未安装 Python/Node 的机器仍需独立复测。
+
+### 16.4 回归
+
+- `pytest -q`：130 passed（含真实数据 perf/验收用例）；
+- Playwright mock：21 passed；real：3 passed；
+- 安装包构建不改变 RPC 逻辑，仅新增打包入口与资源收集。

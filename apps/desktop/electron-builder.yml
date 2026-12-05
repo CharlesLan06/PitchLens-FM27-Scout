@@ -1,0 +1,44 @@
+appId: com.pitchlens.desktop
+productName: PitchLens
+copyright: Copyright © 2026 PitchLens Contributors
+
+directories:
+  output: release
+  buildResources: resources
+
+# The renderer and Electron main process are pre-bundled by Vite/esbuild, so no
+# node_modules are shipped. docs/ is intentionally absent from the whitelist:
+# screenshots stay in git but never enter the installer.
+files:
+  - dist/**/*
+  - package.json
+  - "!**/*.map"
+  - "!node_modules/**/*"
+
+asar: true
+compression: maximum
+
+extraResources:
+  - from: ../../backend/packaging/dist/pitchlens-backend
+    to: sidecar/pitchlens-backend
+    filter:
+      - "**/*"
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: resources/icons/icon.ico
+  artifactName: PitchLens-${version}-win-x64.${ext}
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: PitchLens
+  uninstallDisplayName: PitchLens ${version}
+  artifactName: PitchLens-Setup-${version}-x64.${ext}

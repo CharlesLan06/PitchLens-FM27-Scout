@@ -101,10 +101,10 @@ pitchlens --db pitchlens.db rpc-serve
 
 - `quality_field_registry`：`field_quality.entity_uid = '*'` 的字段注册行，固定
   **86** 行（球员 70 + 俱乐部 13 + 国家队聚合 3）。这是 Save Import 页面默认展示的
-  “字段级三态”数字；真实存档加载映射后为 61 verified / 24 unconfirmed / 0 missing /
+  “字段级三态”数字；真实存档加载映射后为 62 verified / 23 unconfirmed / 0 missing /
   1 not_applicable。
 - `quality`：全部 `field_quality` 行，包含 251 条 `nation.name` 逐国家映射行，共
-  **337** 行。真实存档为 288 verified / 48 unconfirmed / 0 missing / 1 not_applicable。
+  **337** 行。真实存档为 291 verified / 23 unconfirmed / 0 missing / 23 not_applicable。
   它回答“有多少条证据”，不是“有多少个注册字段”。
 
 `save.import` 未显式传 `nation_map` 时默认加载包内资源；资源缺失/损坏时国家名降级为

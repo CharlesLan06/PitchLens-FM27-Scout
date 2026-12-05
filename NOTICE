@@ -1,0 +1,71 @@
+PitchLens - NOTICE
+==================
+
+PitchLens is an unofficial, fan-made desktop companion for Football Manager
+save files. It is not affiliated with, endorsed by, or licensed by Sports
+Interactive or SEGA. "Football Manager", "Sports Interactive" and "SEGA" are
+trademarks or registered trademarks of their respective owners. PitchLens does
+not include any official Football Manager logo, UI artwork, database, font or
+icon.
+
+PitchLens source code and documentation are licensed under the MIT License.
+See the LICENSE file in this repository.
+
+Third-party components
+----------------------
+
+1. fmsave 0.17.0
+   https://github.com/rhiever/fmsave
+   Copyright (c) 2026 Randal S. Olson
+   Licensed under the MIT License:
+
+   Permission is hereby granted, free of charge, to any person obtaining a copy
+   of this software and associated documentation files (the "Software"), to deal
+   in the Software without restriction, including without limitation the rights
+   to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+   copies of the Software, and to permit persons to whom the Software is
+   furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in all
+   copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+   SOFTWARE.
+
+   The upstream fmsave repository distributes its MIT LICENSE file but no
+   separate NOTICE file (checked 2026-12-03). This NOTICE reproduces the full
+   license text and attribution as required.
+
+2. Nation UID -> name mapping
+   Data file: backend/pitchlens_backend/resources/nation_name_map.csv
+   Primary source: FM Base forum thread "Unique ID's of Nations and Clubs"
+   (2010-08-03), https://fm-base.co.uk/threads/unique-ids-of-nations-and-clubs.40543/
+   Retrieved 2026-12-05. The mapping is a factual UID-to-name cross-reference;
+   208 entries come from that community list, 19 are corroborated by club or
+   player evidence in the save, and 2 (Monaco, Zanzibar) were confirmed by the
+   user. 22 historical/deprecated entries intentionally have no name and are
+   marked not_applicable during import. The CSV's note column records the
+   provenance of every row. PitchLens claims no ownership of the underlying
+   names or of FM Base's compilation.
+
+3. Electron and Chromium
+   Electron is distributed under the MIT License; Chromium and its third-party
+   components are distributed under BSD-3-Clause and other licenses. The
+   installer ships Electron's LICENSE.electron.txt and LICENSES.chromium.html.
+
+4. Other dependencies
+   A complete generated inventory of direct and transitive dependencies with
+   their licenses is in docs/DEPENDENCIES.md. All shipped dependencies use
+   permissive licenses (MIT, Apache-2.0, BSD, 0BSD, PSF-2.0).
+
+No user data
+------------
+
+PitchLens does not ship any user save file, user database, screenshot, or
+personal data. Save files are read locally and copied into the user's own
+profile; nothing is uploaded.

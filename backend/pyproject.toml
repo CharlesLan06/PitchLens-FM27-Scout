@@ -17,7 +17,11 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.2,<9"]
+dev = [
+    "pytest>=8.2,<9",
+    # Packaging only: builds the onedir sidecar (scripts/build-sidecar.ps1).
+    "pyinstaller>=6.16,<7",
+]
 
 [project.scripts]
 pitchlens = "pitchlens_backend.cli:main"
