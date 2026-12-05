@@ -68,9 +68,8 @@
 1. **CA/PA 游戏内对拍未做**：3A 前至少抽 20 名球员，确认 CA/PA 语义；结果决定 UI 上 verified 还是
    unconfirmed。这不是 2A 的缺陷，而是明确推迟的独立任务。
 2. **真实存档导入未纳入 CI**：`pytest` 用 fixture；真实存档 42k 球员导入需手工运行（约 129 s）。
-3. **国家名映射**：存档无国家名；2B 已实现外部 CSV 映射（`services/nation_name_resolver.py`），模板
-   `docs/nation_name_map.csv` 含真实存档全部 251 个 `nation_database_id`，`name` 列留空，需人工补全后
-   重新导入或提供 `--nation-map`。
+3. **国家名映射**：存档无国家名；2B 已实现外部 CSV 映射（`services/nation_name_resolver.py`）。
+   `docs/nation_name_map.csv` 已按 227/251 补全并重导入；来源、交叉验证与许可证声明见 §10。
 4. **字段级逐球员 provenance 未落库**：当前 `field_quality` 是导入级聚合；若 3A 要逐球员显示“该字段为何
    unconfirmed”，需要扩展明细表或从 `quality_status + note` 推导。
 5. **性能总耗时超 86 s 基线口径**：见偏差 #8；2B 已把写入路径继续压到 30.5 s（热缓存、无 tracemalloc），
@@ -88,7 +87,7 @@
 ```powershell
 cd "E:\DSH PitchLens Project\pitchlens\backend"
 
-# 测试（87 项，约 11 秒；其中 4 项性能验收需 var\real.db，否则 skip）
+# 测试（93 项，约 11 秒；其中 4 项性能验收需 var\real.db，否则 skip）
 .\.venv\Scripts\python.exe -m pytest -q
 
 # 空库迁移
@@ -119,7 +118,7 @@ cd "E:\DSH PitchLens Project\pitchlens\backend"
 | 国家名外部映射 | `services/nation_name_resolver.py`、导入集成、`docs/nation_name_map.csv`（251 个 id） | 导入写 verified/unconfirmed + note；fmsave 适配层未改 |
 | 检索/导出视图 | `services/player_view.py`、`services/exporters.py` | 字段级三态；CSV/XLSX |
 | 有序名字索引 | `alembic/versions/9c1f2a7b4d10_ordered_name_index.py` | 默认排序与深分页 ≤300 ms |
-| 自动化测试 | `backend/tests/test_rpc_protocol.py` 等 7 个文件 | `pytest` 87 passed |
+| 自动化测试 | `backend/tests/test_rpc_protocol.py` 等 7 个文件 | `pytest` 93 passed |
 | 契约/基准文档 | `docs/rpc_contract.md`、`docs/benchmark.md` §15、DECISIONS 019–024 | 见 §8 |
 | 独立启动 | `pitchlens rpc-serve` / `python -m pitchlens_backend.rpc` | stdio 冒烟通过，退出码 0 |
 
@@ -143,7 +142,7 @@ cd "E:\DSH PitchLens Project\pitchlens\backend"
 ```powershell
 cd "E:\DSH PitchLens Project\pitchlens\backend"
 
-# 全量测试（真实 var\real.db 存在时 87 passed，含 4 项性能验收）
+# 全量测试（真实 var\real.db 存在时 93 passed，含 4 项性能验收）
 .\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\python.exe -m pytest -m perf -q
 
@@ -178,3 +177,67 @@ cd "E:\DSH PitchLens Project\pitchlens\backend"
    从该目录取 `alembic.ini` 与 `alembic/`；非 frozen 仍用源码树路径。
 3. 验收：冻结产物运行 `init-db`，再启动 `rpc-serve` 执行 `save.list`/`player.search`，确认迁移与查询正常。
 4. 排除 `tests/`、`backend/var/`，避免把存档/数据库打进产物。
+
+## 10. nation.name 外部映射（来源与许可证）
+
+### 10.1 为什么需要外部映射
+
+fmsave 官方文档明确说明：存档中不存储国家名称，fmsave 也不读取游戏安装目录中的名称；外部程序应以
+`nations.database_id` 为键建立自己的名称表。因此 `nation.name` 在本项目中**不是存档解析结果**，而是
+外部数据；fmsave 适配层未做任何“尝试读取国家名”的改动。
+
+### 10.2 来源与获取
+
+| 项目 | 内容 |
+| --- | --- |
+| 来源 | FM Base 论坛帖 “Unique ID's of Nations and Clubs”（2010-08-03） |
+| URL | `https://fm-base.co.uk/threads/unique-ids-of-nations-and-clubs.40543/` |
+| 获取日期 | 2026-12-05 |
+| 本地落地 | `docs/nation_name_map.csv`（`nation_database_id,name,note`，251 行） |
+
+### 10.3 交叉验证记录
+
+以下 id 在来源表中的名称与真实存档中的俱乐部/球员证据一致（`database_id → name`）：
+
+| database_id | 来源表名称 | 存档佐证 |
+| --- | --- | --- |
+| 367 | Cuba | 古巴俱乐部与球员 |
+| 765 | England | 英超/英格兰联赛俱乐部 |
+| 771 | Germany | 德甲/德国联赛俱乐部 |
+| 802 | Serbia | 塞尔维亚俱乐部 |
+| 1435 | Australia | 澳超俱乐部 |
+| 62002127 | Montenegro | 黑山俱乐部 |
+
+此外，来源表中 208 个 id 与存档 `database_id` 全部精确命中（208/208），没有出现来源表有、存档无的 id。
+
+### 10.4 覆盖与分类（227/251）
+
+| 类别 | 数量 | `note` 内容 |
+| --- | --- | --- |
+| FM Base 2010 UID 表 | 208 | `source: FM Base 2010 UID list` |
+| 俱乐部/球员证据确认 | 19 | `confirmed via club/player evidence` |
+| 疑似历史/停用条目（无球队、无球员） | 22 | `no players or clubs; suspected historical/deprecated entry; unconfirmed` |
+| 未知（各 1 名球员） | 2 | 8162661：`1 player Edoardo Cavaliere (Reggiana); source unverified`；13100103：`1 player Charles Tariku; club name suggests Horn of Africa; source unverified` |
+
+19 个证据确认项：Gibraltar (214394)、Kosovo (217945)、French Guiana (917496)、Guadeloupe (917498)、
+Martinique (917502)、Sint Maarten (917506)、Saint-Martin (917508)、Réunion (917510)、Mayotte (918740)、
+Wallis and Futuna (918745)、Saint Pierre and Miquelon (918748)、Kiribati (209002)、Crimea (215446)、
+Northern Mariana Islands (23008660)、Tuvalu (23088616)、South Sudan (13113220)、Micronesia (15064643)、
+Bonaire (214395)、Saint Barthélemy (82082526)。
+
+### 10.5 重导入结果（真实存档）
+
+- 导入 id：`b4146b03-2019-4eb3-bd6d-737b21f7bf82`；源文件哈希 `65134a1e098367d144d972db7833bb50ab4aeb9e894f4fb4e3fdafdc33c1ebe3`。
+- `nations`：251 行；`name` 非空 227 行，空 24 行。
+- `field_quality`（`entity_type='nation' AND field_name='name'`）：逐国家 227 行 verified、24 行 unconfirmed；
+  另有 1 行聚合 `entity_uid='*'`（227/251，状态 unconfirmed），供 `save.summary` 使用。
+- 有球员的国籍 206 个：204 个可显示名称，2 个（8162661、13100103）回退显示 `#<nation_id>`，不返回空字符串；
+  `player.search` 亦支持用 `#238` / `#239` 占位筛选。
+- 名称语言：英文原名（England、Spain、Cuba），不提供中文翻译；未来本地化通过新增 `display_name` 列实现，
+  不修改 `name` 的语义与 provenance。
+
+### 10.6 许可证与分发声明
+
+该映射表**仅本地使用**，不随产品分发（不进入 wheel、PyInstaller `datas` 或 Electron 安装包）。来源为社区
+整理的事实性 UID→名称对照；若未来需要随产品分发，必须单独评估来源条款/许可证，或替换为可再分发数据源。
+`docs/nation_name_map.csv` 中的 `note` 列保留了每行的来源标记，便于追溯。

@@ -123,6 +123,14 @@ def test_nation_placeholder_when_name_missing(rpc_app) -> None:
     assert item["nation"]["label"] != ""
 
 
+def test_nation_placeholder_filter(rpc_app) -> None:
+    data = _search(rpc_app, nation_name="#10")
+    assert data["total"] == 3
+    assert {item["nation"]["label"] for item in data["items"]} == {"#10"}
+    # Without the "#" the term is still a name search, not an id.
+    assert _search(rpc_app, nation_name="10")["total"] == 0
+
+
 def test_nation_label_when_map_resolved(rpc_app_named) -> None:
     item = _search(rpc_app_named, query="aaron")["items"][0]
     assert item["nation"]["name"] == "England"

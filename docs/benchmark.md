@@ -460,7 +460,12 @@ JSON 字典构造。删除索引不会把总耗时拉回 86 s，因此不采纳�
 测试时间 2026-12-04，环境与 §14 相同（Windows 11，AMD64，Python 3.12.14，SQLAlchemy 2.1.9，SQLite WAL）。
 数据为真实存档重新导入的 `backend/var/real.db`：导入 id `8bd76054-e4a6-40d8-81f8-d073f9eee900`，
 42,347 球员 / 25,898 俱乐部 / 251 国家；字段质量聚合 verified 59 / unconfirmed 25 / missing 1 /
-not_applicable 1（国家名未补全映射，因此姓名保持为空、状态 unconfirmed）。
+not_applicable 1（本节测量时国家名尚未补全映射，因此 name 为空、状态 unconfirmed）。
+
+2026-12-05 为落地 `nation.name` 外部映射，用同一存档加 `--nation-map docs/nation_name_map.csv` 重新导入，
+导入 id 变为 `b4146b03-2019-4eb3-bd6d-737b21f7bf82`，`nations.name` 227/251。下表性能数字是在映射前同一
+数据集上测得：球员/俱乐部/国家规模、索引与查询路径均未变化（仅国家名标签补全，另 `nation_name` 增加
+`#<nation_id>` 占位筛选），故未重跑表格。
 
 测量脚本为本地未跟踪的 `backend/var/measure_2b.py`：每个场景先预热 2 次，再取 8 次，报告 p50 / p95 /
 max（毫秒）。查询走 RPC handler 同款调用链（`SaveRepository`/`PlayerRepository` + `player_view`）。
@@ -514,7 +519,7 @@ max（毫秒）。查询走 RPC handler 同款调用链（`SaveRepository`/`Play
 
 ### 15.5 正确性检查
 
-- `pytest -q`：87 passed（含 4 项 `perf` 标记的真实数据验收）；无 `var/real.db` 时 4 项自动 skip；
+- `pytest -q`：93 passed（含 4 项 `perf` 标记的真实数据验收）；无 `var/real.db` 时 4 项自动 skip；
 - `pitchlens rpc-serve` 独立启动，单行 NDJSON 请求/stdout 响应正常，日志全部在 stderr，退出码 0；
 - `save.import` 通过 RPC 触发时可收到单调不回退的 progress，cancel 后返回 `cancelled` 且不残留业务行；
 - 52 项属性字段级 verified、CA/PA 固定 unconfirmed、缺失值 → missing、potential_range_code → not_applicable；

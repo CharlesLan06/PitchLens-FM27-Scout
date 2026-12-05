@@ -104,11 +104,17 @@ def _apply_filters(stmt: Select[Any], filters: PlayerFilters) -> Select[Any]:
     if filters.nation_ids:
         stmt = stmt.where(_SNAPSHOT.nation_id.in_(filters.nation_ids))
     if filters.nation_name:
-        stmt = stmt.where(
-            _SNAPSHOT.nation_id.in_(
-                select(Nation.nation_id).where(_contains(Nation.name, filters.nation_name))
+        term = filters.nation_name.strip()
+        if term.startswith("#") and term[1:].isdigit():
+            # Unmapped nations are displayed as "#<nation_id>"; let the same
+            # placeholder filter them instead of silently matching nothing.
+            stmt = stmt.where(_SNAPSHOT.nation_id == int(term[1:]))
+        else:
+            stmt = stmt.where(
+                _SNAPSHOT.nation_id.in_(
+                    select(Nation.nation_id).where(_contains(Nation.name, term))
+                )
             )
-        )
     if filters.club_ids:
         stmt = stmt.where(_SNAPSHOT.club_uid.in_(filters.club_ids))
     if filters.club_name:

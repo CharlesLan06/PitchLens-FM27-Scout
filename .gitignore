@@ -140,6 +140,9 @@ $RECYCLE.BIN/
 /backend/tests/poc_parser/.venv/
 /backend/var/
 
+# Local research artifacts (downloaded forum pages, one-off mapping inputs)
+/var/
+
 # --- Scratch files ---------------------------------------------------------
 *.tmp
 *.bak
