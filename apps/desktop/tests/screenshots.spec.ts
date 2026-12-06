@@ -45,7 +45,9 @@ const VIEWPORTS = [
   { label: '1920x1080', width: 1920, height: 1080 },
 ] as const;
 
-const REAL_DB = path.join(REPO_ROOT, 'backend', 'var', 'real.db');
+const REAL_DB = process.env.PITCHLENS_SHOT_REAL_DB
+  ? path.resolve(process.env.PITCHLENS_SHOT_REAL_DB)
+  : path.join(REPO_ROOT, 'backend', 'var', 'real.db');
 const DEMO_SOURCE = fs.existsSync(path.join(REPO_ROOT, 'backend', 'var', 'demo-desktop.db'))
   ? path.join(REPO_ROOT, 'backend', 'var', 'demo-desktop.db')
   : DEMO_DB;
@@ -177,14 +179,10 @@ test.beforeAll(() => {
     );
   }
   if (PHASE === 'after') {
-    const before = fs.existsSync(BEFORE_DIR)
-      ? fs.readdirSync(BEFORE_DIR).filter((file) => file.endsWith('.png')).length
-      : 0;
-    if (before === 0) {
-      throw new Error(
-        'No before/ screenshots found. Run SHOT_PHASE=before first so the pairs are comparable.',
-      );
-    }
+    // The historical before/ baseline was removed from the public repo for
+    // privacy reasons (an error screenshot contained a local absolute path).
+    // after/ is now a standalone acceptance set; do not require before/.
+    fs.mkdirSync(OUT_DIR, { recursive: true });
   }
   fs.mkdirSync(OUT_DIR, { recursive: true });
   // Only this run's pages are replaced; other pages keep their previous files.

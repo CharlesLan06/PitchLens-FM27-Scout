@@ -9,16 +9,16 @@
     "python_version": "3.12.14",
     "platform": "Windows-11-10.0.26300-SP0",
     "machine": "AMD64",
-    "executable": "E:\\DSH PitchLens Project\\pitchlens\\backend\\tests\\poc_parser\\.venv\\Scripts\\python.exe"
+    "executable": "pitchlens\\backend\\tests\\poc_parser\\.venv\\Scripts\\python.exe"
   },
   "source": {
-    "path": "E:\\DSH PitchLens Project\\pitchlens\\backend\\tests\\poc_parser\\fixtures_demo\\fm26_synthetic_career.fm",
+    "path": "pitchlens\\backend\\tests\\poc_parser\\fixtures_demo\\fm26_synthetic_career.fm",
     "file_name": "fm26_synthetic_career.fm",
     "size_bytes": 8953,
     "mtime": "2026-12-03T19:52:35+08:00",
     "sha256": "b6efb42aa157f0220f412c6039505405a7d2aecfe21901a386a03903cd84d04f",
     "read_only_mode": "original opened read-only for hashing, never written",
-    "copy_path": "C:\\Users\\CHARLE~1\\AppData\\Local\\Temp\\pitchlens_poc_5m45otbd\\copy.fm",
+    "copy_path": "%TEMP%\\pitchlens_poc_5m45otbd\\copy.fm",
     "copy_sha256": "b6efb42aa157f0220f412c6039505405a7d2aecfe21901a386a03903cd84d04f",
     "copy_matches_source": true,
     "sha256_after": "b6efb42aa157f0220f412c6039505405a7d2aecfe21901a386a03903cd84d04f",
@@ -1451,11 +1451,11 @@
   "errors": [],
   "optional_errors": [],
   "exports": {
-    "dir": "E:\\DSH PitchLens Project\\pitchlens\\backend\\tests\\poc_parser\\results\\fm26-simulated",
-    "players_json": "E:\\DSH PitchLens Project\\pitchlens\\backend\\tests\\poc_parser\\results\\fm26-simulated\\players.json",
-    "players_csv": "E:\\DSH PitchLens Project\\pitchlens\\backend\\tests\\poc_parser\\results\\fm26-simulated\\players.csv",
-    "clubs_json": "E:\\DSH PitchLens Project\\pitchlens\\backend\\tests\\poc_parser\\results\\fm26-simulated\\clubs.json",
-    "contracts_json": "E:\\DSH PitchLens Project\\pitchlens\\backend\\tests\\poc_parser\\results\\fm26-simulated\\contracts.json"
+    "dir": "pitchlens\\backend\\tests\\poc_parser\\results\\fm26-simulated",
+    "players_json": "pitchlens\\backend\\tests\\poc_parser\\results\\fm26-simulated\\players.json",
+    "players_csv": "pitchlens\\backend\\tests\\poc_parser\\results\\fm26-simulated\\players.csv",
+    "clubs_json": "pitchlens\\backend\\tests\\poc_parser\\results\\fm26-simulated\\clubs.json",
+    "contracts_json": "pitchlens\\backend\\tests\\poc_parser\\results\\fm26-simulated\\contracts.json"
   },
   "result": "ok"
 }

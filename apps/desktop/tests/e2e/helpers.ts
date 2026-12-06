@@ -7,14 +7,11 @@ import { fileURLToPath } from 'node:url';
 export const APP_ROOT = path.resolve(fileURLToPath(new URL('../..', import.meta.url)));
 export const REPO_ROOT = path.resolve(APP_ROOT, '../..');
 export const DEMO_DB = path.join(APP_ROOT, 'tests', '.tmp', 'e2e-demo.db');
-export const REAL_SAVE = path.join(
-  REPO_ROOT,
-  'backend',
-  'tests',
-  'poc_parser',
-  'tmp_saves',
-  'Lan Charles-阿斯顿维拉 (v03).fm',
-);
+// Real-save tests are opt-in: point PITCHLENS_REAL_SAVE at a local copy.
+// The save itself is never committed and its name is not part of the repo.
+export const REAL_SAVE =
+  process.env.PITCHLENS_REAL_SAVE ??
+  path.join(REPO_ROOT, 'backend', 'tests', 'poc_parser', 'tmp_saves', 'real-save.fm');
 export const ARTIFACTS = path.join(APP_ROOT, 'tests', 'artifacts');
 
 export interface LaunchedApp {

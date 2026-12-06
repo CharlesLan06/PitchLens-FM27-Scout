@@ -124,16 +124,16 @@ test.describe('[mock] Task 3C visual system', () => {
   test('error sanitizer strips paths and stack traces', () => {
     const raw = [
       'Traceback (most recent call last):',
-      '  File "E:\\DSH PitchLens Project\\pitchlens\\backend\\pitchlens_backend\\cli.py", line 32, in main',
+      '  File "C:\\work\\pitchlens\\backend\\pitchlens_backend\\cli.py", line 32, in main',
       '    upgrade_database()',
-      '  File "E:\\DSH PitchLens Project\\pitchlens\\backend\\.venv\\Lib\\site-packages\\sqlalchemy\\pool\\base.py", line 690, in __init__',
+      '  File "C:\\work\\pitchlens\\backend\\.venv\\Lib\\site-packages\\sqlalchemy\\pool\\base.py", line 690, in __init__',
       '    self._connect()',
       'sqlalchemy.exc.DatabaseError: (sqlite3.DatabaseError) file is not a database',
     ].join('\n');
 
     const sanitized = sanitizeErrorMessage(raw);
     expect(sanitized.summary).not.toContain('Traceback');
-    expect(sanitized.summary).not.toContain('E:\\');
+    expect(sanitized.summary).not.toContain('C:\\');
     expect(sanitized.summary).not.toContain('sqlalchemy');
     expect(sanitized.summary.length).toBeLessThanOrEqual(220);
     expect(sanitized.technical).toContain('Traceback');

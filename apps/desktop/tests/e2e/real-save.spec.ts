@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import fs from 'node:fs';
+import path from 'node:path';
 import { REAL_SAVE, freshDbPath, launchApp, queueOpenDialog, screenshot } from './helpers';
 
 /**
@@ -25,7 +26,7 @@ test.describe('[real] Real save import @real', () => {
       await expect(page.locator('[data-testid^="import-row-"]')).toHaveCount(1, {
         timeout: 30_000,
       });
-      await expect(page.getByTestId('import-list')).toContainText('Lan Charles');
+      await expect(page.getByTestId('import-list')).toContainText(path.basename(REAL_SAVE));
       // The real import is known_build=false even though CA/PA were manually
       // promoted to verified for this exact build; the banner must still show.
       await expect(page.getByTestId('experimental-banner')).toBeVisible();

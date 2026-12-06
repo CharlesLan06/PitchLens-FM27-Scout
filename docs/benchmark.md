@@ -4,7 +4,7 @@
 >
 > | 类型 | 数据集 |
 > | --- | --- |
-> | **真实 FM27 存档测试** | `D:\Football Manager\Lan Charles-阿斯顿维拉 (v03).fm`（Copy → 解析副本） |
+> | **真实 FM27 存档测试** | `<FM 存档目录>\示例存档 (v03).fm`（Copy → 解析副本） |
 > | **模拟数据测试** | 上游 `career.py` 生成的 FM26 合成生涯；FM27 元数据存档；损坏/截断/锁定等 12 个错误场景 |
 > | **代码级测试** | fmsave 源码阅读 + 直接调用 API 的隔离探针（`measure_decode.py`、`validate_save` 探针） |
 >
@@ -16,14 +16,14 @@
 
 | 项 | 值 |
 | --- | --- |
-| 原存档路径 | `D:\Football Manager\Lan Charles-阿斯顿维拉 (v03).fm` |
+| 原存档路径 | `<FM 存档目录>\示例存档 (v03).fm` |
 | 文件大小 | 117,663,796 B（约 112.2 MiB） |
 | 原存档最后修改时间 | 2026-12-02 21:02:14（测试前记录） |
 | 原存档属性 | Archive（测试前记录，测试后未变） |
 | SHA-256（测试前） | `65134A1E098367D144D972DB7833BB50AB4AEB9E894F4FB4E3FDAFDC33C1EBE3` |
 | SHA-256（测试后） | `65134A1E098367D144D972DB7833BB50AB4AEB9E894F4FB4E3FDAFDC33C1EBE3` |
 | 原件是否被修改 | **否**（哈希一致，`unchanged=true`） |
-| 副本路径 | `backend/tests/poc_parser/tmp_saves/Lan Charles-阿斯顿维拉 (v03).fm` |
+| 副本路径 | `backend/tests/poc_parser/tmp_saves/示例存档 (v03).fm` |
 | 副本 SHA-256 | `65134A1E098367D144D972DB7833BB50AB4AEB9E894F4FB4E3FDAFDC33C1EBE3`（与原件一致） |
 | 解析对象 | 副本再复制出的临时文件；**从未对原件打开写句柄，也未直接解析原件** |
 
@@ -50,7 +50,7 @@
 | `known_build` | **false**（fmsave 只为 `27.0.0+2486695` 注册了 layout；该存档是 27.1.x） |
 | 数据库版本 | `27.0.0+0` |
 | 游戏内日期 | 2027-09-23（time slot 0） |
-| 存档名 | Lan Charles-阿斯顿维拉 |
+| 存档名 | 示例存档 |
 | section 数 | 80 |
 | 读取结果 | `ok`，捕获 2 条 warning、0 条 error、0 条 optional_error |
 
@@ -352,7 +352,7 @@ unknown 0。
 本节是 Task 2A 的验收基线，也是 Task 2B 的对照参考。测试时间 2026-12-04，Windows 11，Python 3.12.14，
 SQLite（Python 标准库），SQLAlchemy 2.1.9，fmsave 0.17.0，adapter 2a.1。真实存档与 Gate 1 相同：
 
-- 文件：`Lan Charles-阿斯顿维拉 (v03).fm`，117,663,796 字节；
+- 文件：`示例存档 (v03).fm`，117,663,796 字节；
 - SHA-256：`65134a1e098367d144d972db7833bb50ab4aeb9e894f4fb4e3fdafdc33c1ebe3`；
 - FM27 build `27.1.1+2511875`，`known_build=false`，实验性导入；
 - 42,347 球员 / 25,898 俱乐部 / 251 国家。
@@ -361,7 +361,7 @@ SQLite（Python 标准库），SQLAlchemy 2.1.9，fmsave 0.17.0，adapter 2a.1�
 
 ```powershell
 python -m pitchlens_backend --db var\real_optimized.db import-save `
-  "tests\poc_parser\tmp_saves\Lan Charles-阿斯顿维拉 (v03).fm" --memory --json
+  "tests\poc_parser\tmp_saves\示例存档 (v03).fm" --memory --json
 ```
 
 `--memory` 用 `tracemalloc` 记录 Python 分配峰值，并采样进程 RSS；会带来少量额外开销，但两次对比运行都
@@ -563,7 +563,7 @@ PyInstaller 6.16.0，electron-builder 26.18.0，Electron 45.6.1。数据为真�
 | 解包后 | 418,823,408 B（约 399 MiB） |
 | SHA256 | `fa46120c82b7724f957f1006ea610c3844a5a4d826cd286f199abf7156eaec38` |
 | appId / 目标 | `com.pitchlens.desktop` / NSIS Windows x64 |
-| 安装方式 | 静默安装测试 `/S /D=E:\pitchlens-installed`，退出码 0 |
+| 安装方式 | 静默安装测试 `/S /D=<安装目录>`，退出码 0 |
 
 安装目录抽查：`resources/app.asar` 仅含 `dist/**` 与 `package.json`；sidecar 位于
 `resources/sidecar/pitchlens-backend/`；`nation_name_map.csv` 位于
@@ -577,7 +577,7 @@ PyInstaller 6.16.0，electron-builder 26.18.0，Electron 45.6.1。数据为真�
 临时 userData 模拟首次启动；测试命令：
 
 ```powershell
-$env:PITCHLENS_PACKAGED_EXE='E:\pitchlens-installed\PitchLens.exe'
+$env:PITCHLENS_PACKAGED_EXE='<安装目录>\PitchLens.exe'
 pnpm exec playwright test --project=packaged
 ```
 
@@ -608,7 +608,7 @@ pnpm exec playwright test --project=packaged
 
 ## 17. v1.0.0-rc2：中文路径编码修复与重新打包验收（2026-12-05）
 
-rc1 安装版导入 `D:\Football Manager\Lan Charles-阿斯顿维拉.fm` 失败：
+rc1 安装版导入 `<FM 存档目录>\示例存档.fm` 失败：
 `invalid params: path: Input should be a valid string, unable to parse raw data as a unicode string`。
 根因是 PyInstaller 运行时把 stdio 暴露为 `gbk/surrogateescape`，sidecar 却按文本流默认编码读取
 NDJSON；详见 [`DEVIATIONS.md`](DEVIATIONS.md) §17。
@@ -637,10 +637,10 @@ NDJSON；详见 [`DEVIATIONS.md`](DEVIATIONS.md) §17。
 | --- | --- |
 | `D:\pitchlens-test\save.fm` | 成功 |
 | `D:\pitchlens-test\测试存档.fm` | 成功 |
-| `D:\pitchlens-test\Lan Charles-阿斯顿维拉.fm` | 成功 |
-| `D:\pitchlens-test\测试 目录\Lan Charles-阿斯顿维拉.fm` | 成功 |
+| `D:\pitchlens-test\示例存档.fm` | 成功 |
+| `D:\pitchlens-test\测试 目录\示例存档.fm` | 成功 |
 | 不存在的 `D:\pitchlens-test\不存在.fm` | `not_found`，消息保留中文原路径 |
-| `D:\Football Manager\Lan Charles-阿斯顿维拉.fm`（原文件只读） | 成功，36.4 s，42,585 球员 |
+| `<FM 存档目录>\示例存档.fm`（原文件只读） | 成功，36.4 s，42,585 球员 |
 
 同一内容按 SHA-256 幂等去重，四条副本路径都指向同一个 import 行。
 另用 `PYTHONIOENCODING=gbk` 启动开发态 `python -m pitchlens_backend.rpc`，UTF-8 输入同样成功。

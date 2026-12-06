@@ -9,16 +9,16 @@
     "python_version": "3.12.14",
     "platform": "Windows-11-10.0.26300-SP0",
     "machine": "AMD64",
-    "executable": "E:\\DSH PitchLens Project\\pitchlens\\backend\\tests\\poc_parser\\.venv\\Scripts\\python.exe"
+    "executable": "pitchlens\\backend\\tests\\poc_parser\\.venv\\Scripts\\python.exe"
   },
   "source": {
-    "path": "E:\\DSH PitchLens Project\\pitchlens\\backend\\tests\\poc_parser\\tmp_saves\\Lan Charles-阿斯顿维拉 (v03).fm",
-    "file_name": "Lan Charles-阿斯顿维拉 (v03).fm",
+    "path": "pitchlens\\backend\\tests\\poc_parser\\tmp_saves\\示例存档 (v03).fm",
+    "file_name": "示例存档 (v03).fm",
     "size_bytes": 117663796,
     "mtime": "2026-12-02T21:02:14+08:00",
     "sha256": "65134a1e098367d144d972db7833bb50ab4aeb9e894f4fb4e3fdafdc33c1ebe3",
     "read_only_mode": "original opened read-only for hashing, never written",
-    "copy_path": "C:\\Users\\CHARLE~1\\AppData\\Local\\Temp\\pitchlens_poc_9h7wopdk\\copy.fm",
+    "copy_path": "%TEMP%\\pitchlens_poc_9h7wopdk\\copy.fm",
     "copy_sha256": "65134a1e098367d144d972db7833bb50ab4aeb9e894f4fb4e3fdafdc33c1ebe3",
     "copy_matches_source": true,
     "sha256_after": "65134a1e098367d144d972db7833bb50ab4aeb9e894f4fb4e3fdafdc33c1ebe3",
@@ -32,7 +32,7 @@
     "db_version": "27.0.0+0",
     "game_date": "2027-09-23",
     "time_slot": 0,
-    "save_name": "Lan Charles-阿斯顿维拉",
+    "save_name": "示例存档",
     "section_count": 80,
     "section_schemas": {
       "game_info": 47,
@@ -125,7 +125,7 @@
       "“BKT”意乙联",
       "葡甲联赛",
       "西乙联赛",
-      "Lan Charles",
+      "示例存档",
       "阿斯顿维拉",
       "锡安·铃木",
       "安德烈斯·加西亚",
@@ -1631,11 +1631,11 @@
   "errors": [],
   "optional_errors": [],
   "exports": {
-    "dir": "E:\\DSH PitchLens Project\\pitchlens\\backend\\tests\\poc_parser\\results\\real",
-    "players_json": "E:\\DSH PitchLens Project\\pitchlens\\backend\\tests\\poc_parser\\results\\real\\players.json",
-    "players_csv": "E:\\DSH PitchLens Project\\pitchlens\\backend\\tests\\poc_parser\\results\\real\\players.csv",
-    "clubs_json": "E:\\DSH PitchLens Project\\pitchlens\\backend\\tests\\poc_parser\\results\\real\\clubs.json",
-    "contracts_json": "E:\\DSH PitchLens Project\\pitchlens\\backend\\tests\\poc_parser\\results\\real\\contracts.json"
+    "dir": "pitchlens\\backend\\tests\\poc_parser\\results\\real",
+    "players_json": "pitchlens\\backend\\tests\\poc_parser\\results\\real\\players.json",
+    "players_csv": "pitchlens\\backend\\tests\\poc_parser\\results\\real\\players.csv",
+    "clubs_json": "pitchlens\\backend\\tests\\poc_parser\\results\\real\\clubs.json",
+    "contracts_json": "pitchlens\\backend\\tests\\poc_parser\\results\\real\\contracts.json"
   },
   "result": "ok"
 }

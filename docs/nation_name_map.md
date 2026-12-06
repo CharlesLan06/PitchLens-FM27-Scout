@@ -25,7 +25,7 @@ CSV，UTF-8（带或不带 BOM 均可），列：
 
 ## 覆盖情况（251 行）
 
-- 共 251 行，覆盖真实存档 `Lan Charles-阿斯顿维拉 (v03).fm` 中出现的全部国家；
+- 共 251 行，覆盖真实存档 `示例存档 (v03).fm` 中出现的全部国家；
 - **229 行有名字**：208 行来自 FM Base 2010 UID 列表（`source: FM Base 2010 UID list`），
   19 行由俱乐部/球员证据旁证（`confirmed via club/player evidence`），
   2 行由用户确认（Monaco 8162661、Zanzibar 13100103）；

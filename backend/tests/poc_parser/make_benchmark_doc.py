@@ -128,7 +128,7 @@ def main() -> None:
 >
 > | 类型 | 数据集 |
 > | --- | --- |
-> | **真实 FM27 存档测试** | `D:\\Football Manager\\Lan Charles-阿斯顿维拉 (v03).fm`（Copy → 解析副本） |
+> | **真实 FM27 存档测试** | `<FM 存档目录>\\示例存档 (v03).fm`（Copy → 解析副本） |
 > | **模拟数据测试** | 上游 `career.py` 生成的 FM26 合成生涯；FM27 元数据存档；损坏/截断/锁定等 12 个错误场景 |
 > | **代码级测试** | fmsave 源码阅读 + 直接调用 API 的隔离探针（`measure_decode.py`、`validate_save` 探针） |
 >
@@ -140,14 +140,14 @@ def main() -> None:
 
 | 项 | 值 |
 | --- | --- |
-| 原存档路径 | `D:\\Football Manager\\Lan Charles-阿斯顿维拉 (v03).fm` |
+| 原存档路径 | `<FM 存档目录>\\示例存档 (v03).fm` |
 | 文件大小 | {fmt_int(REAL['source']['size_bytes'])} B（约 {REAL['source']['size_bytes'] / 1024 / 1024:.1f} MiB） |
 | 原存档最后修改时间 | 2026-12-02 21:02:14（测试前记录） |
 | 原存档属性 | Archive（测试前记录，测试后未变） |
 | SHA-256（测试前） | `{REAL['source']['sha256'].upper()}` |
 | SHA-256（测试后） | `{REAL['source']['sha256_after'].upper()}` |
 | 原件是否被修改 | **否**（哈希一致，`unchanged={str(REAL['source']['sha256'].upper() == REAL['source']['sha256_after'].upper()).lower()}`） |
-| 副本路径 | `backend/tests/poc_parser/tmp_saves/Lan Charles-阿斯顿维拉 (v03).fm` |
+| 副本路径 | `backend/tests/poc_parser/tmp_saves/示例存档 (v03).fm` |
 | 副本 SHA-256 | `{REAL['source']['copy_sha256'].upper()}`（与原件一致） |
 | 解析对象 | 副本再复制出的临时文件；**从未对原件打开写句柄，也未直接解析原件** |
 

@@ -88,7 +88,7 @@
 ## 5. 复现命令
 
 ```powershell
-cd "E:\DSH PitchLens Project\pitchlens\backend"
+cd "pitchlens\backend"
 
 # 测试（107 项，约 11 秒；其中 4 项性能验收需 var\real.db，否则 skip）
 .\.venv\Scripts\python.exe -m pytest -q
@@ -102,7 +102,7 @@ cd "E:\DSH PitchLens Project\pitchlens\backend"
 
 # 真实存档导入（约 129 秒，需本地存在该文件）
 .\.venv\Scripts\python.exe -m pitchlens_backend --db var\real.db import-save `
-  "tests\poc_parser\tmp_saves\Lan Charles-阿斯顿维拉 (v03).fm" --memory --json
+  "tests\poc_parser\tmp_saves\示例存档 (v03).fm" --memory --json
 ```
 
 真实存档路径和哈希见 `docs/benchmark.md` §14；不要提交存档文件或数据库文件（`.gitignore` 已覆盖
@@ -143,7 +143,7 @@ cd "E:\DSH PitchLens Project\pitchlens\backend"
 ## 8. Task 2B 验证
 
 ```powershell
-cd "E:\DSH PitchLens Project\pitchlens\backend"
+cd "pitchlens\backend"
 
 # 全量测试（真实 var\real.db 存在时 107 passed，含 4 项性能验收）
 .\.venv\Scripts\python.exe -m pytest -q
@@ -325,7 +325,7 @@ Task 3A Playwright 使用的临时数据库在测试清理时已删除；用**�
 | 项目 | 复现值 |
 | --- | --- |
 | 复现 import id | `9b3525d1-8838-46cc-b5d9-c898d6e7164e` |
-| 存档 | `Lan Charles-阿斯顿维拉 (v03).fm`，hash `65134a1e…1ebe3` |
+| 存档 | `示例存档 (v03).fm`，hash `65134a1e…1ebe3` |
 | counts | players 42,347 / clubs 25,898 / nations 251 / field_quality_rows **86** |
 | `nations.name` 非空 | **0 / 251** |
 | nation `field_quality` 行 | **3**，全部 `entity_uid='*'`：`nation_id` unconfirmed、`database_id` unconfirmed、`name` **missing** |
@@ -534,13 +534,15 @@ chip / toast 等）。`index.css` 的 `.card/.btn/.input/.chip/.skeleton` 全部
   viewport 固定 1440x900 / 1920x1080（CDP `Emulation.setDeviceMetricsOverride`，CSS 像素截图，
   每张断言尺寸），数据源固定 `backend/var/real.db`（单一 ready 导入 `9bf0b126-…`）与
   `backend/var/demo-desktop.db`。
-- `before/` 为改造前基线（22 状态 × 2 = 44 张，已用 `before/.frozen` 冻结，重拍需
-  `SHOT_ALLOW_BEFORE_RESHOT=1`）；`after/` 为改造后（43 状态 × 2 = 86 张），按 `SHOT_PAGES` 分块重跑，
-  只裁掉对应页面前的旧图，避免误删其它页面。
+- `before/` 原为改造前基线（22 状态 × 2 = 44 张，`before/.frozen` 冻结）。2026-12-06 开源隐私自查发现
+  `before/global-error-*.png` 的调试堆栈含本机绝对路径、其余基线含真实存档显示名，故整组从公开仓库移除
+  （本地备份保留，`.gitignore` 忽略该目录），不再提供 before/after 成对对比。
+- `after/` 为当前构建（43 状态 × 2 = 86 张），按 `SHOT_PAGES` 分块重跑，只裁掉对应页面前缀的旧图，
+  避免误删其它页面；顶栏/侧栏与导入区的存档显示名已做隐私遮盖。
 - 加载骨架截图使用 CDP CPU 限速 + 暂停渲染线程抓帧（`Page.captureScreenshot`），不是等待后的回填；
   侧车失败截图使用损坏文件作为 `PITCHLENS_DB`（而非不存在的路径，后者会建空库）。
 - `docs/screenshots/task-3c/INDEX.md` 与 `STATUS.json` 由 `apps/desktop/scripts/build-screenshot-index.mjs`
-  生成：成对列出 before/after、标 `fixed`/`new`、每张图记录 sha256 与字节数。`INDEX.md` 同时记录
+  生成：只列 after、标 `after`、每张图记录 sha256 与字节数。`INDEX.md` 同时记录
   已知限制（空库时数据库/比较入口禁用、故这两页没有"无导入"空态截图）。
 
 ### 16.7 测试与未做项
@@ -553,7 +555,7 @@ chip / toast 等）。`index.css` 的 `.card/.btn/.input/.chip/.skeleton` 全部
 
 ### 17.1 现象与根因
 
-安装版导入 `D:\Football Manager\Lan Charles-阿斯顿维拉.fm` 失败，UI 显示：
+安装版导入 `<FM 存档目录>\示例存档.fm` 失败，UI 显示：
 
 ```text
 invalid params: path: Input should be a valid string, unable to parse raw data as a unicode string
@@ -593,11 +595,11 @@ invalid params: path: Input should be a valid string, unable to parse raw data a
 
 - 冻结 sidecar 启动日志：`stdio encodings stdin=utf-8/strict stdout=utf-8/strict stderr=utf-8/replace`。
 - 冻结 sidecar + 二进制管道一次导入四种路径全部成功：`save.fm`、
-  `测试存档.fm`、`Lan Charles-阿斯顿维拉.fm`、`测试 目录\Lan Charles-阿斯顿维拉.fm`；
+  `测试存档.fm`、`示例存档.fm`、`测试 目录\示例存档.fm`；
   同一内容按 hash 去重，指向同一 import 行。
 - 开发态模块入口在 `PYTHONIOENCODING=gbk` 下导入 `D:\pitchlens-test\测试存档.fm` 成功。
 - 缺文件的中文路径返回 `not_found`（消息含原路径），不再出现 Pydantic 英文错误。
-- 原始存档 `D:\Football Manager\Lan Charles-阿斯顿维拉.fm`（122,947,478 B）只读导入成功，
+- 原始存档 `<FM 存档目录>\示例存档.fm`（122,947,478 B）只读导入成功，
   36.4 s，42,585 球员；它比 `tmp_saves` 的副本（117,663,796 B，42,347 球员）新，
   两者 hash 不同，因此数量不同是预期结果，不是回归。
 

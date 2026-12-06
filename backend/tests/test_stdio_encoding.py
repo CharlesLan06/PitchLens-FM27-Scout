@@ -12,8 +12,10 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -24,12 +26,10 @@ from pitchlens_backend.schemas.rpc import PATH_DECODE_ERROR, SaveImportParams
 from rpc_support import make_app
 
 BACKEND_ROOT = Path(__file__).resolve().parents[1]
-TEST_ROOT = Path(r"D:\pitchlens-test")
+TEST_ROOT = Path(os.environ.get("PITCHLENS_TEST_ROOT", Path(tempfile.gettempdir()) / "pitchlens-test"))
 
 
 def _ensure_test_root() -> Path:
-    if not Path("D:/").exists():  # pragma: no cover - only on non-D machines
-        pytest.skip("D: drive is required by the packaging regression plan")
     TEST_ROOT.mkdir(parents=True, exist_ok=True)
     return TEST_ROOT
 
@@ -64,8 +64,8 @@ def test_save_import_paths_survive_gbk_text_wrapper(
     targets = [
         _copy(synthetic_save, root / "save.fm"),
         _copy(synthetic_save, root / "测试存档.fm"),
-        _copy(synthetic_save, root / "Lan Charles-阿斯顿维拉.fm"),
-        _copy(synthetic_save, root / "测试 目录" / "Lan Charles-阿斯顿维拉.fm"),
+        _copy(synthetic_save, root / "示例存档.fm"),
+        _copy(synthetic_save, root / "测试 目录" / "示例存档.fm"),
     ]
     requests = [
         {"id": f"imp-{index}", "method": "save.import", "params": {"path": str(target)}}
@@ -107,7 +107,7 @@ def test_invalid_utf8_line_returns_actionable_error_and_keeps_serving(rpc_app) -
 
 
 def test_save_import_params_decode_bytes_and_reject_lossy_input() -> None:
-    path = "D:\\Football Manager\\Lan Charles-阿斯顿维拉.fm"
+    path = "D:\\示例 目录\\示例存档.fm"
     assert SaveImportParams.model_validate({"path": path.encode("utf-8")}).path == path
 
     with pytest.raises(ValidationError) as excinfo:
@@ -126,13 +126,13 @@ def test_module_entrypoint_uses_utf8_even_with_gbk_environment(tmp_path: Path) -
         {
             "id": "cjk",
             "method": "save.import",
-            "params": {"path": "D:\\pitchlens-test\\missing-测试.fm"},
+            "params": {"path": str(root / "missing-测试.fm")},
         },
         ensure_ascii=False,
     ).encode("utf-8") + b"\n"
     env = {
         key: value
-        for key, value in __import__("os").environ.items()
+        for key, value in os.environ.items()
         if key not in {"PYTHONIOENCODING", "PYTHONUTF8"}
     }
     env["PYTHONIOENCODING"] = "gbk"

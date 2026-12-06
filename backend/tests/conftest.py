@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -23,11 +24,11 @@ from pitchlens_backend.services.import_service import ImportConfig, ImportServic
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 SYNTHETIC_SAVE = FIXTURES / "fm26_synthetic_career.fm"
 METADATA_ONLY_SAVE = FIXTURES / "fm27_metadata_only.fm"
-REAL_SAVE = (
-    Path(__file__).resolve().parent
-    / "poc_parser"
-    / "tmp_saves"
-    / "Lan Charles-阿斯顿维拉 (v03).fm"
+REAL_SAVE = Path(
+    os.environ.get(
+        "PITCHLENS_REAL_SAVE",
+        str(Path(__file__).resolve().parent / "poc_parser" / "tmp_saves" / "real-save.fm"),
+    )
 )
 
 

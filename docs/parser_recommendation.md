@@ -2,7 +2,7 @@
 
 > 依据：`docs/fmsave_analysis.md`、`docs/field_mapping.md`、`docs/benchmark.md`、`docs/data_quality_report.json`、
 > `docs/error_handling.json`，以及 `backend/tests/poc_parser/` 的源码与运行结果。
-> 真实存档：`D:\Football Manager\Lan Charles-阿斯顿维拉 (v03).fm`（FM27 `27.1.1+2511875`）。
+> 真实存档：`<FM 存档目录>\示例存档 (v03).fm`（FM27 `27.1.1+2511875`）。
 > 原件测试前后 SHA-256 一致（`65134A1E…C1EBE3`），解析只发生在副本上。
 
 ## 1. 结论

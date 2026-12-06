@@ -6,7 +6,7 @@
 - 目的：验证 `fmsave` 能否作为 PitchLens 第一版 FM27 存档 Parser（Task 1.2–1.5）。
 - 结论与证据：`../../../docs/fmsave_analysis.md`、`../../../docs/benchmark.md`、
   `../../../docs/parser_recommendation.md`、`../../../docs/data_quality_report.json`。
-- 已用真实存档验证：`D:\Football Manager\Lan Charles-阿斯顿维拉 (v03).fm`（FM27 `27.1.1+2511875`，
+- 已用真实存档验证：`<FM 存档目录>\示例存档 (v03).fm`（FM27 `27.1.1+2511875`，
   42,347 名球员；原件 SHA-256 测试前后一致）。
 
 ## 安全约束（与 PL-DEC-010 一致）
@@ -29,15 +29,15 @@ python -m venv .venv
 
 ```powershell
 # 1) 只读复制真实存档到项目临时目录（先建 tmp_saves/，不要直接解析原件）
-Copy-Item -LiteralPath 'D:\Football Manager\Lan Charles-阿斯顿维拉 (v03).fm' `
-    -Destination '.\tmp_saves\Lan Charles-阿斯顿维拉 (v03).fm'
+Copy-Item -LiteralPath '<FM 存档目录>\示例存档 (v03).fm' `
+    -Destination '.\tmp_saves\示例存档 (v03).fm'
 
 # 2) 解析副本（POC 会再复制一次到 %TEMP%，原件/项目副本都不会被写）
-.\.venv\Scripts\python.exe fm27_poc.py ".\tmp_saves\Lan Charles-阿斯顿维拉 (v03).fm" `
+.\.venv\Scripts\python.exe fm27_poc.py ".\tmp_saves\示例存档 (v03).fm" `
     --test-class real --out results\real
 
 # 3) 仅测 fmsave 解码耗时/内存（不含 POC 的 JSON 导出与质量分析）
-.\.venv\Scripts\python.exe measure_decode.py ".\tmp_saves\Lan Charles-阿斯顿维拉 (v03).fm" `
+.\.venv\Scripts\python.exe measure_decode.py ".\tmp_saves\示例存档 (v03).fm" `
     --out results\real\decode_only.json
 
 # 4) 生成字段质量报告

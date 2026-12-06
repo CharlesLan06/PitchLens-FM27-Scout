@@ -113,8 +113,14 @@ pnpm test:e2e        # mock 项目：21 passed，使用演示数据库
 pnpm test:e2e:real   # real 项目：3 passed，需要 backend/var/real.db 与真实存档
 ```
 
-真实存档测试读取 `backend/tests/poc_parser/tmp_saves/Lan Charles-阿斯顿维拉 (v03).fm`
-（117 MB，gitignored）。缺失时自动 skip。
+真实存档测试需要本机一份 FM27 存档副本，用环境变量指定（存档不进仓库）：
+
+```powershell
+$env:PITCHLENS_REAL_SAVE = 'D:\<你的存档目录>\<存档名>.fm'
+pnpm test:e2e:real
+```
+
+缺失时自动 skip；测试只读副本，不修改原存档。
 
 ```powershell
 pnpm test:e2e:all    # 全部项目（不含 packaged）

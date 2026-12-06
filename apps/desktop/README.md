@@ -78,11 +78,10 @@ pnpm --dir apps/desktop exec playwright test --project=real
 - `mock` uses `tests/.tmp/e2e-demo.db`, seeded by `scripts/seed_demo_db.py`.
   It contains a 60-player experimental build and a 5-player known build,
   including a nameless nation for the `#<nation_id>` fallback.
-- `real` imports
-  `backend/tests/poc_parser/tmp_saves/Lan Charles-阿斯顿维拉 (v03).fm`
-  through the actual UI and asserts 42,347 players, build `27.1.1+2511875`,
-  the experimental banner, the bundled nation map (English nation labels, no
-  bare numeric id), and a verified profile. It also opens
+- `real` imports a local save pointed to by `PITCHLENS_REAL_SAVE` through the
+  actual UI (the save is never committed) and asserts 42,347 players, build
+  `27.1.1+2511875`, the experimental banner, the bundled nation map (English
+  nation labels, no bare numeric id), and a verified profile. It also opens
   `backend/var/real.db` and checks both quality scopes.
 - Tests are tagged `[mock]` / `[real]` in their titles. Failures store
   screenshots and traces under `tests/results/`; visual artifacts are written

@@ -2,9 +2,11 @@
  * Builds docs/screenshots/task-3c/INDEX.md and STATUS.json from the PNG files the
  * screenshot spec wrote.
  *
- * `before/` is the frozen pre-3C baseline (see before/.frozen); `after/` is the
- * current build. A handful of states were renamed when the after set was
- * restructured, so BEFORE_ALIAS maps an after state to its baseline file name.
+ * `before/` was the frozen pre-3C baseline. It was removed from the public repo
+ * because one baseline error screenshot contained a local absolute path; the
+ * current `after/` set is complete on its own. A handful of states were renamed
+ * when the after set was restructured, so BEFORE_ALIAS maps an after state to
+ * its baseline file name when a local baseline is present.
  *
  * Usage: node scripts/build-screenshot-index.mjs
  */
@@ -142,13 +144,14 @@ function main() {
     const beforeShots = byViewport(before.filter((entry) => entry.base === beforeBase));
     const afterShots = byViewport(after.filter((entry) => entry.base === base));
     const paired = Boolean(beforeShots['1440x900'] || beforeShots['1920x1080']);
+    const status = paired ? 'fixed' : before.length > 0 ? 'new' : 'after';
     return {
       base,
       page: meta[0],
       state: meta[1],
       description: meta[2],
       note: meta[3],
-      status: paired ? 'fixed' : 'new',
+      status,
       before: beforeShots,
       after: afterShots,
     };
@@ -156,12 +159,17 @@ function main() {
 
   const fixed = rows.filter((row) => row.status === 'fixed').length;
   const added = rows.filter((row) => row.status === 'new').length;
+  const afterOnly = rows.filter((row) => row.status === 'after').length;
 
   const lines = [];
   lines.push('# Task 3C 截图索引');
   lines.push('');
   lines.push(
-    '由 `apps/desktop/scripts/build-screenshot-index.mjs` 从 `before/` 与 `after/` 的 PNG 自动生成（含每张图的 sha256，见 `STATUS.json`）。',
+    '由 `apps/desktop/scripts/build-screenshot-index.mjs` 从 `after/` 的 PNG 自动生成（含每张图的 sha256，见 `STATUS.json`）。',
+  );
+  lines.push('');
+  lines.push(
+    '> 历史 `before/` 基线因其中一张错误截图包含本机绝对路径，已从公开仓库移除（本地备份保留）；本索引只列 `after/` 当前构建截图。',
   );
   lines.push('');
   lines.push('## 固定条件');
@@ -175,13 +183,16 @@ function main() {
   lines.push(
     '| 生成命令 | `SHOT_PHASE=after pnpm exec playwright test --project=screenshots`；分块用 `SHOT_PAGES=heatmap,radar` |',
   );
-  lines.push('| 冻结规则 | `before/` 为改造前基线，`before/.frozen` 存在时禁止重拍；after 每次重跑按页面前缀裁剪 |');
-  lines.push('| 文件数 | before 22 个状态 × 2 viewport = 44 张；after 43 个状态 × 2 viewport = 86 张 |');
+  lines.push('| 冻结规则 | `before/` 已因隐私原因移除；`after/` 每次重跑按页面前缀裁剪 |');
+  lines.push(
+    `| 文件数 | after ${afterBases.length} 个状态 × 2 viewport = ${after.length} 张 |`,
+  );
   lines.push('');
   lines.push('## 状态标记');
   lines.push('');
   lines.push('- `fixed`：before 中记录的视觉/交互问题已在 after 修复，成对给出。');
   lines.push('- `new`：after 新增的组件级或状态级截图，改造前未单独截取。');
+  lines.push('- `after`：历史 before 基线已移除，仅保留当前构建截图。');
   lines.push('- 备注列写明 3C.1–3C.4 中对应的改动；未标注的为“外观统一，无结构变化”。');
   lines.push('');
 
@@ -242,6 +253,7 @@ function main() {
       afterFiles: after.length,
       fixed,
       new: added,
+      afterOnly,
     },
     pairs: rows.map((row) => ({
       base: row.base,
@@ -263,7 +275,7 @@ function main() {
   fs.writeFileSync(STATUS_PATH, `${JSON.stringify(status, null, 2)}\n`, 'utf8');
 
   console.log(
-    `index: ${INDEX_PATH}\nstatus: ${STATUS_PATH}\nbefore=${before.length} after=${after.length} fixed=${fixed} new=${added}`,
+    `index: ${INDEX_PATH}\nstatus: ${STATUS_PATH}\nbefore=${before.length} after=${after.length} fixed=${fixed} new=${added} afterOnly=${afterOnly}`,
   );
 }
 

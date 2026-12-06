@@ -17,7 +17,7 @@
       "actual": {
         "outcome": "raised",
         "error_type": "FileNotFoundError",
-        "message": "[Errno 2] No such file or directory: 'C:\\\\Users\\\\CHARLE~1\\\\AppData\\\\Local\\\\Temp\\\\pitchlens_err_mbrnyd2e\\\\does_not_exist.fm'"
+        "message": "[Errno 2] No such file or directory: '%TEMP%\\pitchlens_err_mbrnyd2e\\does_not_exist.fm'"
       },
       "passed": true,
       "elapsed_ms": 0.24,

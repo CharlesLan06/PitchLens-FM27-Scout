@@ -8,20 +8,21 @@ import { REAL_SAVE, queueOpenDialog } from './helpers';
 /**
  * v1.0.0-rc2: installed-build regression for non-ASCII save paths.
  *
- * The rc1 installer failed on `D:\Football Manager\Lan Charles-阿斯顿维拉.fm`
+ * The rc1 installer failed on a save path containing CJK characters and spaces
  * with `unable to parse raw data as a unicode string`. This test imports the
  * original save in place (read-only) and a copy under a Chinese directory with
  * spaces, on the installed exe, with a System32-only PATH.
  *
+ * The original save is supplied by the caller; it is never part of the repo.
  * Run with:
- *   PITCHLENS_PACKAGED_EXE="E:\pitchlens-test\PitchLens.exe" pnpm test:e2e:packaged
+ *   PITCHLENS_PACKAGED_EXE="E:\pitchlens-test\PitchLens.exe" \
+ *   PITCHLENS_ORIGINAL_SAVE="D:\示例 目录\示例存档.fm" pnpm test:e2e:packaged
  */
 const EXE = process.env.PITCHLENS_PACKAGED_EXE ?? '';
-const ORIGINAL_SAVE =
-  process.env.PITCHLENS_ORIGINAL_SAVE ?? 'D:\\Football Manager\\Lan Charles-阿斯顿维拉.fm';
+const ORIGINAL_SAVE = process.env.PITCHLENS_ORIGINAL_SAVE ?? '';
 const WORK = 'D:\\pitchlens-test\\e2e-encoding';
 const USER_DATA = path.join(WORK, 'userdata');
-const CHINESE_COPY = path.join(WORK, '中文 目录', 'Lan Charles-阿斯顿维拉.fm');
+const CHINESE_COPY = path.join(WORK, '中文 目录', '示例存档.fm');
 
 interface Launched {
   app: ElectronApplication;
@@ -96,7 +97,7 @@ async function waitForNoSidecar(timeoutMs = 15_000): Promise<boolean> {
 
 test.describe('[packaged] CJK and space paths @packaged', () => {
   test.skip(!EXE || !fs.existsSync(EXE), `PITCHLENS_PACKAGED_EXE not set or missing: ${EXE}`);
-  test.skip(!fs.existsSync(ORIGINAL_SAVE), `original save not found: ${ORIGINAL_SAVE}`);
+  test.skip(!ORIGINAL_SAVE || !fs.existsSync(ORIGINAL_SAVE), 'PITCHLENS_ORIGINAL_SAVE not set or missing');
   test.skip(!fs.existsSync(REAL_SAVE), `real save fixture not found: ${REAL_SAVE}`);
 
   test('original CJK path and Chinese-directory copy both import', async () => {
@@ -107,8 +108,8 @@ test.describe('[packaged] CJK and space paths @packaged', () => {
     const hashBefore = sha256(ORIGINAL_SAVE);
     const originalSize = fs.statSync(ORIGINAL_SAVE).size;
     console.log(`[encoding] exe=${EXE}`);
-    console.log(`[encoding] original=${ORIGINAL_SAVE} (${originalSize} B)`);
-    console.log(`[encoding] copy=${CHINESE_COPY}`);
+    console.log(`[encoding] original=${path.basename(ORIGINAL_SAVE)} (${originalSize} B)`);
+    console.log(`[encoding] copy=${path.basename(CHINESE_COPY)}`);
 
     const launched = await launchInstalled(USER_DATA);
     console.log(`[encoding] startup: ${launched.startupMs} ms`);
@@ -121,7 +122,7 @@ test.describe('[packaged] CJK and space paths @packaged', () => {
       await expect(page.getByTestId('import-progress')).toContainText('导入流程完成', {
         timeout: 600_000,
       });
-      await expect(page.getByTestId('import-list')).toContainText('Lan Charles-阿斯顿维拉.fm');
+      await expect(page.getByTestId('import-list')).toContainText('示例存档.fm');
       // This on-disk save is newer than the tmp_saves fixture, hence 42,585.
       await expect(page.getByTestId('import-list')).toContainText('42,585');
       await expect(page.getByTestId('quality-field-registry-total')).toContainText('86 行');
