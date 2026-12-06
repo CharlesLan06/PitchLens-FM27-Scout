@@ -1,4 +1,7 @@
 # PitchLens
+![Version](https://img.shields.io/badge/version-v1.0.0-blue)
+![Platform](https://img.shields.io/badge/platform-Windows%2011-0078D6)
+![License](https://img.shields.io/badge/license-MIT-green)
 
 **把 Football Manager 存档变成可查询、可比较的球员数据库。** 本地运行、只读存档、不联网上传。
 
