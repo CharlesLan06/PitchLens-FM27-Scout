@@ -374,7 +374,8 @@ def make_known_players() -> list[dict[str, Any]]:
     specs = [
         ("Demo Anchor", 26, 1, 9001, "DC", "defender", 158, 170, 15, None),
         ("Demo Striker", 22, 2, 9002, "STC", "attacker", 151, 184, 14, None),
-        ("Demo Playmaker", 29, 3, 9003, "MC", "midfielder", 166, 166, 16, None),
+        # Deliberately at the 200 maximum to exercise CA/PA range handling.
+        ("Demo Playmaker", 29, 3, 9003, "MC", "midfielder", 200, 200, 16, None),
         ("Demo Winger", 20, 999, 9004, "AMR", "attacker", 128, 175, 12, None),
         ("Demo Prospect", 18, 7, 9005, "DL", "defender", 96, 161, 9, "finishing"),
     ]

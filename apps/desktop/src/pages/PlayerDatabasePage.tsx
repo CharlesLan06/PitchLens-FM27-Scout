@@ -32,6 +32,7 @@ import {
   type AppliedFilters,
   type FilterDraft,
 } from '../lib/playerLibraryState';
+import { CA_PA_MAX } from '../lib/constants';
 import {
   ChevronDownIcon,
   ChevronLeftIcon,
@@ -241,19 +242,19 @@ function buildDraftFilters(draft: FilterDraft): { filters: AppliedFilters; error
     return { filters: {}, error: '年龄最小值不能大于最大值。' };
   }
   if (
-    (caMin !== undefined && (caMin < 0 || caMin > 100)) ||
-    (caMax !== undefined && (caMax < 0 || caMax > 100))
+    (caMin !== undefined && (caMin < 0 || caMin > CA_PA_MAX)) ||
+    (caMax !== undefined && (caMax < 0 || caMax > CA_PA_MAX))
   ) {
-    return { filters: {}, error: 'CA 范围应在 0–100 之间。' };
+    return { filters: {}, error: `CA 范围应在 0–${CA_PA_MAX} 之间。` };
   }
   if (caMin !== undefined && caMax !== undefined && caMin > caMax) {
     return { filters: {}, error: 'CA 最小值不能大于最大值。' };
   }
   if (
-    (paMin !== undefined && (paMin < 0 || paMin > 100)) ||
-    (paMax !== undefined && (paMax < 0 || paMax > 100))
+    (paMin !== undefined && (paMin < 0 || paMin > CA_PA_MAX)) ||
+    (paMax !== undefined && (paMax < 0 || paMax > CA_PA_MAX))
   ) {
-    return { filters: {}, error: 'PA 范围应在 0–100 之间。' };
+    return { filters: {}, error: `PA 范围应在 0–${CA_PA_MAX} 之间。` };
   }
   if (paMin !== undefined && paMax !== undefined && paMin > paMax) {
     return { filters: {}, error: 'PA 最小值不能大于最大值。' };
@@ -668,7 +669,7 @@ export function PlayerDatabasePage({
                   id="ca-min"
                   className="input"
                   inputMode="numeric"
-                  placeholder="0"
+                  placeholder="1"
                   value={draft.caMin}
                   onChange={(event) => updateDraft('caMin', event.target.value)}
                   data-testid="ca-min"
@@ -682,7 +683,7 @@ export function PlayerDatabasePage({
                   id="ca-max"
                   className="input"
                   inputMode="numeric"
-                  placeholder="100"
+                  placeholder="200"
                   value={draft.caMax}
                   onChange={(event) => updateDraft('caMax', event.target.value)}
                   data-testid="ca-max"
@@ -696,7 +697,7 @@ export function PlayerDatabasePage({
                   id="pa-min"
                   className="input"
                   inputMode="numeric"
-                  placeholder="0"
+                  placeholder="1"
                   value={draft.paMin}
                   onChange={(event) => updateDraft('paMin', event.target.value)}
                   data-testid="pa-min"
@@ -710,7 +711,7 @@ export function PlayerDatabasePage({
                   id="pa-max"
                   className="input"
                   inputMode="numeric"
-                  placeholder="100"
+                  placeholder="200"
                   value={draft.paMax}
                   onChange={(event) => updateDraft('paMax', event.target.value)}
                   data-testid="pa-max"

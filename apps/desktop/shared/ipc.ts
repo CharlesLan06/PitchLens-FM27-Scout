@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { CA_PA_MAX } from './constants';
 import {
   FIELD_STATUSES,
   POSITION_CODES,
@@ -236,10 +237,10 @@ export const playerFiltersSchema = z
     clubName: z.string().max(100).optional(),
     positions: z.array(positionCodeSchema).max(15).optional(),
     positionGroups: z.array(positionGroupSchema).max(5).optional(),
-    caMin: integerRange(0, 100),
-    caMax: integerRange(0, 100),
-    paMin: integerRange(0, 100),
-    paMax: integerRange(0, 100),
+    caMin: integerRange(0, CA_PA_MAX),
+    caMax: integerRange(0, CA_PA_MAX),
+    paMin: integerRange(0, CA_PA_MAX),
+    paMax: integerRange(0, CA_PA_MAX),
   })
   .strict()
   .superRefine((value, ctx) => {
@@ -266,10 +267,10 @@ export const playerSearchParamsSchema = z
     clubName: z.string().max(100).optional(),
     positions: z.array(positionCodeSchema).max(15).optional(),
     positionGroups: z.array(positionGroupSchema).max(5).optional(),
-    caMin: integerRange(0, 100),
-    caMax: integerRange(0, 100),
-    paMin: integerRange(0, 100),
-    paMax: integerRange(0, 100),
+    caMin: integerRange(0, CA_PA_MAX),
+    caMax: integerRange(0, CA_PA_MAX),
+    paMin: integerRange(0, CA_PA_MAX),
+    paMax: integerRange(0, CA_PA_MAX),
     page: z.number().int().min(1).max(100_000).optional(),
     pageSize: z.number().int().min(1).max(200).optional(),
     sortBy: z
@@ -306,10 +307,10 @@ export const exportParamsSchema = z
     clubName: z.string().max(100).optional(),
     positions: z.array(positionCodeSchema).max(15).optional(),
     positionGroups: z.array(positionGroupSchema).max(5).optional(),
-    caMin: integerRange(0, 100),
-    caMax: integerRange(0, 100),
-    paMin: integerRange(0, 100),
-    paMax: integerRange(0, 100),
+    caMin: integerRange(0, CA_PA_MAX),
+    caMax: integerRange(0, CA_PA_MAX),
+    paMin: integerRange(0, CA_PA_MAX),
+    paMax: integerRange(0, CA_PA_MAX),
     playerUids: z.array(positiveIntSchema).max(1000).optional(),
     includeAttributes: z.boolean().optional(),
   })
