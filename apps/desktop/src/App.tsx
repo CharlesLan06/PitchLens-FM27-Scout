@@ -3,6 +3,7 @@ import type { DatasetSummary, SaveImport } from '@shared/types';
 import { formatNumber, formatDate } from '@shared/labels';
 import { api, errorMessage, isElectron } from './lib/api';
 import { ThemeProvider, useTheme } from './lib/theme';
+import { clearPlayerLibraryState } from './lib/playerLibraryState';
 import {
   AlertIcon,
   ChevronRightIcon,
@@ -129,11 +130,16 @@ function App() {
 
   const handleSelectImport = (id: string) => {
     if (!id || id === activeId) return;
+    // Switching imports is an explicit reset of the library view; opening a
+    // profile and coming back keeps the per-import state, but a different
+    // save starts its own session state (matching the existing expectations).
+    if (activeId) clearPlayerLibraryState(activeId);
     setActiveId(id);
     setView((current) => (current.kind === 'profile' ? { kind: 'database' } : current));
   };
 
   const handleImported = (save: SaveImport) => {
+    if (activeId) clearPlayerLibraryState(activeId);
     setImports((current) => [save, ...current.filter((item) => item.id !== save.id)]);
     setActiveId(save.id);
     setView({ kind: 'import' });

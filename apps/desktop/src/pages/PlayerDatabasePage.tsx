@@ -11,7 +11,6 @@ import {
 import { useVirtualizer } from '@tanstack/react-virtual';
 import type {
   ImportStatus,
-  PlayerFilters,
   PlayerListItem,
   PlayerSearchResult,
   PositionCode,
@@ -26,6 +25,13 @@ import {
   positionLabel,
 } from '@shared/labels';
 import { api, errorMessage } from '../lib/api';
+import {
+  EMPTY_DRAFT,
+  loadPlayerLibraryState,
+  savePlayerLibraryState,
+  type AppliedFilters,
+  type FilterDraft,
+} from '../lib/playerLibraryState';
 import {
   ChevronDownIcon,
   ChevronLeftIcon,
@@ -67,36 +73,6 @@ const POSITION_CODES: PositionCode[] = [
   'WBL',
   'WBR',
 ];
-
-interface FilterDraft {
-  query: string;
-  ageMin: string;
-  ageMax: string;
-  caMin: string;
-  caMax: string;
-  paMin: string;
-  paMax: string;
-  club: string;
-  nation: string;
-  positions: PositionCode[];
-}
-
-interface AppliedFilters extends PlayerFilters {
-  nationLabel?: string;
-}
-
-const EMPTY_DRAFT: FilterDraft = {
-  query: '',
-  ageMin: '',
-  ageMax: '',
-  caMin: '',
-  caMax: '',
-  paMin: '',
-  paMax: '',
-  club: '',
-  nation: '',
-  positions: [],
-};
 
 const COLUMN_LABELS: Record<string, string> = {
   name: '球员',
@@ -343,19 +319,27 @@ export function PlayerDatabasePage({
   onOpenPlayer: (playerUid: number) => void;
 }) {
   const toast = useToast();
-  const [draft, setDraft] = useState<FilterDraft>(EMPTY_DRAFT);
-  const [applied, setApplied] = useState<AppliedFilters>({});
+  // Restore the previous in-session view state for this import (filter draft,
+  // applied filters, page, sort and column visibility). This is what makes
+  // opening a player profile and returning keep the exact list state.
+  const [restoredState] = useState(() => loadPlayerLibraryState(importId));
+  const [draft, setDraft] = useState<FilterDraft>(restoredState?.draft ?? EMPTY_DRAFT);
+  const [applied, setApplied] = useState<AppliedFilters>(restoredState?.applied ?? {});
   const [formError, setFormError] = useState<string | null>(null);
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(50);
-  const [sorting, setSorting] = useState<SortingState>([{ id: 'ca', desc: true }]);
-  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
+  const [page, setPage] = useState(restoredState?.page ?? 1);
+  const [pageSize, setPageSize] = useState(restoredState?.pageSize ?? 50);
+  const [sorting, setSorting] = useState<SortingState>(
+    restoredState?.sorting ?? [{ id: 'ca', desc: true }],
+  );
+  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(
+    restoredState?.columnVisibility ?? {},
+  );
   const [result, setResult] = useState<PlayerSearchResult | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
   const [exporting, setExporting] = useState<'csv' | 'xlsx' | null>(null);
-  const [filtersOpen, setFiltersOpen] = useState(true);
+  const [filtersOpen, setFiltersOpen] = useState(restoredState?.filtersOpen ?? true);
   const requestSeq = useRef(0);
   const scrollRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
@@ -410,6 +394,18 @@ export function PlayerDatabasePage({
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: 0 });
   }, [page, applied, sorting, pageSize]);
+
+  useEffect(() => {
+    savePlayerLibraryState(importId, {
+      draft,
+      applied,
+      page,
+      pageSize,
+      sorting: sorting.map(({ id, desc }) => ({ id, desc })),
+      columnVisibility,
+      filtersOpen,
+    });
+  }, [importId, draft, applied, page, pageSize, sorting, columnVisibility, filtersOpen]);
 
   const rows = result?.items ?? [];
 
