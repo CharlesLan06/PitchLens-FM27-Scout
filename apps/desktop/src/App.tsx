@@ -4,6 +4,7 @@ import { formatNumber, formatDate } from '@shared/labels';
 import { api, errorMessage, isElectron } from './lib/api';
 import { ThemeProvider, useTheme } from './lib/theme';
 import { clearPlayerLibraryState } from './lib/playerLibraryState';
+import { APP_VERSION_LABEL } from './lib/version';
 import {
   AlertIcon,
   ChevronRightIcon,
@@ -296,6 +297,13 @@ function App() {
               存档与数据库仅保存在本机，不上传网络；原始存档始终只读。
             </p>
           </div>
+        </div>
+        <div
+          className="px-3.5 py-2 font-mono text-9 text-text-muted"
+          data-testid="app-version"
+          title={`PitchLens ${APP_VERSION_LABEL}`}
+        >
+          {APP_VERSION_LABEL}
         </div>
       </aside>
 
@@ -601,7 +609,7 @@ function SettingsPage({
               <div className="space-y-3">
                 <SettingsRow
                   label="产品"
-                  value="PitchLens v1.1 · FM27 存档球探分析工作台"
+                  value={`PitchLens ${APP_VERSION_LABEL} · FM27 存档球探分析工作台`}
                   testId="about-product"
                 />
                 <SettingsRow
