@@ -235,8 +235,11 @@ function buildDraftFilters(draft: FilterDraft): { filters: AppliedFilters; error
   if (numeric.some((value) => Number.isNaN(value))) {
     return { filters: {}, error: '年龄与能力范围必须是数字。' };
   }
-  if ((ageMin !== undefined && ageMin < 0) || (ageMax !== undefined && ageMax > 120)) {
-    return { filters: {}, error: '年龄范围应在 0–120 之间。' };
+  if (
+    (ageMin !== undefined && (!Number.isInteger(ageMin) || ageMin < 0)) ||
+    (ageMax !== undefined && (!Number.isInteger(ageMax) || ageMax < 0))
+  ) {
+    return { filters: {}, error: '年龄必须是非负整数。' };
   }
   if (ageMin !== undefined && ageMax !== undefined && ageMin > ageMax) {
     return { filters: {}, error: '年龄最小值不能大于最大值。' };
@@ -641,7 +644,7 @@ export function PlayerDatabasePage({
                   id="age-min"
                   className="input"
                   inputMode="numeric"
-                  placeholder="15"
+                  placeholder="不限"
                   value={draft.ageMin}
                   onChange={(event) => updateDraft('ageMin', event.target.value)}
                   data-testid="age-min"
@@ -655,7 +658,7 @@ export function PlayerDatabasePage({
                   id="age-max"
                   className="input"
                   inputMode="numeric"
-                  placeholder="40"
+                  placeholder="不限"
                   value={draft.ageMax}
                   onChange={(event) => updateDraft('ageMax', event.target.value)}
                   data-testid="age-max"
