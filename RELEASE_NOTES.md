@@ -1,5 +1,8 @@
 # PitchLens v1.0.0-rc2 发布说明
 
+> 历史发布说明：仓库标签 `v1.0.0` 指向本 rc2 提交。v1.1.0 发布说明见
+> [docs/RELEASE_NOTES_v1.1.0.md](docs/RELEASE_NOTES_v1.1.0.md)。
+
 **发布日期**：2026-12-05
 **版本**：`1.0.0-rc2`（发布候选；替代未通过验收的 rc1）
 **平台**：Windows x64（Windows 11 验证；Windows 10 未验证）
@@ -66,7 +69,7 @@ Get-FileHash .\PitchLens-Setup-1.0.0-rc2-x64.exe -Algorithm SHA256
 | 后端 `pytest -q` | **134 passed**（新增 `test_stdio_encoding.py` 4 项） |
 | Playwright mock | **21 passed** |
 | Playwright real（真实存档） | **3 passed** |
-| 安装包静默安装 | 退出码 0，安装到 `E:\pitchlens-test`，可启动 |
+| 安装包静默安装 | 退出码 0，安装到独立临时测试目录，可启动 |
 | 安装后 E2E 全流程（`packaged.spec.ts`） | **passed / 2.3 min 合计**：空状态 → 导入 → 球员库 → 比较 → 保存方案 → 重启 → 加载 → 导出 CSV → sidecar 清理 |
 | 安装后 E2E 编码（`packaged-encoding.spec.ts`） | **passed**：原路径 122,947,478 B 只读导入 37.7 s / 42,585 球员；中文目录副本 34.2 s / 42,347 球员、229/251 国籍、62/23/0/1；原存档 SHA256 前后一致 |
 | 安装启动耗时 | 首次 581 ms；重启 690 ms；编码用例 1,628 ms |

@@ -109,7 +109,7 @@ pnpm build
 
 ```powershell
 cd apps\desktop
-pnpm test:e2e        # mock 项目：21 passed，使用演示数据库
+pnpm test:e2e        # mock 项目：29 passed，使用演示数据库
 pnpm test:e2e:real   # real 项目：3 passed，需要 backend/var/real.db 与真实存档
 ```
 
@@ -167,7 +167,7 @@ backend\.venv\Scripts\python.exe scripts\verify-sidecar.py
 ```
 
 等价于 `pnpm build:sidecar && pnpm build && electron-builder --win nsis --x64`。
-默认产物：`apps/desktop/release/PitchLens-Setup-1.0.0-rc2-x64.exe`，并写
+默认产物：`apps/desktop/release/PitchLens-Setup-1.1.0-x64.exe`，并写
 `release-report.json`（大小、SHA256、解包体积）。若默认目录被占用（例如旧 `app.asar`
 仍被系统索引锁定），可输出到新目录：
 
