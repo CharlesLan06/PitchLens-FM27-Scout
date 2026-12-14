@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ATTRIBUTE_GROUPS, attributeLabel } from '@shared/labels';
 import { EChart } from '../charts/EChart';
-import { CHART_COLORS, CHART_INK, CHART_LINE, CHART_MUTED } from '../charts/echartsSetup';
+import { CHART_COLORS, useChartTokens } from '../charts/echartsSetup';
 import { Notice } from '../ui';
 import { DEFAULT_RADAR_ATTRIBUTES, attributeCompleteForAll } from './weights';
 import { radarTooltipLines } from './tooltips';
@@ -18,6 +18,7 @@ export function RadarPanel({ result }: { result: ComparisonResult }) {
   const [dimensions, setDimensions] = useState<string[]>(DEFAULT_RADAR_ATTRIBUTES);
   const [pickerOpen, setPickerOpen] = useState(false);
   const uids = useMemo(() => result.players.map((player) => player.player_uid), [result.players]);
+  const tokens = useChartTokens();
 
   const { drawn, skipped } = useMemo(() => {
     const drawnList: string[] = [];
@@ -45,9 +46,9 @@ export function RadarPanel({ result }: { result: ComparisonResult }) {
       color: [...CHART_COLORS],
       tooltip: {
         trigger: 'item',
-        backgroundColor: 'rgba(2, 6, 23, 0.92)',
-        borderColor: CHART_LINE,
-        textStyle: { color: CHART_INK, fontSize: 11 },
+        backgroundColor: tokens.tooltipBg,
+        borderColor: tokens.tooltipBorder,
+        textStyle: { color: tokens.ink, fontSize: 11 },
         formatter: (params: { seriesName?: string; dataIndex?: number; value?: number[] }) => {
           const name = params.seriesName ?? '';
           const values = params.value ?? [];
@@ -66,7 +67,7 @@ export function RadarPanel({ result }: { result: ComparisonResult }) {
       },
       legend: {
         bottom: 0,
-        textStyle: { color: CHART_MUTED, fontSize: 10 },
+        textStyle: { color: tokens.muted, fontSize: 10 },
         itemWidth: 10,
         itemHeight: 8,
         data: result.players.map((player) => player.name ?? `#${player.player_uid}`),
@@ -75,10 +76,10 @@ export function RadarPanel({ result }: { result: ComparisonResult }) {
         center: ['50%', '46%'],
         radius: '60%',
         indicator,
-        splitLine: { lineStyle: { color: CHART_LINE } },
-        splitArea: { areaStyle: { color: ['rgba(148,163,184,0.03)', 'rgba(148,163,184,0.07)'] } },
-        axisLine: { lineStyle: { color: CHART_LINE } },
-        axisName: { color: CHART_MUTED, fontSize: 10 },
+        splitLine: { lineStyle: { color: tokens.line } },
+        splitArea: { areaStyle: { color: [...tokens.splitArea] } },
+        axisLine: { lineStyle: { color: tokens.line } },
+        axisName: { color: tokens.muted, fontSize: 10 },
       },
       series: [
         {
@@ -100,7 +101,7 @@ export function RadarPanel({ result }: { result: ComparisonResult }) {
       ],
       animationDuration: 240,
     };
-  }, [drawn, metricByKey, result.players, uids]);
+  }, [drawn, metricByKey, result.players, tokens, uids]);
 
   const toggleAll = (checked: boolean, groupId: string) => {
     const group = ATTRIBUTE_GROUPS.find((entry) => entry.id === groupId);
@@ -144,7 +145,7 @@ export function RadarPanel({ result }: { result: ComparisonResult }) {
               <label className="mb-1 flex items-center gap-1.5 text-10 font-semibold text-ink">
                 <input
                   type="checkbox"
-                  className="accent-emerald-400"
+                  className="accent-accent"
                   checked={group.fields.every((field) => dimensions.includes(field))}
                   onChange={(event) => toggleAll(event.target.checked, group.id)}
                   data-testid={`radar-group-${group.id}`}
@@ -164,7 +165,7 @@ export function RadarPanel({ result }: { result: ComparisonResult }) {
                     >
                       <input
                         type="checkbox"
-                        className="accent-emerald-400"
+                        className="accent-accent"
                         checked={checked}
                         disabled={disabled}
                         onChange={(event) =>

@@ -37,7 +37,7 @@ export function WeightEditor({
           <SlidersIcon size={14} className="text-muted" />
           <h2 className="text-12 font-semibold text-ink">属性权重</h2>
           <span
-            className={`chip px-1.5 py-0.5 text-10 ${custom ? 'text-amber-200' : 'text-muted'}`}
+            className={`chip px-1.5 py-0.5 text-10 ${custom ? 'text-warning' : 'text-muted'}`}
             data-testid="compare-weight-state"
           >
             {custom ? '自定义' : '等权（默认）'}

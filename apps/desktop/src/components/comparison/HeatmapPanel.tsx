@@ -1,9 +1,8 @@
 import { useMemo, useState } from 'react';
 import { attributeLabel } from '@shared/labels';
 import { EChart } from '../charts/EChart';
-import { CHART_INK, CHART_LINE, CHART_MUTED } from '../charts/echartsSetup';
+import { useChartTokens } from '../charts/echartsSetup';
 import {
-  UNBASED_COLOR,
   bandsFor,
   bandFor,
   formatDelta,
@@ -33,6 +32,7 @@ interface CellValue {
 export function HeatmapPanel({ result }: { result: ComparisonResult }) {
   const [onlyDiff, setOnlyDiff] = useState(true);
   const [palette, setPalette] = useState<HeatPalette>('diverging');
+  const tokens = useChartTokens();
 
   const { attributes, metricByKey } = useMemo(() => {
     const map = new Map(result.metrics.map((metric) => [metric.key, metric]));
@@ -111,7 +111,7 @@ export function HeatmapPanel({ result }: { result: ComparisonResult }) {
       .map((cell) => {
         const delta = cell.delta;
         const color =
-          delta === null ? UNBASED_COLOR : bandFor(palette, delta).color;
+          delta === null ? tokens.unbased : bandFor(palette, delta).color;
         const unconfirmed = cell.status === 'unconfirmed';
         return {
           value: [cell.x, cell.y, delta ?? 0] as [number, number, number],
@@ -119,7 +119,7 @@ export function HeatmapPanel({ result }: { result: ComparisonResult }) {
           label: { color: textColorFor(color) },
           itemStyle: {
             color,
-            borderColor: unconfirmed ? '#f4b860' : 'rgba(9, 14, 21, 0.9)',
+            borderColor: unconfirmed ? tokens.warning : tokens.cellBorder,
             borderWidth: unconfirmed ? 2 : 1,
             borderType: unconfirmed ? 'dashed' : 'solid',
           },
@@ -130,9 +130,9 @@ export function HeatmapPanel({ result }: { result: ComparisonResult }) {
       backgroundColor: 'transparent',
       grid: { left: 104, right: 18, top: 12, bottom: 82 },
       tooltip: {
-        backgroundColor: 'rgba(2, 6, 23, 0.92)',
-        borderColor: CHART_LINE,
-        textStyle: { color: CHART_INK, fontSize: 11 },
+        backgroundColor: tokens.tooltipBg,
+        borderColor: tokens.tooltipBorder,
+        textStyle: { color: tokens.ink, fontSize: 11 },
         formatter: (params: { data?: { value?: [number, number, number] } }) => {
           const [x, y] = params.data?.value ?? [0, 0, 0];
           const player = result.players[y];
@@ -164,8 +164,8 @@ export function HeatmapPanel({ result }: { result: ComparisonResult }) {
         type: 'category',
         data: attributes.map((attribute) => attributeLabel(attribute)),
         splitArea: { show: false },
-        axisLabel: { color: CHART_MUTED, fontSize: 9, rotate: 60, interval: 0 },
-        axisLine: { lineStyle: { color: CHART_LINE } },
+        axisLabel: { color: tokens.muted, fontSize: 9, rotate: 60, interval: 0 },
+        axisLine: { lineStyle: { color: tokens.line } },
         axisTick: { show: false },
       },
       yAxis: {
@@ -176,8 +176,8 @@ export function HeatmapPanel({ result }: { result: ComparisonResult }) {
           const suffix = `${missing > 0 ? `（缺 ${missing}）` : ''}${index === 0 ? ' · 基线' : ''}`;
           return `${name}${suffix}`;
         }),
-        axisLabel: { color: CHART_MUTED, fontSize: 10 },
-        axisLine: { lineStyle: { color: CHART_LINE } },
+        axisLabel: { color: tokens.muted, fontSize: 10 },
+        axisLine: { lineStyle: { color: tokens.line } },
         axisTick: { show: false },
         splitArea: { show: false },
       },
@@ -187,7 +187,7 @@ export function HeatmapPanel({ result }: { result: ComparisonResult }) {
           data,
           label: {
             show: true,
-            color: 'rgba(233, 239, 247, 0.85)',
+            color: tokens.ink,
             fontSize: 7,
             rotate: 90,
             formatter: (params: { data?: { value?: [number, number, number]; unbased?: boolean } }) => {
@@ -196,13 +196,13 @@ export function HeatmapPanel({ result }: { result: ComparisonResult }) {
               return formatDelta(Math.round(delta));
             },
           },
-          itemStyle: { borderColor: 'rgba(9, 14, 21, 0.9)', borderWidth: 1 },
-          emphasis: { itemStyle: { borderColor: '#e9eff7', borderWidth: 1 } },
+          itemStyle: { borderColor: tokens.cellBorder, borderWidth: 1 },
+          emphasis: { itemStyle: { borderColor: tokens.emphasisBorder, borderWidth: 1 } },
         },
       ],
       animationDuration: 180,
     };
-  }, [attributes, cells, metricByKey, missingCount, palette, result.baseline_uid, result.players]);
+  }, [attributes, cells, metricByKey, missingCount, palette, result.baseline_uid, result.players, tokens]);
 
   const ariaLabel =
     `球员属性热力图，${result.players.length} 名球员、${attributes.length} 个属性；` +
@@ -222,7 +222,7 @@ export function HeatmapPanel({ result }: { result: ComparisonResult }) {
           <label className="flex items-center gap-1.5 text-10 text-muted">
             <input
               type="checkbox"
-              className="accent-emerald-400"
+              className="accent-accent"
               checked={onlyDiff}
               onChange={(event) => setOnlyDiff(event.target.checked)}
               data-testid="compare-heatmap-only-diff"
@@ -281,15 +281,15 @@ export function HeatmapPanel({ result }: { result: ComparisonResult }) {
           ))}
           <span className="inline-flex items-center gap-1.5 text-10 text-muted">
             <span
-              className="inline-block h-[10px] w-[14px] rounded-cell border border-warn/70"
-              style={{ backgroundColor: UNBASED_COLOR }}
+              className="inline-block h-[10px] w-[14px] rounded-cell border border-warning/70"
+              style={{ backgroundColor: tokens.unbased }}
               data-band="unbased"
               title="基线球员缺少该属性，不计算差值"
             />
             <span className="text-faint">基线缺失</span>
           </span>
           <span className="inline-flex items-center gap-1.5 text-10 text-muted">
-            <span className="inline-block h-[10px] w-[14px] rounded-cell border-2 border-dashed border-warn" data-band="unconfirmed-border" />
+            <span className="inline-block h-[10px] w-[14px] rounded-cell border-2 border-dashed border-warning" data-band="unconfirmed-border" />
             <span className="text-faint">未确认（虚框）</span>
           </span>
           <span className="inline-flex items-center gap-1.5 text-10 text-muted">

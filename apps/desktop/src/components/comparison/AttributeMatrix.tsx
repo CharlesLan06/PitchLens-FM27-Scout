@@ -8,7 +8,7 @@ function DeltaText({ delta }: { delta: number | null | undefined }) {
   const positive = delta > 0;
   return (
     <span
-      className={`ml-1 font-mono text-9 ${positive ? 'text-emerald-300/90' : 'text-rose-300/90'}`}
+      className={`ml-1 font-mono text-9 ${positive ? 'text-status-verified' : 'text-danger'}`}
       aria-label={positive ? `高于基准 ${delta}` : `低于基准 ${Math.abs(delta)}`}
     >
       {positive ? '+' : ''}
@@ -56,7 +56,7 @@ export function AttributeMatrix({
         <label className="flex items-center gap-1.5 text-10 text-muted">
           <input
             type="checkbox"
-            className="accent-emerald-400"
+            className="accent-accent"
             checked={onlyWithData}
             onChange={(event) => setOnlyWithData(event.target.checked)}
             data-testid="compare-matrix-only-data"
@@ -65,7 +65,7 @@ export function AttributeMatrix({
         </label>
       </div>
 
-      <div className="scroll-thin max-h-[560px] overflow-auto">
+      <div className="scrollbar-thin max-h-[560px] overflow-auto">
         <table className="w-full border-collapse text-left">
           <thead className="sticky top-0 z-10 bg-surface-1/95 backdrop-blur">
             <tr className="border-b border-line text-10 uppercase tracking-[0.08em] text-faint">
@@ -76,7 +76,7 @@ export function AttributeMatrix({
                     {player.name ?? `#${player.player_uid}`}
                   </span>
                   {player.player_uid === baselineUid ? (
-                    <span className="font-normal text-emerald-300/80">基准</span>
+                    <span className="font-normal text-status-verified">基准</span>
                   ) : null}
                 </th>
               ))}
@@ -122,7 +122,7 @@ export function AttributeMatrix({
                         <th scope="row" className="px-3 py-1.5 text-11 font-normal text-muted">
                           {attributeLabel(metric.key)}
                           {allMissing ? (
-                            <span className="ml-1.5 rounded bg-slate-700/60 px-1 py-0.5 text-9 text-slate-300">
+                            <span className="ml-1.5 rounded bg-surface-2 px-1 py-0.5 text-9 text-text-primary">
                               全缺失
                             </span>
                           ) : null}
@@ -141,12 +141,12 @@ export function AttributeMatrix({
                               data-status={status}
                             >
                               {value === null || value === undefined ? (
-                                <span className="inline-flex items-center gap-1 text-slate-500" title="缺失：不参与比较与评分">
+                                <span className="inline-flex items-center gap-1 text-text-muted" title="缺失：不参与比较与评分">
                                   —
                                   <StatusDot status={status === 'not_applicable' ? 'not_applicable' : 'missing'} />
                                 </span>
                               ) : (
-                                <span className={leading ? 'font-semibold text-emerald-200' : 'text-ink'}>
+                                <span className={leading ? 'font-semibold text-accent' : 'text-ink'}>
                                   {value}
                                   <DeltaText delta={uid === baselineUid ? null : delta} />
                                   {status !== 'verified' ? (

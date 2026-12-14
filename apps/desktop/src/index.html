@@ -9,6 +9,34 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark" />
     <title>PitchLens</title>
+    <!--
+      Theme is applied here, before React mounts, so the first paint never
+      flashes the wrong theme. Reads localStorage first, then OS preference.
+    -->
+    <script>
+      (function () {
+        var STORAGE_KEY = 'pitchlens.theme';
+        var DARK_QUERY = '(prefers-color-scheme: dark)';
+        var html = document.documentElement;
+        var theme = 'system';
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (raw === 'light' || raw === 'dark' || raw === 'system') theme = raw;
+        } catch (e) {
+          // localStorage unavailable; fall through to OS preference.
+        }
+        var effective =
+          theme === 'system'
+            ? window.matchMedia(DARK_QUERY).matches
+              ? 'dark'
+              : 'light'
+            : theme;
+        html.dataset.theme = effective;
+        html.style.colorScheme = effective;
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) meta.setAttribute('content', effective);
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

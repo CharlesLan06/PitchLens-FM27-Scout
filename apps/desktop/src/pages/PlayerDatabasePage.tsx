@@ -142,7 +142,7 @@ const columns: ColumnDef<PlayerListItem, never>[] = [
     size: 70,
     enableSorting: true,
     cell: (info) => (
-      <span className="font-mono text-12 text-slate-300">
+      <span className="font-mono text-12 text-text-primary">
         {info.getValue() ?? '—'}
       </span>
     ),
@@ -159,7 +159,7 @@ const columns: ColumnDef<PlayerListItem, never>[] = [
         <div className="flex min-w-0 items-center gap-1.5">
           <span
             className={`truncate text-12 ${
-              placeholder ? 'font-mono text-amber-300/90' : 'text-slate-300'
+              placeholder ? 'font-mono text-warning' : 'text-text-primary'
             }`}
             title={nation.note ?? nation.label}
             data-testid="nation-cell"
@@ -177,7 +177,7 @@ const columns: ColumnDef<PlayerListItem, never>[] = [
     size: 200,
     enableSorting: true,
     cell: (info) => (
-      <span className="truncate text-12 text-slate-300" title={info.getValue() ?? ''}>
+      <span className="truncate text-12 text-text-primary" title={info.getValue() ?? ''}>
         {info.getValue() ?? '—'}
       </span>
     ),
@@ -191,7 +191,7 @@ const columns: ColumnDef<PlayerListItem, never>[] = [
       const position = info.row.original.position;
       return (
         <div className="flex min-w-0 items-center gap-1.5">
-          <span className="truncate text-12 text-slate-300">
+          <span className="truncate text-12 text-text-primary">
             {positionLabel(position.primary)}
           </span>
           <span className="truncate text-9 text-faint">
@@ -210,7 +210,7 @@ const columns: ColumnDef<PlayerListItem, never>[] = [
       const { ca, status } = info.row.original.ability;
       return (
         <div className="flex items-center gap-1.5">
-          <span className="font-mono text-12 text-emerald-300/90">{ca ?? '—'}</span>
+          <span className="font-mono text-12 text-status-verified">{ca ?? '—'}</span>
           {status !== 'verified' ? <StatusDot status={status} /> : null}
         </div>
       );
@@ -225,7 +225,7 @@ const columns: ColumnDef<PlayerListItem, never>[] = [
       const { pa, status } = info.row.original.ability;
       return (
         <div className="flex items-center gap-1.5">
-          <span className="font-mono text-12 text-sky-300/90">{pa ?? '—'}</span>
+          <span className="font-mono text-12 text-info">{pa ?? '—'}</span>
           {status !== 'verified' ? <StatusDot status={status} /> : null}
         </div>
       );
@@ -503,14 +503,14 @@ export function PlayerDatabasePage({
       <section className="card p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <div className="mb-1.5 flex items-center gap-2 text-11 font-semibold uppercase tracking-[0.14em] text-sky-300/75">
+            <div className="mb-1.5 flex items-center gap-2 text-11 font-semibold uppercase tracking-[0.14em] text-info">
               <UserIcon size={14} />
               Player database
             </div>
             <h1 className="text-22 font-semibold tracking-tight text-ink">球员库</h1>
             <p className="mt-1 text-12 text-muted">
               服务端分页与排序 · 当前导入{' '}
-              <span className="font-mono text-11 text-slate-300">{importId.slice(0, 8)}</span>{' '}
+              <span className="font-mono text-11 text-text-primary">{importId.slice(0, 8)}</span>{' '}
               · 表格只加载列表字段，完整属性在球员详情中查询。
             </p>
           </div>
@@ -566,7 +566,7 @@ export function PlayerDatabasePage({
         ) : null}
 
         {filtersOpen ? (
-          <div className="mt-4 rounded-xl border border-line-soft bg-panel-sunken p-3.5" data-testid="filter-panel">
+          <div className="mt-4 rounded-panel border border-line-soft bg-surface-2 p-3.5" data-testid="filter-panel">
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
               <div className="xl:col-span-2">
                 <label className="label" htmlFor="player-query">
@@ -612,7 +612,7 @@ export function PlayerDatabasePage({
                 </label>
                 <input
                   id="nation-filter"
-                  className={`input ${nationPlaceholderValid ? '' : 'border-rose-400/60'}`}
+                  className={`input ${nationPlaceholderValid ? '' : 'border-danger/60'}`}
                   placeholder="英格兰 或 #170"
                   value={draft.nation}
                   onChange={(event) => updateDraft('nation', event.target.value)}
@@ -626,7 +626,7 @@ export function PlayerDatabasePage({
                     nationPlaceholderValid ? (
                       <>按 nation_id 精确匹配（占位回退）</>
                     ) : (
-                      <span className="text-rose-300">格式：#&lt;nation_id&gt;</span>
+                      <span className="text-danger">格式：#&lt;nation_id&gt;</span>
                     )
                   ) : (
                     <>名称优先；未映射国家会显示 #id 占位</>
@@ -745,7 +745,7 @@ export function PlayerDatabasePage({
             </div>
 
             {formError ? (
-              <div className="mt-2 text-11 text-rose-300">{formError}</div>
+              <div className="mt-2 text-11 text-danger">{formError}</div>
             ) : null}
 
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
@@ -781,7 +781,7 @@ export function PlayerDatabasePage({
             <div className="flex items-center gap-2">
               <h2 className="text-14 font-semibold text-ink">球员列表</h2>
               <span className="chip font-mono">{formatNumber(total)} 人</span>
-              {loading ? <Spinner size={13} className="text-emerald-300" /> : null}
+              {loading ? <Spinner size={13} className="text-status-verified" /> : null}
             </div>
             <div className="mt-0.5 text-10 text-faint" data-testid="pager-label">
               {result
@@ -800,13 +800,13 @@ export function PlayerDatabasePage({
                 {table.getAllLeafColumns().map((column) => (
                   <label
                     key={column.id}
-                    className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-11 text-slate-300 hover:bg-surface-2"
+                    className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-11 text-text-primary hover:bg-surface-2"
                   >
                     <input
                       type="checkbox"
                       checked={column.getIsVisible()}
                       onChange={column.getToggleVisibilityHandler()}
-                      className="accent-emerald-400"
+                      className="accent-accent"
                       data-testid={`column-toggle-${column.id}`}
                     />
                     {COLUMN_LABELS[column.id] ?? column.id}
@@ -872,7 +872,7 @@ export function PlayerDatabasePage({
                         <div
                           key={header.id}
                           className={`flex items-center gap-1 px-3 py-2.5 text-10 font-semibold uppercase tracking-wider ${
-                            sorted ? 'text-emerald-300' : 'text-faint'
+                            sorted ? 'text-status-verified' : 'text-faint'
                           }`}
                         >
                           {canSort ? (
@@ -914,7 +914,7 @@ export function PlayerDatabasePage({
                           }
                         }}
                         data-testid={`player-row-${player.player_uid}`}
-                        className="absolute left-0 top-0 grid w-full cursor-pointer items-center border-b border-line-soft/70 text-slate-300 transition hover:bg-emerald-400/[0.045] focus:bg-emerald-400/[0.06] focus:outline-none"
+                        className="absolute left-0 top-0 grid w-full cursor-pointer items-center border-b border-line-soft/70 text-text-primary transition hover:bg-accent/[0.045] focus:bg-accent/[0.06] focus:outline-none"
                         style={{
                           height: virtualRow.size,
                           transform: `translateY(${headerHeight + virtualRow.start}px)`,
@@ -1004,10 +1004,10 @@ export function PlayerDatabasePage({
 
       <div className="flex flex-wrap items-center gap-3 px-1 text-10 text-faint">
         <span>
-          <span className="text-emerald-300">已验证</span> {STATUS_META.verified.description}
+          <span className="text-status-verified">已验证</span> {STATUS_META.verified.description}
         </span>
         <span>
-          <span className="text-amber-300">未确认</span> {STATUS_META.unconfirmed.description}
+          <span className="text-warning">未确认</span> {STATUS_META.unconfirmed.description}
         </span>
         <span>属性分组：{ATTRIBUTE_GROUPS.map((group) => group.label).join(' / ')}</span>
       </div>

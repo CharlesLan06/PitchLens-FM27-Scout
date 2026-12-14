@@ -2,15 +2,29 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { DatasetSummary, SaveImport } from '@shared/types';
 import { formatNumber, formatDate } from '@shared/labels';
 import { api, errorMessage, isElectron } from './lib/api';
+import { ThemeProvider, useTheme } from './lib/theme';
 import {
   AlertIcon,
+  ChevronRightIcon,
   CloseIcon,
   DatabaseIcon,
   FolderIcon,
+  MonitorIcon,
+  MoonIcon,
+  SettingsIcon,
+  SunIcon,
   TrophyIcon,
   UserIcon,
 } from './components/icons';
-import { ErrorPanel, Notice, Spinner } from './components/ui';
+import {
+  Button,
+  ErrorPanel,
+  Notice,
+  SectionHeader,
+  Select,
+  SettingsRow,
+  Spinner,
+} from './components/ui';
 import { SaveImportPage } from './pages/SaveImportPage';
 import { PlayerDatabasePage } from './pages/PlayerDatabasePage';
 import { PlayerProfilePage } from './pages/PlayerProfilePage';
@@ -20,35 +34,34 @@ type View =
   | { kind: 'import' }
   | { kind: 'database' }
   | { kind: 'compare' }
-  | { kind: 'profile'; playerUid: number };
+  | { kind: 'profile'; playerUid: number }
+  | { kind: 'settings' };
 
+// Brand mark — flat, no neon glow or gradient.
 function BrandMark() {
   return (
-    <div className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-emerald-300/30 bg-gradient-to-br from-emerald-300 to-emerald-600 shadow-[0_8px_24px_rgba(61,220,151,0.25)]">
-      <svg viewBox="0 0 40 40" className="absolute inset-0 h-full w-full opacity-20" aria-hidden="true">
-        <path d="M0 20h40M20 0v40" stroke="var(--color-accent-ink-strong)" strokeWidth="1" />
-        <circle cx="20" cy="20" r="8" fill="none" stroke="var(--color-accent-ink-strong)" strokeWidth="1" />
-      </svg>
-      <span className="relative font-mono text-17 font-black tracking-tighter text-accent-ink">
-        PL
-      </span>
+    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control border border-accent bg-accent text-text-inverse">
+      <span className="font-mono text-15 font-black tracking-tighter">PL</span>
     </div>
   );
 }
 
-function statusLabel(status: SaveImport['status']): string {
+function importStatusLabel(status: SaveImport['status']): string {
   if (status === 'ready') return '就绪';
   if (status === 'running') return '导入中';
   return '失败';
 }
 
-function statusTone(status: SaveImport['status']): string {
-  if (status === 'ready') return 'text-emerald-300';
-  if (status === 'running') return 'text-amber-300';
-  return 'text-rose-300';
+export default function AppRoot() {
+  return (
+    <ThemeProvider>
+      <App />
+    </ThemeProvider>
+  );
 }
 
-export default function App() {
+function App() {
+  const { theme, setTheme, systemTheme: liveSystemTheme } = useTheme();
   const [imports, setImports] = useState<SaveImport[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -134,15 +147,15 @@ export default function App() {
     return (
       <div className="flex h-full items-center justify-center p-8">
         <div className="card max-w-lg p-8 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-400/25 bg-amber-400/10 text-amber-300">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-control border border-line-strong bg-surface-1 text-text-secondary">
             <AlertIcon size={22} />
           </div>
-          <h1 className="text-18 font-semibold text-ink">请通过 Electron 启动 PitchLens</h1>
-          <p className="mt-2 text-12 leading-5 text-muted">
+          <h1 className="text-18 font-semibold tracking-tight text-text-primary">请通过 Electron 启动 PitchLens</h1>
+          <p className="mt-2 text-12 leading-5 text-text-secondary">
             Renderer 处于沙箱中，只能通过 preload 暴露的 IPC 白名单访问本机 Python sidecar。
             直接在浏览器打开 Vite 页面不会连接后端。
           </p>
-          <code className="mt-4 inline-block rounded-lg border border-line bg-code px-3 py-2 font-mono text-11 text-emerald-300">
+          <code className="mt-4 inline-block rounded-control border border-line-subtle bg-surface-1 px-3 py-2 font-mono text-11 text-text-muted">
             pnpm --dir apps/desktop dev
           </code>
         </div>
@@ -155,222 +168,222 @@ export default function App() {
     !activeImport.known_build &&
     bannerDismissedFor !== activeImport.id;
 
-  const navDatabaseDisabled = !activeId;
+  const navDisabled = !activeId;
 
   return (
-    <div className="flex h-full min-h-0 text-slate-200" data-testid="app-shell">
-      <aside className="flex w-[246px] shrink-0 flex-col border-r border-line bg-sidebar" data-testid="sidebar">
-        <div className="flex items-center gap-3 px-4 py-4">
+    <div className="flex h-full min-h-0 text-text-primary" data-testid="app-shell">
+      <aside className="flex w-[230px] shrink-0 flex-col border-r border-line-subtle bg-surface-0" data-testid="sidebar">
+        <div className="flex items-center gap-2.5 px-3.5 py-3.5 border-b border-line-subtle">
           <BrandMark />
           <div className="min-w-0">
-            <div className="text-15 font-semibold tracking-tight text-ink">PitchLens</div>
-            <div className="text-9 font-semibold uppercase tracking-[0.16em] text-faint">
+            <div className="text-14 font-semibold tracking-tight text-text-primary">PitchLens</div>
+            <div className="text-9 font-semibold uppercase tracking-[0.14em] text-text-muted">
               FM27 data workstation
             </div>
           </div>
         </div>
 
-        <nav className="mt-2 px-2.5">
-          <div className="mb-1.5 px-2 text-9 font-semibold uppercase tracking-[0.14em] text-faint">
+        <nav className="mt-2 px-2">
+          <div className="mb-1.5 px-2 text-9 font-semibold uppercase tracking-[0.14em] text-text-muted">
             工作台
           </div>
           <button
             type="button"
             onClick={() => setView({ kind: 'import' })}
             data-testid="nav-import"
-            className={`mb-1 flex w-full items-center gap-2.5 rounded-lg border px-2.5 py-2 text-left text-12 font-semibold transition ${
+            className={`mb-1 flex w-full items-center gap-2 rounded-control border px-2.5 py-2 text-left text-12 font-semibold transition-colors ${
               view.kind === 'import'
-                ? 'border-emerald-400/20 bg-emerald-400/[0.08] text-emerald-200'
-                : 'border-transparent text-muted hover:bg-surface-2 hover:text-ink'
+                ? 'border-accent bg-accent/[0.06] text-accent'
+                : 'border-transparent text-text-secondary hover:bg-surface-2 hover:text-text-primary'
             }`}
           >
-            <DatabaseIcon size={16} />
+            <DatabaseIcon size={15} />
             导入存档
-            <span className="ml-auto font-mono text-9 text-faint">{imports.length}</span>
           </button>
           <button
             type="button"
             onClick={() => {
-              if (!navDatabaseDisabled) setView({ kind: 'database' });
+              if (!navDisabled) setView({ kind: 'database' });
             }}
-            disabled={navDatabaseDisabled}
+            disabled={navDisabled}
             data-testid="nav-database"
-            className={`mb-1 flex w-full items-center gap-2.5 rounded-lg border px-2.5 py-2 text-left text-12 font-semibold transition disabled:opacity-40 ${
+            className={`mb-1 flex w-full items-center gap-2 rounded-control border px-2.5 py-2 text-left text-12 font-semibold transition-colors disabled:opacity-40 ${
               view.kind === 'database' || view.kind === 'profile'
-                ? 'border-emerald-400/20 bg-emerald-400/[0.08] text-emerald-200'
-                : 'border-transparent text-muted hover:bg-surface-2 hover:text-ink'
+                ? 'border-accent bg-accent/[0.06] text-accent'
+                : 'border-transparent text-text-secondary hover:bg-surface-2 hover:text-text-primary'
             }`}
           >
-            <UserIcon size={16} />
+            <UserIcon size={15} />
             球员库
-            <span className="ml-auto font-mono text-9 text-faint">
-              {activeImport ? formatNumber(activeImport.counts.players) : '—'}
-            </span>
           </button>
           <button
             type="button"
             onClick={() => {
-              if (!navDatabaseDisabled) setView({ kind: 'compare' });
+              if (!navDisabled) setView({ kind: 'compare' });
             }}
-            disabled={navDatabaseDisabled}
+            disabled={navDisabled}
             data-testid="nav-compare"
-            className={`mb-1 flex w-full items-center gap-2.5 rounded-lg border px-2.5 py-2 text-left text-12 font-semibold transition disabled:opacity-40 ${
+            className={`mb-1 flex w-full items-center gap-2 rounded-control border px-2.5 py-2 text-left text-12 font-semibold transition-colors disabled:opacity-40 ${
               view.kind === 'compare'
-                ? 'border-emerald-400/20 bg-emerald-400/[0.08] text-emerald-200'
-                : 'border-transparent text-muted hover:bg-surface-2 hover:text-ink'
+                ? 'border-accent bg-accent/[0.06] text-accent'
+                : 'border-transparent text-text-secondary hover:bg-surface-2 hover:text-text-primary'
             }`}
           >
-            <TrophyIcon size={16} />
+            <TrophyIcon size={15} />
             球员比较
-            <span className="ml-auto rounded bg-emerald-400/10 px-1 py-0.5 font-mono text-8 text-emerald-300">
-              new
-            </span>
           </button>
         </nav>
 
-        <div className="mx-3 mt-5 rounded-xl border border-line-soft bg-block p-3">
-          <div className="flex items-center justify-between">
-            <span className="text-9 font-semibold uppercase tracking-[0.12em] text-faint">
-              当前导入
-            </span>
-            {activeImport ? (
-              <span className={`text-9 font-semibold ${statusTone(activeImport.status)}`}>
-                {statusLabel(activeImport.status)}
-              </span>
-            ) : null}
-          </div>
-          {activeImport ? (
-            <>
-              <div
-                className="mt-1.5 truncate text-11 font-semibold text-slate-200"
-                title={activeImport.file_name}
-              >
-                {activeImport.file_name}
-              </div>
-              <div className="mt-0.5 flex items-center gap-1.5 font-mono text-9 text-faint">
-                <FolderIcon size={10} />
-                {activeImport.build ?? 'build 未知'}
-              </div>
-              {!activeImport.known_build ? (
-                <div className="mt-1.5 inline-flex items-center gap-1 rounded border border-amber-400/20 bg-amber-400/10 px-1.5 py-0.5 text-9 font-semibold text-amber-300">
-                  <AlertIcon size={9} />
-                  实验性 build
-                </div>
-              ) : null}
-            </>
-          ) : (
-            <div className="mt-1.5 text-11 text-muted">尚未选择导入</div>
-          )}
-        </div>
+        <div className="mt-auto border-t border-line-subtle pt-4 px-3 space-y-4">
+          <button
+            type="button"
+            onClick={() => setView({ kind: 'settings' })}
+            data-testid="nav-settings"
+            className={`flex w-full items-center gap-2 rounded-control border px-2.5 py-2 text-left text-12 font-semibold transition-colors ${
+              view.kind === 'settings'
+                ? 'border-accent bg-accent/[0.06] text-accent'
+                : 'border-transparent text-text-secondary hover:bg-surface-2 hover:text-text-primary'
+            }`}
+          >
+            <SettingsIcon size={15} />
+            设置
+          </button>
 
-        <div className="mt-auto space-y-3 p-3">
-          <div className="rounded-xl border border-line-soft bg-panel-sunken p-3">
-            <div className="flex items-center gap-1.5 text-10 font-semibold text-slate-300">
-              <TrophyIcon size={13} className="text-emerald-300" />
+          <div className="rounded-control border border-line-subtle bg-surface-1 p-3">
+            <div className="flex items-center justify-between">
+              <span className="text-9 font-semibold uppercase tracking-[0.12em] text-text-muted">
+                当前导入
+              </span>
+              {activeImport ? (
+                <span className={`text-10 font-semibold ${statusTone(activeImport.status)}`}>
+                  {importStatusLabel(activeImport.status)}
+                </span>
+              ) : null}
+            </div>
+            {activeImport ? (
+              <>
+                <div className="mt-1.5 truncate text-11 font-semibold text-text-primary" title={activeImport.file_name}>
+                  {activeImport.file_name}
+                </div>
+                <div className="mt-0.5 flex items-center gap-1 font-mono text-9 text-text-muted">
+                  <FolderIcon size={10} />
+                  {activeImport.build ?? 'build 未知'}
+                </div>
+                {!activeImport.known_build ? (
+                  <div className="mt-1.5 inline-flex items-center gap-1 rounded-control border border-warning/20 bg-warning/[0.06] px-1.5 py-0.5 text-9 font-semibold text-warning">
+                    <AlertIcon size={9} />
+                    实验性 build
+                  </div>
+                ) : null}
+              </>
+            ) : (
+              <div className="mt-1.5 text-11 text-text-muted">尚未选择导入</div>
+            )}
+          </div>
+
+          <div className="rounded-control border border-line-subtle bg-surface-1 p-3">
+            <div className="flex items-center gap-1.5 text-9 font-semibold text-text-muted">
+              <TrophyIcon size={13} className="text-text-muted" />
               本地优先
             </div>
-            <p className="mt-1 text-9 leading-4 text-faint">
-              存档与数据库仅保存在本机。Renderer 启用 sandbox / contextIsolation，无 Node.js
-              与文件系统访问。
+            <p className="mt-1 text-9 leading-4 text-text-muted">
+              存档与数据库仅保存在本机，不上传网络；原始存档始终只读。
             </p>
-          </div>
-          <div className="flex items-center justify-between px-1 text-9 text-faint">
-            <span>v0.4.0 · Task 3B</span>
-            <span className="font-mono">25 RPC</span>
           </div>
         </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-[62px] shrink-0 items-center justify-between gap-4 border-b border-line bg-header/90 px-5 backdrop-blur">
+        <header className="flex h-[56px] shrink-0 items-center justify-between gap-4 border-b border-line-subtle bg-surface-0 px-4">
           <div className="flex min-w-0 items-center gap-2 text-11">
-            <span className="text-faint">PitchLens</span>
-            <span className="text-line">/</span>
-            <span className="font-semibold text-ink" data-testid="view-title">
+            <span className="text-text-muted">PitchLens</span>
+            <span className="text-text-muted">/</span>
+            <span className="font-semibold text-text-primary" data-testid="view-title">
               {view.kind === 'import'
                 ? '导入存档'
                 : view.kind === 'database'
                   ? '球员库'
                   : view.kind === 'compare'
                     ? '球员比较'
-                    : '球员详情'}
+                    : view.kind === 'settings'
+                      ? '设置'
+                      : '球员详情'}
             </span>
             {view.kind === 'profile' ? (
               <>
-                <span className="text-line">/</span>
-                <span className="font-mono text-10 text-muted">#{view.playerUid}</span>
+                <span className="text-text-muted">/</span>
+                <span className="font-mono text-10 text-text-muted">#{view.playerUid}</span>
               </>
             ) : null}
           </div>
 
-          <div className="flex min-w-0 items-center gap-2.5">
-            <div className="hidden items-center gap-1.5 text-9 text-faint sm:flex">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              本地 sidecar
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="hidden shrink-0 flex-col items-end 2xl:flex">
+              <span className="font-mono text-9 text-text-muted">
+                {activeImport ? activeImport.build ?? 'build 未知' : ''}
+              </span>
+              <span className="text-9 text-text-muted">
+                {activeImport ? formatDate(activeImport.completed_at ?? activeImport.started_at) : ''}
+              </span>
             </div>
-            <select
-              className="select h-9 min-w-[190px] max-w-[360px] text-11"
-              value={activeId ?? ''}
-              onChange={(event) => handleSelectImport(event.target.value)}
-              disabled={imports.length === 0}
-              aria-label="切换导入"
-              data-testid="active-import-select"
-            >
-              {imports.length === 0 ? <option value="">暂无导入</option> : null}
-              {imports.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {statusLabel(item.status)} · {item.file_name} · {item.build ?? 'build 未知'}
-                </option>
-              ))}
-            </select>
-            {activeImport ? (
-              <div className="hidden shrink-0 flex-col items-end 2xl:flex">
-                <span className="font-mono text-9 text-muted">
-                  {activeImport.build ?? 'build 未知'}
-                </span>
-                <span className="text-9 text-faint">
-                  {formatDate(activeImport.completed_at ?? activeImport.started_at)}
-                </span>
-              </div>
-            ) : null}
+            <div className="flex items-end gap-2">
+              <span className="font-mono text-9 text-text-muted">主题</span>
+              <button
+                type="button"
+                className="rounded-control border border-line-control bg-surface-1 px-2 py-0.5 text-10 text-text-primary transition-colors hover:border-accent"
+                onClick={() => {
+                  const next = theme === 'light' ? 'dark' : theme === 'dark' ? 'system' : 'light';
+                  setTheme(next);
+                }}
+                title={`切换主题：当前 ${theme === 'system' ? '跟随系统' : theme === 'light' ? '亮色' : '暗色'}`}
+              >
+                {theme === 'light' ? <SunIcon size={13} /> : theme === 'dark' ? <MoonIcon size={13} /> : <MonitorIcon size={13} />}
+              </button>
+              <Select data-testid="active-import-select" value={activeId ?? ''} onChange={(e) => handleSelectImport(e.currentTarget.value)}>
+                <option value="">未选择</option>
+                {imports.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.file_name}
+                  </option>
+                ))}
+              </Select>
+            </div>
           </div>
         </header>
 
         {bannerVisible && activeImport ? (
           <div
-            className="flex shrink-0 items-start gap-3 border-b border-amber-400/25 bg-gradient-to-r from-amber-500/[0.16] via-amber-400/[0.08] to-transparent px-5 py-3"
+            className="flex shrink-0 items-start gap-3 border-b border-line-subtle bg-surface-0 px-4 py-3"
             data-testid="experimental-banner"
             role="status"
           >
-            <div className="mt-0.5 rounded-lg border border-amber-400/25 bg-amber-400/10 p-1.5 text-amber-300">
-              <AlertIcon size={15} />
+            <div className="mt-0.5 rounded-control border border-warning/20 bg-warning/[0.06] p-1 text-warning">
+              <AlertIcon size={14} />
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-12 font-semibold text-amber-100">
-                实验性数据 · build {activeImport.build ?? '未知'}
-              </div>
-              <p className="mt-0.5 text-11 leading-5 text-amber-100/80">
+              <div className="text-11 font-semibold text-text-primary">实验性数据 · build {activeImport.build ?? '未知'}</div>
+              <p className="mt-0.5 text-10 leading-4 text-text-secondary">
                 该 build 未经 fmsave 验证，字段语义可能不准确。带“未确认”徽章的字段请勿视为已验证结论；
                 切换到已知 build 的存档后此提示会消失。
               </p>
             </div>
             <button
               type="button"
-              className="btn btn-ghost h-8 shrink-0 border-amber-400/15 text-10 text-amber-100/70 hover:bg-amber-400/10 hover:text-amber-100"
+              className="rounded p-0.5 text-text-muted hover:text-text-primary"
               onClick={() => setBannerDismissedFor(activeImport.id)}
               data-testid="dismiss-experimental-banner"
+              aria-label="关闭提示"
             >
-              <CloseIcon size={13} />
-              关闭
+              <CloseIcon size={12} />
             </button>
           </div>
         ) : null}
 
         <main className="min-h-0 flex-1 overflow-y-auto">
-          <div className="mx-auto w-full max-w-[1500px] px-5 py-5">
+          <div className="mx-auto w-full max-w-[1500px] px-4 py-4">
             {loading && imports.length === 0 ? (
-              <div className="flex h-[60vh] flex-col items-center justify-center gap-3 text-12 text-muted">
-                <Spinner size={22} className="text-emerald-300" />
+              <div className="flex h-[60vh] flex-col items-center justify-center gap-3 text-12 text-text-muted">
+                <Spinner size={22} />
                 正在连接本地 Python sidecar…
               </div>
             ) : loadError ? (
@@ -414,6 +427,8 @@ export default function App() {
                 importStatus={activeImport.status}
                 onOpenPlayer={openPlayer}
               />
+            ) : view.kind === 'settings' ? (
+              <SettingsPage theme={theme} setTheme={setTheme} systemTheme={liveSystemTheme} />
             ) : (
               <div className="pt-10">
                 <Notice tone="info" title="尚未选择导入">
@@ -423,6 +438,185 @@ export default function App() {
             )}
           </div>
         </main>
+      </div>
+    </div>
+  );
+}
+
+function statusTone(status: SaveImport['status']): string {
+  if (status === 'ready') return 'text-text-primary';
+  if (status === 'running') return 'text-warning';
+  return 'text-text-muted';
+}
+
+// ---------- Settings page ----------
+
+type SettingsView =
+  | { id: 'appearance'; label: string; description: string }
+  | { id: 'data'; label: string; description: string }
+  | { id: 'about'; label: string; description: string };
+
+const SETTINGS_GROUPS: SettingsView[] = [
+  {
+    id: 'appearance',
+    label: '外观',
+    description: '亮色 / 暗色 / 跟随系统，切换立即生效，刷新后保持。',
+  },
+  {
+    id: 'data',
+    label: '数据与存档',
+    description: '本地优先，仅读取存档；不上传，不修改原存档。',
+  },
+  {
+    id: 'about',
+    label: '关于与技术详情',
+    description: '产品版本、build 信息、技术栈与隐私说明。',
+  },
+];
+
+function SettingsPage({
+  theme,
+  setTheme,
+  systemTheme,
+}: {
+  theme: 'light' | 'dark' | 'system';
+  setTheme: (theme: 'light' | 'dark' | 'system') => void;
+  systemTheme: 'light' | 'dark';
+}) {
+  const [activeGroup, setActiveGroup] = useState<SettingsView['id']>('appearance');
+
+  return (
+    <div className="space-y-5">
+      <SectionHeader title="设置" subtitle="偏好设置在这里保存，刷新后仍然生效。" />
+      <div className="grid gap-4 md:grid-cols-12">
+        <nav className="md:col-span-3 space-y-1">
+          {SETTINGS_GROUPS.map((group) => {
+            const active = activeGroup === group.id;
+            return (
+              <button
+                key={group.id}
+                type="button"
+                onClick={() => setActiveGroup(group.id)}
+                data-testid={`settings-group-${group.id}`}
+                className={`flex w-full items-center gap-2 rounded-control border px-3 py-2.5 text-left text-11 font-semibold transition-colors ${
+                  active
+                    ? 'border-accent bg-accent/[0.06] text-accent'
+                    : 'border-transparent text-text-secondary hover:bg-surface-2 hover:text-text-primary'
+                }`}
+              >
+                {group.label}
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="md:col-span-9 space-y-6">
+          {activeGroup === 'appearance' && (
+            <section className="rounded-panel border border-line-subtle bg-surface-1 p-4">
+              <div className="mb-4">
+                <div className="text-13 font-semibold text-text-primary">主题模式</div>
+                <div className="mt-1 text-11 text-text-muted">
+                  亮色像干净的纸张，暗色像低对比炭黑工具界面；跟随系统会随
+                  Windows 系统主题实时切换。
+                </div>
+              </div>
+              <div className="space-y-2" role="radiogroup" aria-label="主题模式">
+                <SettingsRow
+                  value="light"
+                  label="亮色"
+                  checked={theme === 'light'}
+                  onChange={() => setTheme('light')}
+                  testId="settings-theme-light"
+                />
+                <SettingsRow
+                  value="dark"
+                  label="暗色"
+                  checked={theme === 'dark'}
+                  onChange={() => setTheme('dark')}
+                  testId="settings-theme-dark"
+                />
+                <SettingsRow
+                  value="system"
+                  label="跟随系统"
+                  checked={theme === 'system'}
+                  onChange={() => setTheme('system')}
+                  testId="settings-theme-system"
+                >
+                  当前系统主题：{systemTheme === 'dark' ? '暗色' : '亮色'}
+                </SettingsRow>
+              </div>
+            </section>
+          )}
+
+          {activeGroup === 'data' && (
+            <section className="rounded-panel border border-line-subtle bg-surface-1 p-4">
+              <div className="mb-4">
+                <div className="text-13 font-semibold text-text-primary">数据与存档</div>
+                <div className="mt-1 text-11 text-text-muted">
+                  PitchLens 是只读的本地优先工作台：所有解析结果写入本机 SQLite，
+                  不上传任何数据，也不在后台修改你的存档文件。
+                </div>
+              </div>
+              <div className="space-y-3">
+                <div className="flex items-start gap-3 p-3 rounded-control border border-line-subtle bg-surface-2">
+                  <div className="mt-0.5 shrink-0 rounded-control border border-line-control bg-surface-1 p-1 text-text-secondary">
+                    <MonitorIcon size={13} />
+                  </div>
+                  <div className="flex-1">
+                    <div className="text-12 font-semibold text-text-primary">本地优先</div>
+                    <div className="mt-0.5 text-11 text-text-secondary">
+                      存档与数据库仅保存在本机，不联网上传。
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3 p-3 rounded-control border border-line-subtle bg-surface-2">
+                  <div className="mt-0.5 shrink-0 rounded-control border border-line-control bg-surface-1 p-1 text-text-secondary">
+                    <FolderIcon size={13} />
+                  </div>
+                  <div className="flex-1">
+                    <div className="text-12 font-semibold text-text-primary">只读存档</div>
+                    <div className="mt-0.5 text-11 text-text-secondary">
+                      UI 不会暗示修改原存档；切换导入不会覆盖现有数据。
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {activeGroup === 'about' && (
+            <section className="rounded-panel border border-line-subtle bg-surface-1 p-4">
+              <div className="mb-4">
+                <div className="text-13 font-semibold text-text-primary">关于与技术详情</div>
+                <div className="mt-1 text-11 text-text-muted">
+                  产品版本、技术栈与隐私说明。技术元数据已降级到这里，主界面不再暴露。
+                </div>
+              </div>
+              <div className="space-y-3">
+                <SettingsRow
+                  label="产品"
+                  value="PitchLens v1.1 · FM27 存档球探分析工作台"
+                  testId="about-product"
+                />
+                <SettingsRow
+                  label="技术栈"
+                  value="Electron + React + TypeScript + Vite + Tailwind CSS · Python 3.12 sidecar · SQLite"
+                  testId="about-stack"
+                />
+                <SettingsRow
+                  label="数据存储"
+                  value="本机 SQLite；仅读取存档，不修改原存档，不上传任何数据"
+                  testId="about-storage"
+                />
+                <SettingsRow
+                  label="隔离模式"
+                  value="contextIsolation + nodeIntegration + sandbox 均启用；Renderer 仅通过 preload IPC 白名单访问后端"
+                  testId="about-isolation"
+                />
+              </div>
+            </section>
+          )}
+        </div>
       </div>
     </div>
   );

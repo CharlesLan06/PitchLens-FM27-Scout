@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { init, type ECharts, type EChartsCoreOption } from 'echarts/core';
-import './echartsSetup';
+import { applyChartTheme } from './echartsSetup';
+import { getEffectiveTheme, onThemeChange } from '../../lib/theme';
 
 /**
  * Thin imperative wrapper: ECharts owns the canvas, React only owns the option.
@@ -28,17 +29,27 @@ export function EChart({
     if (!host) return undefined;
     const chart = init(host, undefined, { renderer: 'canvas' });
     chartRef.current = chart;
+    applyChartTheme(chart, getEffectiveTheme());
     const observer = new ResizeObserver(() => chart.resize());
     observer.observe(host);
+    // Track document theme so charts repaint when light/dark/system changes.
+    const stopTheme = onThemeChange((effective) => {
+      applyChartTheme(chart, effective);
+    });
     return () => {
       observer.disconnect();
+      stopTheme();
       chart.dispose();
       chartRef.current = null;
     };
   }, []);
 
   useEffect(() => {
-    chartRef.current?.setOption(option, { notMerge: true });
+    const chart = chartRef.current;
+    if (!chart) return;
+    chart.setOption(option, { notMerge: true });
+    // `notMerge` resets theme-level styles, so re-apply the active theme.
+    applyChartTheme(chart, getEffectiveTheme());
   }, [option]);
 
   return (

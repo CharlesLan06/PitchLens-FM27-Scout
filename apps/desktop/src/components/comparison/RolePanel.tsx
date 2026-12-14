@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api, errorMessage } from '../../lib/api';
 import { EChart } from '../charts/EChart';
-import { CHART_COLORS, CHART_INK, CHART_LINE, CHART_MUTED } from '../charts/echartsSetup';
+import { CHART_COLORS, useChartTokens } from '../charts/echartsSetup';
 import { EmptyState, ErrorPanel, Spinner } from '../ui';
 import { TrophyIcon } from '../icons';
 import type { RoleListResponse, RoleScoreResult } from '@shared/types';
@@ -27,6 +27,7 @@ export function RolePanel({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
+  const tokens = useChartTokens();
 
   useEffect(() => {
     let cancelled = false;
@@ -81,9 +82,9 @@ export function RolePanel({
       tooltip: {
         trigger: 'axis',
         axisPointer: { type: 'shadow' },
-        backgroundColor: 'rgba(2, 6, 23, 0.92)',
-        borderColor: CHART_LINE,
-        textStyle: { color: CHART_INK, fontSize: 11 },
+        backgroundColor: tokens.tooltipBg,
+        borderColor: tokens.tooltipBorder,
+        textStyle: { color: tokens.ink, fontSize: 11 },
         formatter: (params: Array<{ dataIndex: number; value: number | null }>) => {
           const first = params[0];
           if (!first) return '';
@@ -107,16 +108,16 @@ export function RolePanel({
       xAxis: {
         type: 'category',
         data: names,
-        axisLabel: { color: CHART_MUTED, fontSize: 10, interval: 0, width: 90, overflow: 'truncate' },
-        axisLine: { lineStyle: { color: CHART_LINE } },
+        axisLabel: { color: tokens.muted, fontSize: 10, interval: 0, width: 90, overflow: 'truncate' },
+        axisLine: { lineStyle: { color: tokens.line } },
         axisTick: { show: false },
       },
       yAxis: {
         type: 'value',
         max: 100,
         min: 0,
-        axisLabel: { color: CHART_MUTED, fontSize: 9 },
-        splitLine: { lineStyle: { color: CHART_LINE } },
+        axisLabel: { color: tokens.muted, fontSize: 9 },
+        splitLine: { lineStyle: { color: tokens.line } },
       },
       series: [
         {
@@ -130,17 +131,17 @@ export function RolePanel({
                 : {
                     color:
                       score.coverage >= 1
-                        ? '#2dd4bf'
+                        ? tokens.scoreFull
                         : score.coverage >= 0.8
-                          ? '#fcd34d'
-                          : '#fb923c',
+                          ? tokens.scorePartial
+                          : tokens.scoreLow,
                     borderRadius: [4, 4, 0, 0],
                   },
           })),
           label: {
             show: true,
             position: 'top',
-            color: CHART_INK,
+            color: tokens.ink,
             fontSize: 10,
             formatter: (params: { value: number | null }) =>
               params.value === null ? '数据不完整' : String(Math.round(params.value)),
@@ -149,7 +150,7 @@ export function RolePanel({
       ],
       animationDuration: 240,
     };
-  }, [result]);
+  }, [result, tokens]);
 
   const currentRole = roles.find((role) => role.code === roleCode) ?? null;
 
@@ -226,7 +227,7 @@ export function RolePanel({
                 >
                   <span className="truncate text-muted">{score.name ?? `#${score.player_uid}`}</span>
                   <span className="flex items-center gap-2 font-mono">
-                    <span className={unscored || partial ? 'text-amber-300' : 'text-ink'}>
+                    <span className={unscored || partial ? 'text-warning' : 'text-ink'}>
                       {unscored ? '数据不完整' : `${score.score_0_100?.toFixed(1)} / 100`}
                     </span>
                     <span className="text-faint">覆盖 {Math.round(score.coverage * 100)}%</span>
@@ -237,7 +238,7 @@ export function RolePanel({
                     ) : null}
                     {unscored || partial ? (
                       <span
-                        className="rounded bg-amber-400/10 px-1 py-0.5 text-amber-200"
+                        className="rounded bg-warning/[0.10] px-1 py-0.5 text-warning"
                         data-testid={`role-score-incomplete-${score.player_uid}`}
                       >
                         {unscored ? '不评分' : '数据不完整'}

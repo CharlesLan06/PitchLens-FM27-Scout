@@ -140,7 +140,7 @@ export function PresetBar({
       </div>
 
       {error ? (
-        <p className="mt-2 text-11 text-rose-300" data-testid="preset-error">
+        <p className="mt-2 text-11 text-danger" data-testid="preset-error">
           读取方案列表失败：{error}
         </p>
       ) : null}
@@ -155,7 +155,7 @@ export function PresetBar({
             {presets.map((preset) => (
               <li
                 key={preset.id}
-                className="flex items-center justify-between gap-2 rounded-lg border border-line bg-surface-1 px-2.5 py-1.5"
+                className="flex items-center justify-between gap-2 rounded-control border border-line bg-surface-1 px-2.5 py-1.5"
                 data-testid={`preset-row-${preset.id}`}
               >
                 <div className="min-w-0">
@@ -184,7 +184,7 @@ export function PresetBar({
                     <>
                       <button
                         type="button"
-                        className="btn h-7 bg-rose-500/20 px-2 text-10 text-rose-100"
+                        className="btn h-7 bg-danger/20 px-2 text-10 text-danger"
                         onClick={() => void remove(preset)}
                         data-testid={`preset-delete-confirm-${preset.id}`}
                       >
@@ -202,7 +202,7 @@ export function PresetBar({
                   ) : (
                     <button
                       type="button"
-                      className="btn btn-ghost h-7 px-2 text-10 text-rose-200"
+                      className="btn btn-ghost h-7 px-2 text-10 text-danger"
                       onClick={() => setPendingDelete(preset.id)}
                       data-testid={`preset-delete-${preset.id}`}
                     >

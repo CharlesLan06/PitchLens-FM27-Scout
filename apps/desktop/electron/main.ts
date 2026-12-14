@@ -59,7 +59,14 @@ if (override) {
 }
 
 app.setName('PitchLens');
-nativeTheme.themeSource = 'dark';
+// Follow the OS theme so renderer `prefers-color-scheme` responds to system
+// changes. The renderer still overrides via html[data-theme] for explicit
+// light/dark choices.
+nativeTheme.themeSource = 'system';
+
+function windowBackgroundColor(): string {
+  return nativeTheme.shouldUseDarkColors ? '#0a0e14' : '#ffffff';
+}
 
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
@@ -79,7 +86,7 @@ function createWindow(): BrowserWindow {
     minWidth: 1080,
     minHeight: 680,
     show: false,
-    backgroundColor: '#0a0e14',
+    backgroundColor: windowBackgroundColor(),
     title: 'PitchLens',
     autoHideMenuBar: true,
     webPreferences: {
@@ -113,6 +120,11 @@ function createWindow(): BrowserWindow {
     window.show();
   });
 
+  const onNativeThemeUpdated = () => {
+    if (!window.isDestroyed()) window.setBackgroundColor(windowBackgroundColor());
+  };
+  nativeTheme.on('updated', onNativeThemeUpdated);
+
   if (DEV_SERVER_URL) {
     void window.loadURL(DEV_SERVER_URL).catch((error: unknown) => {
       const message = error instanceof Error ? error.message : String(error);
@@ -129,6 +141,7 @@ function createWindow(): BrowserWindow {
   }
 
   window.on('closed', () => {
+    nativeTheme.removeListener('updated', onNativeThemeUpdated);
     if (mainWindow === window) mainWindow = null;
   });
 

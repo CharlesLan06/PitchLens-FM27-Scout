@@ -111,9 +111,9 @@ function AttributeGroupCard({
                 <span
                   className={`min-w-6 text-right font-mono text-12 ${
                     field.status === 'missing' || field.status === 'not_applicable'
-                      ? 'text-slate-500'
+                      ? 'text-text-muted'
                       : field.status === 'unconfirmed'
-                        ? 'text-amber-200'
+                        ? 'text-warning'
                         : 'text-ink'
                   }`}
                 >
@@ -253,10 +253,10 @@ export function PlayerProfilePage({
       </div>
 
       <section className="card relative overflow-hidden p-5">
-        <div className="pointer-events-none absolute -right-10 -top-24 h-56 w-56 rounded-full bg-emerald-400/10 blur-3xl" />
+        <div className="pointer-events-none absolute -right-10 -top-24 h-56 w-56 rounded-full bg-accent/[0.06] blur-3xl" />
         <div className="relative flex flex-wrap items-start justify-between gap-5">
           <div className="flex min-w-0 items-start gap-4">
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-emerald-400/25 bg-gradient-to-br from-emerald-400/20 to-sky-400/5 font-mono text-24 font-semibold text-emerald-200">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-panel border border-accent/30 bg-gradient-to-br from-emerald-400/20 to-sky-400/5 font-mono text-24 font-semibold text-accent">
               {initials}
             </div>
             <div className="min-w-0">
@@ -306,7 +306,7 @@ export function PlayerProfilePage({
                   </div>
                   <div
                     className={`mt-1 font-mono text-28 font-semibold leading-8 ${
-                      index === 0 ? 'text-emerald-300' : 'text-sky-300'
+                      index === 0 ? 'text-status-verified' : 'text-info'
                     }`}
                   >
                     {fieldText(field)}
@@ -450,7 +450,7 @@ export function PlayerProfilePage({
 
             {detail.unverified_fields.length > 0 ? (
               <div className="mt-3">
-                <div className="mb-1 flex items-center gap-1.5 text-10 font-semibold uppercase tracking-wider text-amber-300/80">
+                <div className="mb-1 flex items-center gap-1.5 text-10 font-semibold uppercase tracking-wider text-warning">
                   <InfoIcon size={12} /> 未确认字段（{detail.unverified_fields.length}）
                 </div>
                 <div className="flex flex-wrap gap-1">
@@ -465,7 +465,7 @@ export function PlayerProfilePage({
 
             {detail.missing_fields.length > 0 ? (
               <div className="mt-3">
-                <div className="mb-1 flex items-center gap-1.5 text-10 font-semibold uppercase tracking-wider text-rose-300/80">
+                <div className="mb-1 flex items-center gap-1.5 text-10 font-semibold uppercase tracking-wider text-danger">
                   <AlertIcon size={12} /> 缺失字段（{detail.missing_fields.length}）
                 </div>
                 <div className="flex flex-wrap gap-1">
@@ -479,7 +479,7 @@ export function PlayerProfilePage({
             ) : null}
 
             {detail.warnings.length > 0 ? (
-              <div className="mt-3 rounded-lg border border-amber-400/15 bg-amber-400/[0.04] p-2.5 text-10 leading-4 text-amber-100/80">
+              <div className="mt-3 rounded-control border border-warning/20 bg-warning/[0.04] p-2.5 text-10 leading-4 text-warning">
                 {detail.warnings.join('；')}
               </div>
             ) : null}
@@ -487,7 +487,7 @@ export function PlayerProfilePage({
 
           <section className="card p-4">
             <div className="flex items-center gap-2">
-              <TrophyIcon size={15} className="text-emerald-300" />
+              <TrophyIcon size={15} className="text-status-verified" />
               <div className="text-12 font-semibold text-ink">能力明细</div>
             </div>
             <p className="mt-0.5 text-10 text-faint">

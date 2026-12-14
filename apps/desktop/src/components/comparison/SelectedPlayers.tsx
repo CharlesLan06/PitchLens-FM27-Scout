@@ -47,7 +47,7 @@ export function SelectedPlayers({
           <article
             key={player.player_uid}
             className={`card relative flex flex-col gap-2 p-3 ${
-              isBaseline ? 'ring-1 ring-emerald-400/40' : ''
+              isBaseline ? 'ring-1 ring-accent/40' : ''
             }`}
             data-testid={`compare-card-${player.player_uid}`}
           >
@@ -58,7 +58,7 @@ export function SelectedPlayers({
               <div className="min-w-0 flex-1">
                 <button
                   type="button"
-                  className="line-clamp-2 block w-full text-left text-13 font-semibold leading-4 text-ink hover:text-emerald-200"
+                  className="line-clamp-2 block w-full text-left text-13 font-semibold leading-4 text-ink hover:text-accent"
                   onClick={() => onOpenPlayer?.(player.player_uid)}
                   data-testid={`compare-card-name-${player.player_uid}`}
                   title={player.name ?? undefined}
@@ -79,7 +79,7 @@ export function SelectedPlayers({
               </span>
               <span className="truncate">{player.nation.label}</span>
               {isBaseline ? (
-                <span className="ml-auto shrink-0 rounded bg-emerald-400/15 px-1.5 py-0.5 text-9 font-semibold text-emerald-200">
+                <span className="ml-auto shrink-0 rounded bg-accent/[0.12] px-1.5 py-0.5 text-9 font-semibold text-accent">
                   基准
                 </span>
               ) : null}
@@ -116,7 +116,7 @@ export function SelectedPlayers({
                 </button>
                 <button
                   type="button"
-                  className="btn btn-ghost h-6 px-1.5 text-10 text-rose-300 hover:text-rose-200"
+                  className="btn btn-ghost h-6 px-1.5 text-10 text-danger hover:text-danger"
                   onClick={() => onRemove(player.player_uid)}
                   data-testid={`compare-remove-${player.player_uid}`}
                   title="移除该球员"
@@ -129,7 +129,7 @@ export function SelectedPlayers({
         );
       })}
       {players.length < 6 ? (
-        <div className="flex min-h-[132px] flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-line/70 px-3 text-center text-11 text-faint">
+        <div className="flex min-h-[132px] flex-col items-center justify-center gap-1 rounded-panel border border-dashed border-line/70 px-3 text-center text-11 text-faint">
           <UserIcon size={16} />
           <span>从左侧搜索继续添加</span>
         </div>

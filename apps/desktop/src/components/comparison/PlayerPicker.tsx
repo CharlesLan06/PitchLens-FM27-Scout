@@ -107,13 +107,13 @@ export function PlayerPicker({
           <span data-testid="compare-search-total">
             {loading ? '搜索中…' : `命中 ${total} 名`}
           </span>
-          {atCapacity ? <span className="text-amber-300">已达 {maxPlayers} 人上限</span> : null}
+          {atCapacity ? <span className="text-warning">已达 {maxPlayers} 人上限</span> : null}
         </div>
       </div>
 
-      <div className="scroll-thin min-h-0 flex-1 overflow-y-auto px-2 py-2">
+      <div className="scrollbar-thin min-h-0 flex-1 overflow-y-auto px-2 py-2">
         {error ? (
-          <div className="px-2 py-3 text-11 text-rose-300" data-testid="compare-search-error">
+          <div className="px-2 py-3 text-11 text-danger" data-testid="compare-search-error">
             {error}
           </div>
         ) : null}
@@ -127,9 +127,9 @@ export function PlayerPicker({
             return (
               <li key={item.player_uid}>
                 <div
-                  className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 ${
+                  className={`flex items-center gap-2 rounded-control border px-2.5 py-2 ${
                     isSelected
-                      ? 'border-emerald-400/20 bg-emerald-400/[0.06]'
+                      ? 'border-accent/25 bg-accent/[0.06]'
                       : 'border-transparent hover:border-line hover:bg-surface-2'
                   }`}
                   data-testid={`compare-search-result-${item.player_uid}`}
