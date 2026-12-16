@@ -120,6 +120,10 @@ class SaveSummaryParams(StrictModel):
     import_id: str | None = Field(default=None, max_length=64)
 
 
+class SaveDeleteParams(StrictModel):
+    import_id: str = Field(min_length=1, max_length=64)
+
+
 class SaveQualityFieldsParams(StrictModel):
     """Read individual registry-scope field-quality rows for one import.
 

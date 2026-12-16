@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { DatasetSummary, SaveImport } from '@shared/types';
 import { formatNumber, formatDate } from '@shared/labels';
-import { api, errorMessage, isElectron } from './lib/api';
+import { api, ApiError, errorMessage, isElectron } from './lib/api';
 import { ThemeProvider, useTheme } from './lib/theme';
 import { clearPlayerLibraryState } from './lib/playerLibraryState';
 import { APP_VERSION_LABEL } from './lib/version';
@@ -145,6 +145,51 @@ function App() {
     setActiveId(save.id);
     setView({ kind: 'import' });
     setBannerDismissedFor(null);
+    setRefreshKey((key) => key + 1);
+  };
+
+  /**
+   * Deletes the imported snapshot only. The original FM save was never handed
+   * to this code path and stays untouched. The last import is protected in the
+   * UI and independently in the Python repository.
+   */
+  const handleDeleteImport = async (id: string) => {
+    const target = imports.find((item) => item.id === id);
+    if (!target) throw new ApiError('not_found', '导入记录已不存在，请刷新列表后重试。');
+    if (imports.length <= 1) {
+      throw new ApiError('conflict', '这是最后一个导入记录，不能删除。请先导入另一个存档。');
+    }
+    if (target.status === 'running') {
+      throw new ApiError('conflict', '该导入仍在进行中，暂时不能删除。');
+    }
+
+    if (id === activeId) {
+      const remaining = imports.filter((item) => item.id !== id);
+      const replacement =
+        remaining.find((item) => item.status === 'ready') ??
+        remaining.find((item) => item.status !== 'running');
+      if (!replacement) {
+        throw new ApiError('conflict', '另一个导入仍在进行中，暂时无法切换当前导入，请稍后再试。');
+      }
+      // Release in-memory library/compare state before pointing the shell at
+      // the replacement; the quality panel and summary follow activeId.
+      if (activeId) clearPlayerLibraryState(activeId);
+      setActiveId(replacement.id);
+      setSummary(null);
+      setSummaryError(null);
+      if (view.kind !== 'import' && view.kind !== 'settings') setView({ kind: 'import' });
+    }
+
+    try {
+      await api.save.delete(id);
+    } catch (cause) {
+      // Even a failed deletion may have raced another window; ask the backend
+      // for the authoritative list rather than trusting local state.
+      setRefreshKey((key) => key + 1);
+      throw cause;
+    }
+
+    setImports((current) => current.filter((item) => item.id !== id));
     setRefreshKey((key) => key + 1);
   };
 
@@ -422,6 +467,7 @@ function App() {
                 summaryError={summaryError}
                 onSelect={handleSelectImport}
                 onImported={handleImported}
+                onDelete={handleDeleteImport}
                 onRefresh={() => setRefreshKey((key) => key + 1)}
               />
             ) : view.kind === 'database' && activeImport ? (

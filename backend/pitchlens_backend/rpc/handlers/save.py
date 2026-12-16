@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from ...schemas.rpc import (
+    SaveDeleteParams,
     SaveImportParams,
     SaveListParams,
     SaveQualityFieldsParams,
@@ -62,6 +63,18 @@ def save_summary(
 ) -> dict:
     import_id = resolve_import_id(app, params.import_id)
     return app.saves.dataset_stats(import_id)
+
+
+@method("save.delete", SaveDeleteParams)
+def save_delete(
+    app: ApplicationContext,
+    params: SaveDeleteParams,
+    *,
+    progress: ProgressCallback | None = None,
+    cancel_check: CancelCheck | None = None,
+) -> dict:
+    """Delete one imported dataset; the original FM save is never touched."""
+    return app.saves.delete_import(params.import_id)
 
 
 @method("save.quality_fields", SaveQualityFieldsParams)

@@ -6,9 +6,16 @@ import threading
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 
-from ..database.models import FieldQuality, Nation, SaveImport, SavePlayerSnapshot
+from ..database.models import (
+    Club,
+    FieldQuality,
+    Nation,
+    Player,
+    SaveImport,
+    SavePlayerSnapshot,
+)
 from ..schemas.enums import ImportStatus
 from ..schemas.imports import SaveImportSchema
 from ..services.import_service import (
@@ -19,7 +26,7 @@ from ..services.import_service import (
 )
 from ..services.nation_name_resolver import NationNameResolver
 from .base import Repository
-from .errors import RecordNotFoundError
+from .errors import ConflictError, RecordNotFoundError
 
 READY = ImportStatus.READY.value
 
@@ -55,6 +62,102 @@ class SaveRepository(Repository):
             nation_names=nation_names,
         )
         return service.import_save(path)
+
+    def delete_import(self, import_id: str) -> dict[str, Any]:
+        """Delete an imported dataset, never the original save file.
+
+        Snapshots and quality rows belong to one import and are deleted first.
+        Directory rows (players, clubs, nations) are removed only when no
+        snapshot from another import still references them.  User-authored
+        shortlist memberships and comparison presets are deliberately kept:
+        their import/player references are loose by design and can be reused
+        when a matching id appears again.
+        """
+        with self.write() as session:
+            row = session.get(SaveImport, import_id)
+            if row is None:
+                raise RecordNotFoundError(
+                    f"import not found: {import_id}", resource="import"
+                )
+            if row.status == ImportStatus.RUNNING.value:
+                raise ConflictError("cannot delete an import while it is running")
+            total_imports = int(
+                session.scalar(select(func.count()).select_from(SaveImport)) or 0
+            )
+            if total_imports <= 1:
+                raise ConflictError("cannot delete the last import")
+
+            removed_snapshots = int(
+                session.scalar(
+                    select(func.count())
+                    .select_from(SavePlayerSnapshot)
+                    .where(SavePlayerSnapshot.save_import_id == import_id)
+                )
+                or 0
+            )
+            removed_quality = int(
+                session.scalar(
+                    select(func.count())
+                    .select_from(FieldQuality)
+                    .where(FieldQuality.save_import_id == import_id)
+                )
+                or 0
+            )
+            session.execute(
+                delete(SavePlayerSnapshot).where(
+                    SavePlayerSnapshot.save_import_id == import_id
+                )
+            )
+            session.execute(
+                delete(FieldQuality).where(FieldQuality.save_import_id == import_id)
+            )
+            session.delete(row)
+            session.flush()
+
+            # These rows cannot survive without a snapshot.  Shared identities
+            # remain intact for the other imports that still reference them.
+            removed_players = int(
+                session.execute(
+                    delete(Player).where(
+                        ~select(SavePlayerSnapshot.id)
+                        .where(SavePlayerSnapshot.player_uid == Player.player_uid)
+                        .exists()
+                    )
+                ).rowcount
+                or 0
+            )
+            removed_clubs = int(
+                session.execute(
+                    delete(Club).where(
+                        ~select(SavePlayerSnapshot.id)
+                        .where(SavePlayerSnapshot.club_uid == Club.club_uid)
+                        .exists()
+                    )
+                ).rowcount
+                or 0
+            )
+            removed_nations = int(
+                session.execute(
+                    delete(Nation).where(
+                        ~select(SavePlayerSnapshot.id)
+                        .where(SavePlayerSnapshot.nation_id == Nation.nation_id)
+                        .exists()
+                    )
+                ).rowcount
+                or 0
+            )
+        return {
+            "import_id": import_id,
+            "deleted": True,
+            "removed": {
+                "players": removed_players,
+                "clubs": removed_clubs,
+                "nations": removed_nations,
+                "snapshots": removed_snapshots,
+                "field_quality_rows": removed_quality,
+            },
+            "preserved": ["shortlist_members", "comparison_presets"],
+        }
 
     # -- read --------------------------------------------------------------
 

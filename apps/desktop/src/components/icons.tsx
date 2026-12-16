@@ -119,6 +119,17 @@ export function CheckIcon(props: IconProps) {
   );
 }
 
+export function TrashIcon(props: IconProps) {
+  return (
+    <Base {...props}>
+      <path d="M4.5 7h15" />
+      <path d="M9 7V4.8h6V7" />
+      <path d="m6.5 7 .8 12.2h9.4L17.5 7" />
+      <path d="M10 10.5v5M14 10.5v5" />
+    </Base>
+  );
+}
+
 export function InfoIcon(props: IconProps) {
   return (
     <Base {...props}>

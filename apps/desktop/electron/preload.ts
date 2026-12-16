@@ -21,6 +21,8 @@ import type {
   RoleListResponse,
   RoleScoreParams,
   RoleScoreResult,
+  SaveDeleteParams,
+  SaveDeleteResult,
   SaveImport,
   SaveListResponse,
 } from '../shared/types';
@@ -30,6 +32,7 @@ const CHANNELS = {
   saveList: 'save:list',
   saveSummary: 'save:summary',
   saveQualityFields: 'save:qualityFields',
+  saveDelete: 'save:delete',
   playerSearch: 'player:search',
   playerGet: 'player:get',
   playerCompare: 'player:compare',
@@ -72,6 +75,8 @@ const api: PitchLensApi = {
       invoke<DatasetSummary>(CHANNELS.saveSummary, importId ? { importId } : {}),
     qualityFields: (params: QualityFieldsParams) =>
       invoke<QualityFieldsResult>(CHANNELS.saveQualityFields, params),
+    delete: (params: SaveDeleteParams) =>
+      invoke<SaveDeleteResult>(CHANNELS.saveDelete, params),
     onImportProgress: subscribeProgress,
   },
   player: {

@@ -198,6 +198,27 @@ export const saveListSchema = z.object({
   count: z.number().int().nonnegative(),
 });
 
+export const saveDeleteParamsSchema = z
+  .object({
+    importId: importIdSchema,
+  })
+  .strict();
+
+const removedCountSchema = z.number().int().nonnegative();
+
+export const saveDeleteResultSchema = z.object({
+  import_id: importIdSchema,
+  deleted: z.boolean(),
+  removed: z.object({
+    players: removedCountSchema,
+    clubs: removedCountSchema,
+    nations: removedCountSchema,
+    snapshots: removedCountSchema,
+    field_quality_rows: removedCountSchema,
+  }),
+  preserved: z.array(z.string()),
+});
+
 export const datasetSummarySchema = z
   .object({
     import_id: importIdSchema,

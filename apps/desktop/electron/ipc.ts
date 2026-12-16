@@ -23,6 +23,8 @@ import {
   roleListResponseSchema,
   roleScoreParamsSchema,
   roleScoreResultSchema,
+  saveDeleteParamsSchema,
+  saveDeleteResultSchema,
   saveImportSchema,
   saveListSchema,
   toRpcCompare,
@@ -45,6 +47,7 @@ import type {
   RoleListResponse,
   RoleScoreResult,
   SaveImport,
+  SaveDeleteResult,
   SaveListResponse,
 } from '../shared/types';
 import type { FileLogger } from './logger';
@@ -55,6 +58,7 @@ export const IPC_CHANNELS = {
   saveList: 'save:list',
   saveSummary: 'save:summary',
   saveQualityFields: 'save:qualityFields',
+  saveDelete: 'save:delete',
   playerSearch: 'player:search',
   playerGet: 'player:get',
   playerCompare: 'player:compare',
@@ -69,6 +73,7 @@ export const IPC_CHANNELS = {
 } as const;
 
 const LIST_TIMEOUT = 60_000;
+const DELETE_TIMEOUT = 5 * 60_000;
 const SEARCH_TIMEOUT = 60_000;
 const DETAIL_TIMEOUT = 30_000;
 const COMPARE_TIMEOUT = 60_000;
@@ -238,6 +243,22 @@ export function registerIpcHandlers(context: IpcContext): void {
           { timeoutMs: LIST_TIMEOUT },
         );
         return parseResponse(qualityFieldsResultSchema, data, 'save.quality_fields');
+      });
+    },
+  );
+
+  ipcMain.handle(
+    IPC_CHANNELS.saveDelete,
+    (event, payload): Promise<IpcResult<SaveDeleteResult>> => {
+      assertTrusted(event);
+      return run('save.delete', async () => {
+        const params = parseRequest(saveDeleteParamsSchema, payload);
+        const data = await sidecar.request<unknown>(
+          'save.delete',
+          { import_id: params.importId },
+          { timeoutMs: DELETE_TIMEOUT },
+        );
+        return parseResponse(saveDeleteResultSchema, data, 'save.delete');
       });
     },
   );

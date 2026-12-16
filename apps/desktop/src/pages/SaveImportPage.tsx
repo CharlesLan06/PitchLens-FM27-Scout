@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { createPortal } from 'react-dom';
 import type {
   DatasetSummary,
   FieldStatus,
@@ -26,11 +28,13 @@ import {
   FolderIcon,
   InfoIcon,
   RefreshIcon,
+  TrashIcon,
   UploadIcon,
 } from '../components/icons';
 import {
   Alert,
   Badge,
+  Button,
   EmptyState,
   ErrorPanel,
   PageLoading,
@@ -96,6 +100,20 @@ function formatPercent(value: number, total: number): string {
   return `${total > 0 ? ((value / total) * 100).toFixed(1) : '0.0'}%`;
 }
 
+function deleteFailureMessage(error: unknown): string {
+  const raw = errorMessage(error);
+  if (raw.includes('cannot delete the last import')) {
+    return '这是最后一个导入记录，不能删除。请先导入另一个存档。';
+  }
+  if (raw.includes('cannot delete an import while it is running')) {
+    return '该导入仍在进行中，暂时不能删除。';
+  }
+  if (raw.includes('import not found')) {
+    return '导入记录已不存在，请刷新列表。';
+  }
+  return raw;
+}
+
 export function SaveImportPage({
   imports,
   activeId,
@@ -104,6 +122,7 @@ export function SaveImportPage({
   summaryError,
   onSelect,
   onImported,
+  onDelete,
   onRefresh,
 }: {
   imports: SaveImport[];
@@ -113,6 +132,7 @@ export function SaveImportPage({
   summaryError: string | null;
   onSelect: (id: string) => void;
   onImported: (save: SaveImport) => void;
+  onDelete: (id: string) => Promise<void>;
   onRefresh: () => void;
 }) {
   const toast = useToast();
@@ -129,6 +149,9 @@ export function SaveImportPage({
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState<string | null>(null);
   const [detailReloadKey, setDetailReloadKey] = useState(0);
+  const [deleteTarget, setDeleteTarget] = useState<SaveImport | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const active = imports.find((item) => item.id === activeId) ?? null;
   const activeSummary = summary && summary.import_id === activeId ? summary : null;
@@ -221,6 +244,45 @@ export function SaveImportPage({
       }
     } finally {
       setImporting(false);
+    }
+  };
+
+  const deleteReplacement = deleteTarget
+    ? (imports.find((item) => item.id !== deleteTarget.id && item.status === 'ready') ??
+      imports.find((item) => item.id !== deleteTarget.id && item.status !== 'running') ??
+      null)
+    : null;
+  const deleteBlocked =
+    deleteTarget !== null &&
+    (imports.length <= 1 || deleteTarget.status === 'running' ||
+      (deleteTarget.id === activeId && deleteReplacement === null));
+
+  const openDeleteDialog = (item: SaveImport) => {
+    setDeleteError(null);
+    setDeleteTarget(item);
+  };
+
+  const closeDeleteDialog = () => {
+    if (deleting) return;
+    setDeleteTarget(null);
+    setDeleteError(null);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget || deleting || deleteBlocked) return;
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      await onDelete(deleteTarget.id);
+      toast.push(
+        'success',
+        `已删除导入记录「${deleteTarget.file_name}」；原 FM 存档未被修改。`,
+      );
+      setDeleteTarget(null);
+    } catch (error) {
+      setDeleteError(deleteFailureMessage(error));
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -898,68 +960,96 @@ export function SaveImportPage({
             {imports.map((item) => {
               const selected = item.id === activeId;
               const experimental = item.is_experimental || !item.known_build;
+              const rowLockReason =
+                imports.length <= 1
+                  ? '最后一个导入记录不可删除'
+                  : item.status === 'running'
+                    ? '导入进行中，暂不可删除'
+                    : null;
               return (
-                <button
+                <div
                   key={item.id}
-                  type="button"
-                  onClick={() => onSelect(item.id)}
-                  aria-pressed={selected}
-                  data-testid={`import-row-${item.id}`}
-                  className={`group flex w-full items-start gap-3 rounded-control border px-3.5 py-3 text-left transition-colors duration-150 ${
+                  data-record-id={item.id}
+                  className={`group flex w-full items-stretch rounded-control border transition-colors duration-150 ${
                     selected
                       ? 'border-accent/55 bg-accent-subtle'
                       : 'border-line-subtle bg-surface-1 hover:border-line-strong hover:bg-surface-2'
                   }`}
                 >
-                  <span
-                    aria-hidden="true"
-                    className={`mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors duration-150 ${
-                      selected
-                        ? 'border-accent bg-accent text-text-inverse'
-                        : 'border-line-strong bg-surface-1'
-                    }`}
+                  <button
+                    type="button"
+                    onClick={() => onSelect(item.id)}
+                    aria-pressed={selected}
+                    data-testid={`import-row-${item.id}`}
+                    className="flex min-w-0 flex-1 items-start gap-3 rounded-control px-3.5 py-3 text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
                   >
-                    {selected ? <CheckIcon size={10} /> : null}
-                  </span>
-                  <span
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-control border ${
-                      selected
-                        ? 'border-accent/30 bg-accent-subtle text-accent'
-                        : 'border-line-subtle bg-surface-2 text-text-muted'
-                    }`}
-                  >
-                    <FolderIcon size={16} />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="flex flex-wrap items-center gap-2">
-                      <span className="truncate text-13 font-semibold text-text-primary">
-                        {item.file_name}
-                      </span>
-                      <SaveStatusBadge status={item.status} />
-                      {item.duplicate ? <Badge variant="subtle">重复复用</Badge> : null}
-                      {experimental ? <Badge variant="danger">实验性</Badge> : null}
-                      {selected ? <Badge variant="accent">当前选中</Badge> : null}
+                    <span
+                      aria-hidden="true"
+                      className={`mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors duration-150 ${
+                        selected
+                          ? 'border-accent bg-accent text-text-inverse'
+                          : 'border-line-strong bg-surface-1'
+                      }`}
+                    >
+                      {selected ? <CheckIcon size={10} /> : null}
                     </span>
-                    <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-11 tabular-nums text-text-secondary">
-                      <span className="font-mono">{item.build ?? 'build 未知'}</span>
-                      <span>{formatNumber(item.counts.players)} 球员</span>
-                      <span>{formatNumber(item.counts.clubs)} 俱乐部</span>
-                      <span>耗时 {formatDuration(item.timings.total_ms)}</span>
-                      <span>{formatDate(item.completed_at ?? item.started_at)}</span>
-                      <span className="font-mono text-10 text-text-muted" title={`导入 ID：${item.id}`}>
-                        #{item.id.slice(0, 8)}
-                      </span>
+                    <span
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-control border ${
+                        selected
+                          ? 'border-accent/30 bg-accent-subtle text-accent'
+                          : 'border-line-subtle bg-surface-2 text-text-muted'
+                      }`}
+                    >
+                      <FolderIcon size={16} />
                     </span>
-                    {item.error_message ? (
-                      <span className="mt-1 line-clamp-2 block text-11 text-danger">
-                        {item.error_message}
+                    <span className="min-w-0 flex-1">
+                      <span className="flex flex-wrap items-center gap-2">
+                        <span className="truncate text-13 font-semibold text-text-primary">
+                          {item.file_name}
+                        </span>
+                        <SaveStatusBadge status={item.status} />
+                        {item.duplicate ? <Badge variant="subtle">重复复用</Badge> : null}
+                        {experimental ? <Badge variant="danger">实验性</Badge> : null}
+                        {selected ? <Badge variant="accent">当前选中</Badge> : null}
                       </span>
-                    ) : null}
-                  </span>
-                  <span className="mt-1 shrink-0 text-text-muted transition-transform duration-150 group-hover:translate-x-0.5">
-                    <ChevronRightIcon size={15} />
-                  </span>
-                </button>
+                      <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-11 tabular-nums text-text-secondary">
+                        <span className="font-mono">{item.build ?? 'build 未知'}</span>
+                        <span>{formatNumber(item.counts.players)} 球员</span>
+                        <span>{formatNumber(item.counts.clubs)} 俱乐部</span>
+                        <span>耗时 {formatDuration(item.timings.total_ms)}</span>
+                        <span>{formatDate(item.completed_at ?? item.started_at)}</span>
+                        <span className="font-mono text-10 text-text-muted" title={`导入 ID：${item.id}`}>
+                          #{item.id.slice(0, 8)}
+                        </span>
+                      </span>
+                      {item.error_message ? (
+                        <span className="mt-1 line-clamp-2 block text-11 text-danger">
+                          {item.error_message}
+                        </span>
+                      ) : null}
+                    </span>
+                    <span className="mt-1 shrink-0 text-text-muted transition-transform duration-150 group-hover:translate-x-0.5">
+                      <ChevronRightIcon size={15} />
+                    </span>
+                  </button>
+                  <div className="flex shrink-0 items-center pr-2">
+                    <button
+                      type="button"
+                      onClick={() => openDeleteDialog(item)}
+                      disabled={rowLockReason !== null || deleting}
+                      data-testid={`import-delete-${item.id}`}
+                      aria-label={
+                        rowLockReason
+                          ? `删除导入 ${item.file_name}：${rowLockReason}`
+                          : `删除导入 ${item.file_name}`
+                      }
+                      title={rowLockReason ?? '删除此导入记录（不删除原存档）'}
+                      className="flex h-8 w-8 items-center justify-center rounded-control border border-transparent text-text-muted transition-colors duration-150 hover:border-danger/35 hover:bg-danger/10 hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-transparent disabled:hover:bg-transparent disabled:hover:text-text-muted"
+                    >
+                      <TrashIcon size={15} />
+                    </button>
+                  </div>
+                </div>
               );
             })}
           </div>
@@ -969,6 +1059,166 @@ export function SaveImportPage({
       <div className="flex items-center gap-2 px-1 pb-1 text-11 text-text-muted">
         <AlertIcon size={12} />
         PitchLens 只读取所选存档的副本；导入、浏览和导出均在本机完成，不会修改或上传原始存档。
+      </div>
+
+      {deleteTarget
+        ? createPortal(
+            <DeleteImportDialog
+              target={deleteTarget}
+              isActive={deleteTarget.id === activeId}
+              replacement={deleteReplacement}
+              blocked={deleteBlocked}
+              busy={deleting}
+              error={deleteError}
+              onCancel={closeDeleteDialog}
+              onConfirm={handleConfirmDelete}
+            />,
+            document.body,
+          )
+        : null}
+    </div>
+  );
+}
+
+function DeleteImportDialog({
+  target,
+  isActive,
+  replacement,
+  blocked,
+  busy,
+  error,
+  onCancel,
+  onConfirm,
+}: {
+  target: SaveImport;
+  isActive: boolean;
+  replacement: SaveImport | null;
+  blocked: boolean;
+  busy: boolean;
+  error: string | null;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    return () => {
+      // The trigger is removed after a successful delete; guarding keeps the
+      // cleanup harmless in that case.
+      window.setTimeout(() => {
+        if (previous?.isConnected) previous.focus();
+      }, 0);
+    };
+  }, []);
+
+  const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      if (!busy) onCancel();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    const focusable = Array.from(
+      dialogRef.current?.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ) ?? [],
+    );
+    if (focusable.length === 0) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (!first || !last) return;
+    const active = document.activeElement;
+    if (event.shiftKey && (active === first || !dialogRef.current?.contains(active))) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && active === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--color-overlay)] p-4"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget && !busy) onCancel();
+      }}
+    >
+      <div
+        ref={dialogRef}
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="delete-import-title"
+        aria-describedby="delete-import-description"
+        data-testid="delete-import-dialog"
+        onKeyDown={handleKeyDown}
+        className="w-full max-w-[500px] rounded-panel border border-line-strong bg-surface-1 p-5 shadow-pop"
+      >
+        <div className="flex items-start gap-3">
+          <span
+            aria-hidden="true"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control border border-danger/35 bg-danger/10 text-danger"
+          >
+            <TrashIcon size={17} />
+          </span>
+          <div className="min-w-0">
+            <h2 id="delete-import-title" className="text-17 font-semibold tracking-tight text-text-primary">
+              删除导入记录？
+            </h2>
+            <p id="delete-import-description" className="mt-2 break-words text-13 leading-5 text-text-secondary">
+              将从此工作台删除「{target.file_name}」的导入记录，以及它名下的{' '}
+              {formatNumber(target.counts.players)} 名球员、{formatNumber(target.counts.clubs)} 家俱乐部和{' '}
+              {formatNumber(target.counts.nations)} 个国家条目快照、字段质量记录。
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-4 rounded-control border border-line-subtle bg-surface-2 px-3 py-2.5 text-12 leading-5 text-text-secondary">
+          <p className="flex items-start gap-2 font-semibold text-text-primary">
+            <AlertIcon size={14} className="mt-0.5 shrink-0 text-accent" />
+            不会删除原始 FM 存档，也不会修改它的 SHA256。
+          </p>
+          {isActive ? (
+            <p className="mt-1.5 pl-[22px]">
+              {replacement
+                ? `这是当前导入。确认后会先切换到「${replacement.file_name}」，并重置球员库筛选与分页；列表、当前概览和质量数据随后刷新。`
+                : '这是当前导入，但另一个导入仍在进行中，暂时无法切换，请稍后再试。'}
+            </p>
+          ) : (
+            <p className="mt-1.5 pl-[22px]">当前选中的导入不受影响；删除后列表与记录计数会刷新。</p>
+          )}
+        </div>
+
+        {blocked && !isActive ? (
+          <p className="mt-3 text-12 text-danger" role="alert">
+            这是最后一个导入记录，不能删除。请先导入另一个存档。
+          </p>
+        ) : null}
+        {error ? (
+          <p className="mt-3 rounded-control border border-danger/35 bg-danger/10 px-3 py-2 text-12 leading-5 text-danger" role="alert" data-testid="delete-import-error">
+            {error}
+          </p>
+        ) : null}
+
+        <div className="mt-5 flex items-center justify-end gap-2">
+          <Button variant="secondary" onClick={onCancel} disabled={busy} autoFocus data-testid="delete-import-cancel">
+            取消
+          </Button>
+          <Button variant="danger" onClick={onConfirm} disabled={busy || blocked} data-testid="delete-import-confirm">
+            {busy ? (
+              <>
+                <Spinner size={14} />
+                正在删除…
+              </>
+            ) : (
+              <>
+                <TrashIcon size={14} />
+                删除导入
+              </>
+            )}
+          </Button>
+        </div>
       </div>
     </div>
   );

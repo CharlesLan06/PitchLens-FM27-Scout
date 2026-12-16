@@ -149,6 +149,25 @@ export interface SaveListResponse {
   count: number;
 }
 
+export interface SaveDeleteParams {
+  importId: string;
+}
+
+export interface SaveDeleteRemoved {
+  players: number;
+  clubs: number;
+  nations: number;
+  snapshots: number;
+  field_quality_rows: number;
+}
+
+export interface SaveDeleteResult {
+  import_id: string;
+  deleted: boolean;
+  removed: SaveDeleteRemoved;
+  preserved: string[];
+}
+
 export interface DatasetSummary {
   import_id: string;
   counts: ImportCounts;
@@ -464,6 +483,7 @@ export interface PitchLensApi {
     list(limit?: number): Promise<IpcResult<SaveListResponse>>;
     summary(importId?: string): Promise<IpcResult<DatasetSummary>>;
     qualityFields(params: QualityFieldsParams): Promise<IpcResult<QualityFieldsResult>>;
+    delete(params: SaveDeleteParams): Promise<IpcResult<SaveDeleteResult>>;
     onImportProgress(listener: (progress: ImportProgress) => void): () => void;
   };
   player: {

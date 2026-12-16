@@ -38,6 +38,7 @@ export const api = {
     summary: (importId?: string) => call(window.pitchlens.save.summary(importId)),
     qualityFields: (params: Parameters<typeof window.pitchlens.save.qualityFields>[0]) =>
       call(window.pitchlens.save.qualityFields(params)),
+    delete: (importId: string) => call(window.pitchlens.save.delete({ importId })),
     onImportProgress: (listener: Parameters<typeof window.pitchlens.save.onImportProgress>[0]) =>
       window.pitchlens.save.onImportProgress(listener),
   },
