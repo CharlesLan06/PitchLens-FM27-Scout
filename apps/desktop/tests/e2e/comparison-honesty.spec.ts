@@ -1,14 +1,17 @@
 import { expect, test } from '@playwright/test';
 import { launchApp } from './helpers';
-import { heatmapTooltipLine, radarTooltipLines } from '../../src/components/comparison/tooltips';
+import { radarTooltipLines } from '../../src/components/comparison/tooltips';
 
 /**
  * Data honesty rules for the comparison page.
  *
  * The first test is a MOCK test (synthetic demo database) that uses the seeded
  * `Demo Prospect` player, whose `finishing` attribute is deliberately missing.
- * The remaining tests are pure formatting tests for the chart tooltips: they do
- * not launch Electron and do not need a database.
+ * The remaining tests are pure formatting tests for the radar tooltip: they do
+ * not launch Electron and do not need a database. The old heatmap's tooltip
+ * test was removed together with its colour-block component; the replacement
+ * gap matrix's unconfirmed/missing markers are covered by the E2E tests below
+ * and in visual-states.spec.ts.
  */
 test.describe('[mock] Comparison data honesty', () => {
   test('missing attributes are skipped, labelled and never drawn as zero', async () => {
@@ -59,32 +62,48 @@ test.describe('[mock] Comparison data honesty', () => {
         timeout: 30_000,
       });
 
-      const addFirst = async (expectedCount: string): Promise<string> => {
-        const row = page
-          .locator('[data-testid^="compare-search-result-"]')
-          .filter({ has: page.locator('[data-testid^="compare-add-"]:not([disabled])') })
-          .first();
-        const uid = ((await row.getAttribute('data-testid')) ?? '').replace(
-          'compare-search-result-',
-          '',
-        );
-        await row.locator('[data-testid^="compare-add-"]').click();
-        await expect(page.getByTestId('compare-picker-count')).toContainText(expectedCount, {
-          timeout: 30_000,
-        });
-        return uid;
-      };
-
-      const firstUid = await addFirst('1/6');
-      await addFirst('2/6');
+      // Aaron Anchor and Bruno Bolt carry both verified attributes and an
+      // explicit experimental (unconfirmed) CA/PA/position-profile context.
+      await page.getByTestId('compare-search-input').fill('800001');
+      await expect(page.getByTestId('compare-add-800001')).toBeVisible({ timeout: 30_000 });
+      await page.getByTestId('compare-add-800001').click();
+      await expect(page.getByTestId('compare-picker-count')).toContainText('1/6', {
+        timeout: 30_000,
+      });
+      await page.getByTestId('compare-search-input').fill('800002');
+      await expect(page.getByTestId('compare-add-800002')).toBeEnabled({ timeout: 30_000 });
+      await page.getByTestId('compare-add-800002').click();
+      await expect(page.getByTestId('compare-picker-count')).toContainText('2/6', {
+        timeout: 30_000,
+      });
 
       // The experimental import has no CA/PA validation, so the page must say so.
       await expect(page.getByTestId('compare-honesty')).toContainText('CA/PA 未全部 verified', {
         timeout: 30_000,
       });
       await expect(
-        page.getByTestId(`compare-card-ca-${firstUid}`).locator('[aria-label="未确认"]'),
+        page.getByTestId('compare-card-ca-800001').locator('[aria-label="未确认"]'),
       ).toBeVisible();
+
+      // The replacement gap matrix keeps unconfirmed attributes non-colour
+      // coded: hollow dashed markers plus the literal 未确认 label.
+      await expect(page.getByTestId('compare-gap-matrix')).toBeVisible({ timeout: 30_000 });
+      const unconfirmedMarker = page.getByTestId('gap-marker-passing-800001');
+      await expect(unconfirmedMarker).toHaveAttribute('data-status', 'unconfirmed');
+      await expect(unconfirmedMarker.locator('svg')).toHaveAttribute(
+        'data-marker-style',
+        'hollow-dashed',
+      );
+      const unconfirmedValue = page.getByTestId('gap-value-passing-800001');
+      await expect(unconfirmedValue).toHaveAttribute('data-status', 'unconfirmed');
+      await expect(unconfirmedValue).toContainText('未确认');
+
+      // Attribute-derived position scores inherit the unconfirmed context too.
+      const positionScore = page
+        .locator('[data-testid^="position-score-"][data-status="unconfirmed"]')
+        .first();
+      await expect(positionScore).toBeVisible();
+      await expect(positionScore).toContainText('未确认');
     } finally {
       await close();
     }
@@ -110,23 +129,5 @@ test.describe('Comparison tooltip formatting (pure)', () => {
     });
     expect(missingText).toContain('射门：—（缺失）');
     expect(missingText).not.toContain('射门：0');
-  });
-
-  test('heatmap tooltip labels unconfirmed cells', () => {
-    const text = heatmapTooltipLine({
-      playerLabel: 'Demo Anchor',
-      attribute: 'tackling',
-      value: 14,
-      status: 'unconfirmed',
-    });
-    expect(text).toBe('Demo Anchor<br/>抢断：14（未确认）');
-    expect(
-      heatmapTooltipLine({
-        playerLabel: 'Demo Anchor',
-        attribute: 'tackling',
-        value: 14,
-        status: 'verified',
-      }),
-    ).toBe('Demo Anchor<br/>抢断：14');
   });
 });

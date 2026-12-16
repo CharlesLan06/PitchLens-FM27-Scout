@@ -3,7 +3,7 @@
  * comparison page actually draws. Import this module before any chart renders.
  */
 import { use } from 'echarts/core';
-import { BarChart, HeatmapChart, RadarChart } from 'echarts/charts';
+import { BarChart, RadarChart } from 'echarts/charts';
 import {
   GridComponent,
   LegendComponent,
@@ -16,7 +16,6 @@ import { useTheme, type EffectiveTheme } from '../../lib/theme';
 
 use([
   BarChart,
-  HeatmapChart,
   RadarChart,
   GridComponent,
   LegendComponent,

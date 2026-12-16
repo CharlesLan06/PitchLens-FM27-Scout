@@ -176,6 +176,7 @@ export interface PlayerDetail {
   club: ClubView;
   positions: Record<string, FieldValue>;
   attributes: Record<string, FieldValue<number>>;
+  position_scores?: PositionFitScore[];
   ability: Record<string, FieldValue>;
   contract: Record<string, FieldValue> | null;
   contract_status: FieldStatus;
@@ -267,9 +268,36 @@ export interface ComparisonMetricRow {
   values: Record<string, number | null>;
   statuses: Record<string, FieldStatus>;
   baseline_deltas: Record<string, number | null>;
+  min_value: number | null;
+  max_value: number | null;
+  mean: number | null;
+  ranks: Record<string, number>;
   spread: number | null;
   leader_uids: number[];
   low_uids: number[];
+}
+
+/** Backend-defined grouping in canonical display order. */
+export interface ComparisonAttributeGroup {
+  id: string;
+  metrics: string[];
+}
+
+/** Backend-computed editorial position fit; never an official game rating. */
+export interface PositionFitScore {
+  code: string;
+  name: string;
+  description: string;
+  score_0_20: number | null;
+  score_0_100: number | null;
+  coverage: number;
+  status: FieldStatus;
+  missing: string[];
+  unconfirmed: string[];
+  not_applicable: string[];
+  weights: Record<string, number>;
+  source: string;
+  basis: string;
 }
 
 export interface ComparisonAbilityRow {
@@ -303,9 +331,11 @@ export interface ComparisonResult {
   players: ComparisonPlayerHead[];
   baseline_uid: number;
   metrics: ComparisonMetricRow[];
+  attribute_groups: ComparisonAttributeGroup[];
   ability: Record<string, ComparisonAbilityRow>;
   weighting: WeightingInfo;
   scores: Record<string, WeightedScore>;
+  position_scores?: Record<string, PositionFitScore[]>;
   missing_fields: Record<string, string[]>;
   unverified_fields: Record<string, string[]>;
   warnings: string[];

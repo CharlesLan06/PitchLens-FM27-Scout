@@ -5,10 +5,10 @@ import { DEMO_DB, launchApp } from './helpers';
 /**
  * Task 3C visual-system regression tests (mock project, seeded demo database).
  *
- * These cover behaviour that used to be implicit in CSS: the diverging heatmap
- * bands and legend, the palette switch, the honest missing-value accounting, the
- * query-aware empty state, and the error sanitizer that keeps Python stack traces
- * out of the renderer.
+ * These cover the comparison gap matrix that replaced the old colour-block
+ * heatmap, its backend statistics and collapsible groups, honest missing-value
+ * accounting, the query-aware empty state, and the error sanitizer that keeps
+ * Python stack traces out of the renderer.
  */
 
 async function openDemoApp() {
@@ -35,70 +35,98 @@ async function addPlayer(page: Page, uid: number, name: string) {
 }
 
 test.describe('[mock] Task 3C visual system', () => {
-  test('heatmap uses discrete diverging bands, a legend and a sequential alternative', async () => {
+  test('attribute gap matrix replaces the heatmap with collapsible, backend-statistic rows', async () => {
     const { app, page } = await openDemoApp();
     try {
       await openComparison(page);
       await addPlayer(page, 900001, 'Demo Anchor');
       await addPlayer(page, 900002, 'Demo Striker');
 
-      const heatmap = page.getByTestId('compare-heatmap-panel');
-      await expect(heatmap).toBeVisible({ timeout: 30_000 });
+      // The old colour-block panel is gone, not kept as a second presentation.
+      await expect(page.getByTestId('compare-heatmap')).toHaveCount(0);
+      await expect(page.getByTestId('compare-heatmap-panel')).toHaveCount(0);
+      await expect(page.getByTestId('compare-gap-matrix')).toBeVisible({ timeout: 30_000 });
+      expect(await page.locator('[data-gap-row]').count()).toBe(52);
 
-      // Diverging is the default: >= 5 discrete bands with stable data attributes.
-      const legend = page.getByTestId('compare-heatmap-legend');
-      await expect(legend).toBeVisible();
-      await expect(legend).toHaveAttribute('data-palette', 'diverging');
-      const divergingBands = legend.locator('[data-band]');
-      expect(await divergingBands.count()).toBeGreaterThanOrEqual(5);
-      await expect(legend.locator('[data-band="neutral"]')).toBeVisible();
-      await expect(legend.locator('[data-band="low-1"]')).toBeVisible();
-      await expect(legend.locator('[data-band="high-1"]')).toBeVisible();
-      await expect(legend).toContainText('未确认');
-      await expect(legend).toContainText('缺失');
+      for (const group of ['technical', 'mental', 'physical', 'goalkeeping']) {
+        await expect(page.getByTestId(`gap-group-toggle-${group}`)).toBeVisible();
+        await expect(page.getByTestId(`gap-group-toggle-${group}`)).toHaveAttribute(
+          'aria-expanded',
+          'true',
+        );
+      }
 
-      // A legend swatch carries the same colour as its band definition.
-      const neutralColor = await legend.locator('[data-band="neutral"]').getAttribute('data-color');
-      expect(neutralColor).toMatch(/^#[0-9a-f]{6}$/i);
-
-      // Sequential palette is one click away and keeps the legend in sync.
-      await page.getByTestId('compare-heatmap-palette-sequential').click();
-      await expect(page.getByTestId('compare-heatmap-legend')).toHaveAttribute(
-        'data-palette',
-        'sequential',
+      // Groups collapse and reopen without changing the underlying comparison.
+      await page.getByTestId('gap-group-toggle-technical').click();
+      await expect(page.getByTestId('gap-group-toggle-technical')).toHaveAttribute(
+        'aria-expanded',
+        'false',
       );
-      const sequentialBands = page.getByTestId('compare-heatmap-legend').locator('[data-band]');
-      expect(await sequentialBands.count()).toBeGreaterThanOrEqual(5);
-      await expect(page.getByTestId('compare-heatmap-legend')).toContainText('17 ~ 20');
+      await expect(page.getByTestId('gap-group-rows-technical')).toHaveCount(0);
+      expect(await page.locator('[data-gap-row]').count()).toBe(37);
+      await page.getByTestId('gap-group-toggle-technical').click();
+      await expect(page.getByTestId('gap-group-rows-technical')).toBeVisible();
+      expect(await page.locator('[data-gap-row]').count()).toBe(52);
 
-      await page.getByTestId('compare-heatmap-palette-diverging').click();
-      await expect(page.getByTestId('compare-heatmap-legend')).toHaveAttribute(
-        'data-palette',
-        'diverging',
-      );
+      // Verified players use filled, per-player shapes and values directly on the axis.
+      const marker = page.getByTestId('gap-marker-passing-900001');
+      await expect(marker).toHaveAttribute('data-status', 'verified');
+      await expect(marker).toHaveAttribute('data-value', /^[0-9]+$/);
+      await expect(marker.locator('svg')).toHaveAttribute('data-marker-style', 'solid');
+      await expect(page.getByTestId('gap-marker-passing-900002')).toBeVisible();
+
+      // Keyboard focus exposes the full reading and backend-computed statistics.
+      await page.getByTestId('gap-row-passing').focus();
+      const inspect = page.getByTestId('gap-inspect');
+      await expect(inspect).toContainText('当前检查 传球');
+      await expect(inspect).toContainText('最小');
+      await expect(inspect).toContainText('均值');
+      await expect(inspect).toContainText('差距');
+      await expect(inspect).toContainText('后端计算');
+      const inspectedAnchor = page.getByTestId('gap-inspect-900001');
+      await expect(inspectedAnchor).toHaveAttribute('data-status', 'verified');
+      await expect(inspectedAnchor).not.toContainText('—');
     } finally {
       await app.close();
     }
   });
 
-  test('heatmap summary accounts for missing cells instead of treating them as zero', async () => {
+  test('gap matrix omits missing attributes from the axis and range statistics', async () => {
     const { app, page } = await openDemoApp();
     try {
       await openComparison(page);
       await addPlayer(page, 900005, 'Demo Prospect'); // missing finishing
       await addPlayer(page, 900002, 'Demo Striker');
 
-      const summary = page.getByTestId('compare-heatmap-summary');
-      await expect(summary).toBeVisible({ timeout: 30_000 });
-      await expect(summary).toContainText('缺失');
-      await expect(summary).toContainText('不绘制');
-      await expect(summary).toContainText('绝不按 0');
+      await expect(page.getByTestId('compare-gap-matrix')).toBeVisible({ timeout: 30_000 });
 
-      // The canvas legend still explains the two "not a value" cases.
-      const legend = page.getByTestId('compare-heatmap-legend');
-      await expect(legend).toContainText('基线缺失');
-      await expect(legend).toContainText('缺失（不绘制）');
-      await expect(legend).toContainText('未确认（虚框）');
+      // Missing never becomes a point at 0 and is never substituted into the range.
+      await expect(page.getByTestId('gap-marker-finishing-900005')).toHaveCount(0);
+      const missingValue = page.getByTestId('gap-value-finishing-900005');
+      await expect(missingValue).toHaveAttribute('data-status', 'missing');
+      await expect(missingValue.locator('span').first()).toHaveText('—');
+      await expect(missingValue).toContainText('缺失');
+      await expect(missingValue).not.toContainText('0');
+      await expect(page.getByTestId('gap-marker-finishing-900002')).toHaveAttribute('data-status', 'verified');
+      // Only one usable value remains, so there is no min–max connecting range.
+      await expect(page.getByTestId('gap-range-finishing')).toHaveCount(0);
+
+      await page.getByTestId('gap-row-finishing').focus();
+      const inspect = page.getByTestId('gap-inspect');
+      await expect(inspect).toContainText('Demo Prospect');
+      await expect(inspect).toContainText('缺失');
+      await expect(inspect).not.toContainText('Demo Prospect: 0');
+      await expect(inspect).not.toContainText('Demo Prospect:0');
+      await expect(inspect).toContainText('当前检查 射门');
+      await expect(inspect).toContainText('最小 15');
+      await expect(inspect).toContainText('最大 15');
+      await expect(inspect).toContainText('差距 0');
+
+      // The legend states the non-colour markers and the exclusion rule.
+      const matrix = page.getByTestId('compare-gap-matrix');
+      await expect(matrix).toContainText('虚线空心 = 未确认');
+      await expect(matrix).toContainText('— 缺失或 N/A：不画在轴上');
+      await expect(matrix).toContainText('不参与最小/最大/均值/差距/排名');
     } finally {
       await app.close();
     }

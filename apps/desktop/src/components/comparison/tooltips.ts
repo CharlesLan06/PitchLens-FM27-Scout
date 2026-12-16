@@ -29,14 +29,3 @@ export function radarTooltipLines(input: {
   });
   return lines.join('<br/>');
 }
-
-export function heatmapTooltipLine(input: {
-  playerLabel: string;
-  attribute: string;
-  value: number | null | undefined;
-  status: FieldStatus | undefined;
-}): string {
-  return `${input.playerLabel}<br/>${attributeLabel(input.attribute)}：${formatMetricValue(
-    input.value,
-  )}${statusSuffix(input.status)}`;
-}

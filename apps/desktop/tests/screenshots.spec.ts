@@ -17,14 +17,14 @@ import { DEMO_DB, REAL_SAVE, REPO_ROOT, freshDbPath, launchApp, queueOpenDialog 
  *   regenerated in chunks instead of re-shooting everything every time.
  *
  * Run:  SHOT_PHASE=before pnpm exec playwright test --project=screenshots
- *       SHOT_PHASE=after  SHOT_PAGES=heatmap,radar pnpm exec playwright test --project=screenshots
+ *       SHOT_PHASE=after  SHOT_PAGES=gapmatrix,radar pnpm exec playwright test --project=screenshots
  */
 const PHASE = process.env.SHOT_PHASE === 'before' ? 'before' : 'after';
 const ROOT = path.join(REPO_ROOT, 'docs', 'screenshots', 'task-3c');
 const OUT_DIR = path.join(ROOT, PHASE);
 const BEFORE_DIR = path.join(ROOT, 'before');
 
-const PAGE_IDS = ['import', 'database', 'profile', 'comparison', 'heatmap', 'radar', 'states'] as const;
+const PAGE_IDS = ['import', 'database', 'profile', 'comparison', 'gapmatrix', 'radar', 'states'] as const;
 type ShotPage = (typeof PAGE_IDS)[number];
 
 const SELECTED = (process.env.SHOT_PAGES ?? '')
@@ -387,7 +387,7 @@ test.describe('screenshots: 球员比较页', () => {
 
       await addComparisonPlayers(page, [29179063, 29232921]);
       await expect(page.getByTestId('compare-attribute-matrix')).toBeVisible({ timeout: 90_000 });
-      await expect(page.getByTestId('compare-heatmap')).toBeVisible({ timeout: 60_000 });
+      await expect(page.getByTestId('compare-gap-matrix')).toBeVisible({ timeout: 60_000 });
       await captureBoth(page, session, 'comparison-two');
       await captureElementBoth(page, session, 'compare-selected-cards', 'comparison-cards-two');
     } finally {
@@ -476,7 +476,7 @@ test.describe('screenshots: 球员比较页', () => {
   });
 });
 
-async function openHeatmap(page: Page, uids: number[], demoImport?: string): Promise<void> {
+async function openGapMatrix(page: Page, uids: number[], demoImport?: string): Promise<void> {
   if (demoImport) {
     await page.getByTestId('active-import-select').selectOption(demoImport);
     await openComparisonReal(page);
@@ -484,62 +484,87 @@ async function openHeatmap(page: Page, uids: number[], demoImport?: string): Pro
     await openComparisonReal(page);
   }
   await addComparisonPlayers(page, uids);
-  await expect(page.getByTestId('compare-heatmap')).toBeVisible({ timeout: 90_000 });
+  await expect(page.getByTestId('compare-gap-matrix')).toBeVisible({ timeout: 90_000 });
 }
 
-test.describe('screenshots: 属性热力图', () => {
-  test('heatmap · 发散色阶 / 顺序色阶 / 仅显示差异（真实库）', async () => {
-    skipPage('heatmap');
+async function switchThemeFromCompare(page: Page, theme: 'light' | 'dark'): Promise<void> {
+  if ((await page.locator('html').getAttribute('data-theme')) === theme) return;
+  if (theme !== 'dark') {
+    throw new Error('switchThemeFromCompare only supports light → dark without leaving the page');
+  }
+  // Use the topbar control rather than visiting settings: navigating away
+  // would unmount the comparison page and clear its local selection.
+  await page.locator('button[title^="切换主题"]').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+}
+
+async function ensureLightTheme(page: Page): Promise<void> {
+  // Always select the explicit light preference. The effective `data-theme`
+  // may already be light because the saved preference is "system"; clicking
+  // the topbar once from "system" would only switch to light, not to dark.
+  await page.getByTestId('nav-settings').click();
+  await page.getByTestId('settings-theme-light').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+}
+
+test.describe('screenshots: 属性差距矩阵与位置评分', () => {
+  test('gapmatrix · 两名球员、亮暗与位置评分（真实库）', async () => {
+    skipPage('gapmatrix');
     skipWithoutRealDb();
     const { page, session, close } = await openApp(REAL_DB);
     try {
-      await openHeatmap(page, [29179063, 29232921]);
-      await captureElementBoth(page, session, 'compare-heatmap-panel', 'heatmap-diverging-panel');
-      await captureElementBoth(page, session, 'compare-heatmap', 'heatmap-diverging');
-      await captureElementBoth(page, session, 'compare-heatmap-legend', 'heatmap-diverging-legend');
+      await ensureLightTheme(page);
+      await openGapMatrix(page, [29179063, 29232921]);
+      await expect(page.getByTestId('compare-heatmap')).toHaveCount(0);
+      await captureElementBoth(page, session, 'compare-gap-matrix', 'gapmatrix-two-light');
+      await captureElementBoth(page, session, 'position-scores', 'position-scores-light');
+      await captureBoth(page, session, 'comparison-gapmatrix-light');
 
-      await page.getByTestId('compare-heatmap-palette-sequential').click();
-      await page.waitForTimeout(400);
-      await captureElementBoth(page, session, 'compare-heatmap', 'heatmap-sequential');
-      await captureElementBoth(page, session, 'compare-heatmap-legend', 'heatmap-sequential-legend');
-
-      await page.getByTestId('compare-heatmap-palette-diverging').click();
-      await page.getByTestId('compare-heatmap-only-diff').click();
-      await page.waitForTimeout(400);
-      await captureElementBoth(page, session, 'compare-heatmap-panel', 'heatmap-all-attributes');
+      await switchThemeFromCompare(page, 'dark');
+      await expect(page.getByTestId('gap-marker-passing-29232921')).toBeVisible({ timeout: 60_000 });
+      await captureElementBoth(page, session, 'compare-gap-matrix', 'gapmatrix-two-dark');
+      await captureElementBoth(page, session, 'position-scores', 'position-scores-dark');
+      await captureBoth(page, session, 'comparison-gapmatrix-dark');
     } finally {
       await close();
     }
   });
 
-  test('heatmap · missing 与 unconfirmed 标记（demo）', async () => {
-    skipPage('heatmap');
+  test('gapmatrix · missing 不画在轴上（demo）', async () => {
+    skipPage('gapmatrix');
     const { page, session, close } = await openApp(DEMO_SOURCE);
     try {
-      await openHeatmap(page, [900005, 900002], 'demo-known-import');
-      await expect(page.getByTestId('compare-heatmap-summary')).toContainText('缺失', {
+      await ensureLightTheme(page);
+      await openGapMatrix(page, [900005, 900002], 'demo-known-import');
+      await expect(page.getByTestId('gap-value-finishing-900005')).toHaveAttribute('data-status', 'missing', {
         timeout: 60_000,
       });
-      await captureElementBoth(page, session, 'compare-heatmap', 'heatmap-missing');
-      await captureElementBoth(page, session, 'compare-heatmap-legend', 'heatmap-missing-legend');
+      await page.getByTestId('gap-row-finishing').focus();
+      await captureElementBoth(page, session, 'compare-gap-matrix', 'gapmatrix-missing-light');
+      await switchThemeFromCompare(page, 'dark');
+      await captureElementBoth(page, session, 'compare-gap-matrix', 'gapmatrix-missing-dark');
     } finally {
       await close();
     }
   });
 
-  test('heatmap · unconfirmed 虚框（demo 实验导入）', async () => {
-    skipPage('heatmap');
+  test('gapmatrix · unconfirmed 虚线空心标记（demo 实验导入）', async () => {
+    skipPage('gapmatrix');
     const { page, session, close } = await openApp(DEMO_SOURCE);
     try {
+      await ensureLightTheme(page);
       await page.getByTestId('active-import-select').selectOption('demo-experimental-import');
       await openComparisonReal(page);
       // 800001 carries the per-entity unconfirmed attributes seeded for the demo.
       await addComparisonPlayersByUid(page, [800001, 800002]);
-      await expect(page.getByTestId('compare-heatmap')).toBeVisible({ timeout: 90_000 });
-      await expect(page.getByTestId('compare-heatmap-summary')).toContainText('未确认', {
+      await expect(page.getByTestId('compare-gap-matrix')).toBeVisible({ timeout: 90_000 });
+      await expect(page.getByTestId('gap-marker-passing-800001')).toHaveAttribute('data-status', 'unconfirmed', {
         timeout: 60_000,
       });
-      await captureElementBoth(page, session, 'compare-heatmap', 'heatmap-unconfirmed');
+      await page.getByTestId('gap-row-passing').focus();
+      await captureElementBoth(page, session, 'compare-gap-matrix', 'gapmatrix-unconfirmed-light');
+      await switchThemeFromCompare(page, 'dark');
+      await captureElementBoth(page, session, 'compare-gap-matrix', 'gapmatrix-unconfirmed-dark');
     } finally {
       await close();
     }

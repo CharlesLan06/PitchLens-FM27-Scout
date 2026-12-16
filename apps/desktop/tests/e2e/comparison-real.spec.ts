@@ -35,7 +35,7 @@ test.describe('[real] Comparison page full loop @real', () => {
       await expect(page.getByTestId('compare-attribute-matrix')).toBeVisible({ timeout: 60_000 });
       await expect(page.locator('[data-testid^="matrix-row-"]')).toHaveCount(52);
       await expect(page.getByTestId('compare-radar')).toBeVisible();
-      await expect(page.getByTestId('compare-heatmap')).toBeVisible();
+      await expect(page.getByTestId('compare-gap-matrix')).toBeVisible();
       await expect(page.getByTestId('compare-role-chart')).toBeVisible({ timeout: 60_000 });
 
       // Real data is complete: no honesty banner, and no cell is a missing value.
@@ -73,7 +73,7 @@ test.describe('[real] Comparison page full loop @real', () => {
       await expect(page.getByTestId('compare-card-29232921')).toBeVisible({ timeout: 60_000 });
       await expect(page.getByTestId('compare-weight-state')).toContainText('自定义');
       await expect(page.getByTestId('compare-radar')).toBeVisible({ timeout: 60_000 });
-      await expect(page.getByTestId('compare-heatmap')).toBeVisible();
+      await expect(page.getByTestId('compare-gap-matrix')).toBeVisible();
       await expect(page.locator('[data-testid^="matrix-row-"]')).toHaveCount(52);
 
       await screenshot(page, 'comparison-real');

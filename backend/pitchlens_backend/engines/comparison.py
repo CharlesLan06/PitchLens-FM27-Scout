@@ -14,6 +14,7 @@ Output contract (stable keys)
                        when the build passed manual in-game validation)
 ``weighting``          equal | custom | role_profile, with normalized weights
 ``scores``             weighted score, coverage and top contributions per player
+``position_scores``    PitchLens editorial position-fit scores, 15 codes per player
 ``missing_fields``     metric -> uids without a value
 ``unverified_fields``  metric -> uids whose value is not field-level verified
 ``warnings``           human-readable caveats (never silently dropped)
@@ -33,10 +34,20 @@ from .role_scoring import (
     resolve_weights,
     score_attributes,
 )
+from .position_scoring import score_positions
 
 ATTRIBUTE_GROUP_OF: dict[str, str] = {
     name: group for group, names in ATTRIBUTE_GROUPS.items() for name in names
 }
+# The comparison matrix groups players by outfield/mental/physical profile
+# before the goalkeeper-specific block; hidden attributes stay last.
+ATTRIBUTE_GROUP_ORDER: tuple[str, ...] = (
+    "technical",
+    "mental",
+    "physical",
+    "goalkeeping",
+    "hidden",
+)
 
 MIN_PLAYERS = 2
 MAX_PLAYERS = 6
@@ -108,8 +119,24 @@ def _build_metric(
     statuses: dict[str, str],
     baseline_uid: int,
 ) -> dict[str, object]:
-    present = {uid: value for uid, value in values.items() if value is not None}
+    # Missing and N/A never contribute to range statistics, even if a stale
+    # numeric value happens to sit next to a non-numeric quality status.
+    excluded = {FieldStatus.MISSING.value, FieldStatus.NOT_APPLICABLE.value}
+    present = {
+        uid: value
+        for uid, value in values.items()
+        if value is not None and statuses.get(uid) not in excluded
+    }
     spread = (max(present.values()) - min(present.values())) if present else None
+    minimum = min(present.values()) if present else None
+    maximum = max(present.values()) if present else None
+    mean = round(sum(present.values()) / len(present), 4) if present else None
+    # Competition ranking (1, 2, 2, 4): ties share a rank and the next rank is skipped.
+    ranks: dict[str, int] = {}
+    if present:
+        distinct = sorted(set(present.values()), reverse=True)
+        rank_of = {value: index + 1 for index, value in enumerate(distinct)}
+        ranks = {uid: rank_of[value] for uid, value in present.items()}
     leaders: list[int] = []
     lows: list[int] = []
     if present:
@@ -134,6 +161,10 @@ def _build_metric(
         "values": values,
         "statuses": statuses,
         "baseline_deltas": deltas,
+        "min_value": minimum,
+        "max_value": maximum,
+        "mean": mean,
+        "ranks": ranks,
         "spread": spread,
         "leader_uids": leaders,
         "low_uids": lows,
@@ -203,6 +234,18 @@ def compare(
             )
         )
 
+    # Grouping is part of the comparison contract, not a frontend convention:
+    # return a stable group order and list the backend's attribute keys per group.
+    known_groups = set(ATTRIBUTE_GROUP_ORDER)
+    ordered_groups = list(ATTRIBUTE_GROUP_ORDER) + [
+        group for group in ATTRIBUTE_GROUP_OF.values() if group not in known_groups
+    ]
+    attribute_groups: list[dict[str, object]] = []
+    for group_id in dict.fromkeys(ordered_groups):
+        group_metrics = [metric["key"] for metric in metrics if metric["group"] == group_id]
+        if group_metrics:
+            attribute_groups.append({"id": group_id, "metrics": group_metrics})
+
     ability: dict[str, object] = {}
     if include_ability:
         for item, uid_key in zip(items, uid_keys, strict=True):
@@ -231,10 +274,14 @@ def compare(
             }
 
     scores: dict[str, object] = {}
+    position_scores: dict[str, list[dict[str, object]]] = {}
     warnings: list[str] = []
     for item, uid_key in zip(items, uid_keys, strict=True):
         result: RoleScore = score_attributes(item.attributes, weighted)
         scores[uid_key] = result.as_dict()
+        position_scores[uid_key] = score_positions(
+            item.attributes, item.attribute_status
+        )
         if result.coverage < LOW_COVERAGE_THRESHOLD:
             warnings.append(
                 f"player {item.player_uid}: attribute coverage is "
@@ -261,6 +308,7 @@ def compare(
         "players": heads,
         "baseline_uid": baseline_uid,
         "metrics": metrics,
+        "attribute_groups": attribute_groups,
         "ability": ability,
         "weighting": {
             "source": source,
@@ -268,6 +316,7 @@ def compare(
             "weights": {key: round(value, 8) for key, value in weighted.items()},
         },
         "scores": scores,
+        "position_scores": position_scores,
         "missing_fields": missing_fields,
         "unverified_fields": unverified_fields,
         "warnings": warnings,

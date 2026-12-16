@@ -150,7 +150,7 @@ test.describe('[packaged] Installed build acceptance @packaged', () => {
       await expect(page.getByTestId('ability-ca')).toHaveAttribute('data-status', 'verified');
       await expect(page.getByTestId('ability-pa')).toHaveAttribute('data-status', 'verified');
 
-      // Comparison: two players, radar + heatmap render, preset saved.
+      // Comparison: two players, radar + attribute gap matrix render, preset saved.
       await page.getByTestId('nav-compare').click();
       await page.getByTestId('compare-search-input').fill('a');
       const addButtons = page.locator('[data-testid^="compare-add-"]');
@@ -162,15 +162,11 @@ test.describe('[packaged] Installed build acceptance @packaged', () => {
       await expect(page.getByTestId('compare-radar').locator('canvas').first()).toBeVisible({
         timeout: 60_000,
       });
-      await expect(page.getByTestId('compare-heatmap').locator('canvas').first()).toBeVisible({
-        timeout: 60_000,
-      });
-      await expect(page.getByTestId('compare-heatmap-legend')).toBeVisible();
-      await expect(page.getByTestId('compare-heatmap-summary')).toContainText('偏高');
-      const divergingBands = page
-        .getByTestId('compare-heatmap-legend')
-        .locator('[data-band^="high-"], [data-band^="low-"], [data-band="neutral"]');
-      await expect(divergingBands).toHaveCount(11);
+      await expect(page.getByTestId('compare-gap-matrix')).toBeVisible({ timeout: 60_000 });
+      await expect(page.getByTestId('compare-heatmap')).toHaveCount(0);
+      await expect(page.locator('[data-gap-row]')).toHaveCount(52);
+      await expect(page.getByTestId('gap-group-toggle-technical')).toBeVisible();
+      await expect(page.getByTestId('compare-gap-matrix')).toContainText('实心标记 = 已验证');
 
       await page.getByTestId('preset-name').fill('Task 4.3 packaged preset');
       await page.getByTestId('preset-save').click();

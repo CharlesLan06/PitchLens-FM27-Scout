@@ -90,6 +90,14 @@
   --color-status-unconfirmed: #e6aa48;
   --color-status-missing: #e16b70;
   --color-status-not_applicable: #94a3b8;
+  /* Player-coding series for the comparison gap matrix. Always paired with a
+     distinct marker shape and the player's name; colour is never the only cue. */
+  --color-series-1: #56b4e9;
+  --color-series-2: #e69f00;
+  --color-series-3: #cc79a7;
+  --color-series-4: #2fd3a2;
+  --color-series-5: #f28e62;
+  --color-series-6: #d8c35a;
 
   --color-sidebar: #0d141f;
   --color-header: #0d141f;
@@ -144,6 +152,12 @@ html[data-theme='light'] {
   --color-status-unconfirmed: #a96e1d;
   --color-status-missing: #d9535b;
   --color-status-not_applicable: #6b7788;
+  --color-series-1: #0072b2;
+  --color-series-2: #b76e00;
+  --color-series-3: #9b4f8a;
+  --color-series-4: #007a5a;
+  --color-series-5: #b84700;
+  --color-series-6: #6b6b00;
 
   --color-sidebar: #ffffff;
   --color-header: #ffffff;

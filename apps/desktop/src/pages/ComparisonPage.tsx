@@ -9,8 +9,9 @@ import { api, errorMessage } from '../lib/api';
 import { AlertIcon, InfoIcon, TrophyIcon, UserIcon } from '../components/icons';
 import { EmptyState, ErrorPanel, Notice, PageLoading, SectionHeader, Spinner, useToast } from '../components/ui';
 import { AttributeMatrix } from '../components/comparison/AttributeMatrix';
-import { HeatmapPanel } from '../components/comparison/HeatmapPanel';
+import { AttributeGapMatrix } from '../components/comparison/AttributeGapMatrix';
 import { PlayerPicker } from '../components/comparison/PlayerPicker';
+import { PositionScoresPanel } from '../components/comparison/PositionScoresPanel';
 import { PresetBar } from '../components/comparison/PresetBar';
 import { RadarPanel } from '../components/comparison/RadarPanel';
 import { RolePanel } from '../components/comparison/RolePanel';
@@ -289,7 +290,7 @@ export function ComparisonPage({
                           属性缺失：{missingPlayers
                             .map((row) => `${row.name}（缺 ${row.missingAttributes} 项）`)
                             .join('、')}
-                          。缺失维度不会出现在雷达图中，也不参与热力图与角色评分。
+                          。缺失维度不会出现在雷达图中，在新差距矩阵中留空，也不参与区间统计、角色评分与位置评分。
                         </li>
                       ) : null}
                       {unconfirmedPlayers.length > 0 ? (
@@ -297,7 +298,7 @@ export function ComparisonPage({
                           未确认属性：{unconfirmedPlayers
                             .map((row) => `${row.name}（${row.unconfirmedAttributes} 项）`)
                             .join('、')}
-                          。图表 tooltip 中标注为 unconfirmed。
+                           。图表、属性值和新差距矩阵中均以文字与虚线/空心标记标明未确认。
                         </li>
                       ) : null}
                       {abilityIssues.length > 0 ? (
@@ -335,8 +336,14 @@ export function ComparisonPage({
               {result ? (
                 <>
                   <RadarPanel result={result} />
+                  <AttributeGapMatrix result={result} />
                   <div className="grid gap-4 2xl:grid-cols-2">
-                    <HeatmapPanel result={result} />
+                    <PositionScoresPanel
+                      scores={result.position_scores?.[String(result.baseline_uid)]}
+                      playerName={
+                        players.find((player) => player.player_uid === result.baseline_uid)?.name ?? null
+                      }
+                    />
                     <RolePanel
                       importId={importId}
                       playerUids={playerUids}

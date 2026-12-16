@@ -15,6 +15,7 @@ from ..schemas.player import (
     flatten_attribute_mapping,
 )
 from ..parser.mapping import NOT_APPLICABLE_FIELDS
+from ..engines.position_scoring import score_positions
 
 QualityMap = dict[str, tuple[str, str | None]]
 
@@ -178,6 +179,8 @@ def build_detail(
         attribute_fields[name] = _field_value(
             f"attributes.{name}", attributes.get(name), quality, default=_VERIFIED
         )
+    attribute_values, attribute_statuses = attribute_quality(attributes, quality)
+    position_scores = score_positions(attribute_values, attribute_statuses)
 
     ability_fields = {
         "current": _field_value(
@@ -293,6 +296,7 @@ def build_detail(
         },
         "positions": position_fields,
         "attributes": attribute_fields,
+        "position_scores": position_scores,
         "ability": ability_fields,
         "contract": contract_fields,
         "contract_status": contract_status.value,

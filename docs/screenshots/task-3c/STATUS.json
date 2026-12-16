@@ -1,12 +1,12 @@
 {
   "version": 3,
   "task": "3C",
-  "generatedAt": "2026-12-06T08:55:13.387Z",
+  "generatedAt": "2026-12-16T12:27:54.799Z",
   "spec": "apps/desktop/tests/screenshots.spec.ts",
   "command": {
     "before": "SHOT_PHASE=before pnpm exec playwright test --project=screenshots",
     "after": "SHOT_PHASE=after pnpm exec playwright test --project=screenshots",
-    "chunked": "SHOT_PHASE=after SHOT_PAGES=heatmap,radar pnpm exec playwright test --project=screenshots"
+    "chunked": "SHOT_PHASE=after SHOT_PAGES=gapmatrix,radar pnpm exec playwright test --project=screenshots"
   },
   "dataSources": {
     "real": "backend/var/real.db (import 9bf0b126-e706-49e9-b4b4-28be7d0eca1c)",
@@ -18,12 +18,12 @@
   ],
   "summary": {
     "beforeStates": 0,
-    "afterStates": 43,
+    "afterStates": 44,
     "beforeFiles": 0,
-    "afterFiles": 86,
+    "afterFiles": 88,
     "fixed": 0,
     "new": 0,
-    "afterOnly": 43
+    "afterOnly": 44
   },
   "pairs": [
     {
@@ -363,112 +363,124 @@
       "note": ""
     },
     {
-      "base": "heatmap-all-attributes",
-      "page": "Comparison · 热力图",
-      "state": "显示全部属性",
+      "base": "comparison-gapmatrix-dark",
+      "page": "Comparison · 属性差距矩阵与位置评分",
+      "state": "2 人比较 · 暗色",
       "status": "after",
       "before": [],
       "after": [
-        "heatmap-all-attributes-1440x900.png",
-        "heatmap-all-attributes-1920x1080.png"
+        "comparison-gapmatrix-dark-1440x900.png",
+        "comparison-gapmatrix-dark-1920x1080.png"
       ],
-      "note": ""
+      "note": "3B：区间条/哑铃矩阵替代色块热力图，默认展开五个分组。"
     },
     {
-      "base": "heatmap-diverging",
-      "page": "Comparison · 热力图",
-      "state": "发散色阶（组件）",
+      "base": "comparison-gapmatrix-light",
+      "page": "Comparison · 属性差距矩阵与位置评分",
+      "state": "2 人比较 · 亮色",
       "status": "after",
       "before": [],
       "after": [
-        "heatmap-diverging-1440x900.png",
-        "heatmap-diverging-1920x1080.png"
+        "comparison-gapmatrix-light-1440x900.png",
+        "comparison-gapmatrix-light-1920x1080.png"
       ],
-      "note": "3C.1：新增 ±差值数字；after 冻结。"
+      "note": "3B：区间条/哑铃矩阵替代色块热力图，默认展开五个分组。"
     },
     {
-      "base": "heatmap-diverging-legend",
-      "page": "Comparison · 热力图",
-      "state": "发散图例（组件）",
+      "base": "gapmatrix-missing-dark",
+      "page": "Comparison · 属性差距矩阵与位置评分",
+      "state": "missing 不在轴 0 位 · 暗色",
       "status": "after",
       "before": [],
       "after": [
-        "heatmap-diverging-legend-1440x900.png",
-        "heatmap-diverging-legend-1920x1080.png"
+        "gapmatrix-missing-dark-1440x900.png",
+        "gapmatrix-missing-dark-1920x1080.png"
       ],
-      "note": "3C.1：分档图例为新增。"
+      "note": "3B：缺失与 N/A 独立处理。"
     },
     {
-      "base": "heatmap-diverging-panel",
-      "page": "Comparison · 热力图",
-      "state": "发散色阶面板",
+      "base": "gapmatrix-missing-light",
+      "page": "Comparison · 属性差距矩阵与位置评分",
+      "state": "missing 不在轴 0 位 · 亮色",
       "status": "after",
       "before": [],
       "after": [
-        "heatmap-diverging-panel-1440x900.png",
-        "heatmap-diverging-panel-1920x1080.png"
+        "gapmatrix-missing-light-1440x900.png",
+        "gapmatrix-missing-light-1920x1080.png"
       ],
-      "note": "3C.1：由连续单色渐变改为 11 档发散色阶，新增每格差值与图例。"
+      "note": "3B：缺失与 N/A 独立处理。"
     },
     {
-      "base": "heatmap-missing",
-      "page": "Comparison · 热力图",
-      "state": "缺失值（组件）",
+      "base": "gapmatrix-two-dark",
+      "page": "Comparison · 属性差距矩阵与位置评分",
+      "state": "属性差距矩阵 · 2 人 · 暗色",
       "status": "after",
       "before": [],
       "after": [
-        "heatmap-missing-1440x900.png",
-        "heatmap-missing-1920x1080.png"
+        "gapmatrix-two-dark-1440x900.png",
+        "gapmatrix-two-dark-1920x1080.png"
       ],
-      "note": "3C.1：缺失格保持不绘制并计入统计行。"
+      "note": "3B：后端返回分组、区间与统计；暗色示例。"
     },
     {
-      "base": "heatmap-missing-legend",
-      "page": "Comparison · 热力图",
-      "state": "缺失值图例（组件）",
+      "base": "gapmatrix-two-light",
+      "page": "Comparison · 属性差距矩阵与位置评分",
+      "state": "属性差距矩阵 · 2 人 · 亮色",
       "status": "after",
       "before": [],
       "after": [
-        "heatmap-missing-legend-1440x900.png",
-        "heatmap-missing-legend-1920x1080.png"
+        "gapmatrix-two-light-1440x900.png",
+        "gapmatrix-two-light-1920x1080.png"
       ],
-      "note": "3C.1：新增。"
+      "note": "3B：后端返回分组、区间与统计；亮色示例。"
     },
     {
-      "base": "heatmap-sequential",
-      "page": "Comparison · 热力图",
-      "state": "顺序色阶（组件）",
+      "base": "gapmatrix-unconfirmed-dark",
+      "page": "Comparison · 属性差距矩阵与位置评分",
+      "state": "unconfirmed 非颜色标记 · 暗色",
       "status": "after",
       "before": [],
       "after": [
-        "heatmap-sequential-1440x900.png",
-        "heatmap-sequential-1920x1080.png"
+        "gapmatrix-unconfirmed-dark-1440x900.png",
+        "gapmatrix-unconfirmed-dark-1920x1080.png"
       ],
-      "note": "3C.1：顺序色阶保留为可选视图。"
+      "note": "3B：不依赖颜色区分验证状态。"
     },
     {
-      "base": "heatmap-sequential-legend",
-      "page": "Comparison · 热力图",
-      "state": "顺序图例（组件）",
+      "base": "gapmatrix-unconfirmed-light",
+      "page": "Comparison · 属性差距矩阵与位置评分",
+      "state": "unconfirmed 非颜色标记 · 亮色",
       "status": "after",
       "before": [],
       "after": [
-        "heatmap-sequential-legend-1440x900.png",
-        "heatmap-sequential-legend-1920x1080.png"
+        "gapmatrix-unconfirmed-light-1440x900.png",
+        "gapmatrix-unconfirmed-light-1920x1080.png"
       ],
-      "note": "3C.1：新增。"
+      "note": "3B：不依赖颜色区分验证状态。"
     },
     {
-      "base": "heatmap-unconfirmed",
-      "page": "Comparison · 热力图",
-      "state": "未确认虚框（组件）",
+      "base": "position-scores-dark",
+      "page": "Comparison · 属性差距矩阵与位置评分",
+      "state": "位置评分面板 · 暗色",
       "status": "after",
       "before": [],
       "after": [
-        "heatmap-unconfirmed-1440x900.png",
-        "heatmap-unconfirmed-1920x1080.png"
+        "position-scores-dark-1440x900.png",
+        "position-scores-dark-1920x1080.png"
       ],
-      "note": "3C.1：新增。"
+      "note": "3A：位置评分与角色评分语义分开，权重为 PitchLens 自建规则而非官方评分。"
+    },
+    {
+      "base": "position-scores-light",
+      "page": "Comparison · 属性差距矩阵与位置评分",
+      "state": "位置评分面板 · 亮色",
+      "status": "after",
+      "before": [],
+      "after": [
+        "position-scores-light-1440x900.png",
+        "position-scores-light-1920x1080.png"
+      ],
+      "note": "3A：位置评分与角色评分语义分开，权重为 PitchLens 自建规则而非官方评分。"
     },
     {
       "base": "radar-six",
@@ -585,6 +597,34 @@
       "viewport": "1920x1080",
       "bytes": 155610,
       "sha256": "0abd8641d34634ac49f0f65077d5b3e95bf80a5bd1e059a8832b9413368b92c7"
+    },
+    {
+      "file": "comparison-gapmatrix-dark-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 163928,
+      "sha256": "6fda220c50aead841bad28a20ad331a938e509e3c8f3073ff9f7bea132e26d0a"
+    },
+    {
+      "file": "comparison-gapmatrix-dark-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 200560,
+      "sha256": "27f7677ee48313be235bb8dc571186bd323978e8dcac098db7a6fd3b0dd744d0"
+    },
+    {
+      "file": "comparison-gapmatrix-light-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 164987,
+      "sha256": "dd9ef14f25591a08d9b7a2a7d5e225ed9b6421a6e5fc229dfedd5d60e78339c6"
+    },
+    {
+      "file": "comparison-gapmatrix-light-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 200853,
+      "sha256": "670554da1e17a0b47263834514682fc5b46ffedc0b88872f2a5a4f18c1109979"
     },
     {
       "file": "comparison-missing-1440x900.png",
@@ -769,130 +809,88 @@
       "sha256": "b5c69fcd0ed471799b41d8430c0770ebd05c4f6c444ca6b6e4841c989319b631"
     },
     {
-      "file": "heatmap-all-attributes-1440x900.png",
+      "file": "gapmatrix-missing-dark-1440x900.png",
       "phase": "after",
       "viewport": "1440x900",
-      "bytes": 82710,
-      "sha256": "29be86722f85b87098f65a24cea662c2a42b0611046d3a179cf1e9f6ae49d4ed"
+      "bytes": 51700,
+      "sha256": "8ccaa23c7d831df8d7581c871699b0e802db02179093d4ef047341423c8d10b0"
     },
     {
-      "file": "heatmap-all-attributes-1920x1080.png",
+      "file": "gapmatrix-missing-dark-1920x1080.png",
       "phase": "after",
       "viewport": "1920x1080",
-      "bytes": 77169,
-      "sha256": "2dafc1e6297c4ddfc5139cce86345fd2eed77238058a8d437ea76f66d6225237"
+      "bytes": 53249,
+      "sha256": "6c0bb3180a1978722364b077c7374a9b920931eef6a514802832fe9644dca6db"
     },
     {
-      "file": "heatmap-diverging-1440x900.png",
+      "file": "gapmatrix-missing-light-1440x900.png",
       "phase": "after",
       "viewport": "1440x900",
-      "bytes": 52468,
-      "sha256": "4261b41229cfcadfe206f7c7b8b35b80c279ab1db83eb2803fdde712deacdc8a"
+      "bytes": 51702,
+      "sha256": "dfcb9c71ac7a26c47ef383cc9035feb35888db4641f43eaa2c94d4a7fad54d24"
     },
     {
-      "file": "heatmap-diverging-1920x1080.png",
+      "file": "gapmatrix-missing-light-1920x1080.png",
       "phase": "after",
       "viewport": "1920x1080",
-      "bytes": 46515,
-      "sha256": "f19b9755c499ccb06e0f6fb7d0ffdd7e8cd1716c56499467ce72723927bc0e79"
+      "bytes": 53010,
+      "sha256": "69cea30445d88e08bcfa29eaef9dc7472ea49412872be8ba43aeb1b7997b9d85"
     },
     {
-      "file": "heatmap-diverging-legend-1440x900.png",
+      "file": "gapmatrix-two-dark-1440x900.png",
       "phase": "after",
       "viewport": "1440x900",
-      "bytes": 14526,
-      "sha256": "4e72b1d6786d9914e6a4edf0b3f59e82f1b16f8bcd8e9a5bb6152f4cda5a5563"
+      "bytes": 48449,
+      "sha256": "6311e1fd351e28651a344d33de2cfad96220fc8f2d4246cccaf56803efe09002"
     },
     {
-      "file": "heatmap-diverging-legend-1920x1080.png",
+      "file": "gapmatrix-two-dark-1920x1080.png",
       "phase": "after",
       "viewport": "1920x1080",
-      "bytes": 16294,
-      "sha256": "cd162f21c8790c21a627c2e38afaf9d3af4a0bd41f2884fb31407edf5d0be441"
+      "bytes": 49807,
+      "sha256": "428e25852ddcf22e613a53442a9116c762c0436c00dd126d1cd7503c2f5088a0"
     },
     {
-      "file": "heatmap-diverging-panel-1440x900.png",
+      "file": "gapmatrix-two-light-1440x900.png",
       "phase": "after",
       "viewport": "1440x900",
-      "bytes": 80241,
-      "sha256": "c79feb947dc93aa3bdb20bb378dd64438e36d1a1b1bee2381bc6ccddebf6df4e"
+      "bytes": 47892,
+      "sha256": "660c24ec3c874475eba838ef8dd0c85482396075bdfd12ac82a975c3cb2540b7"
     },
     {
-      "file": "heatmap-diverging-panel-1920x1080.png",
+      "file": "gapmatrix-two-light-1920x1080.png",
       "phase": "after",
       "viewport": "1920x1080",
-      "bytes": 76919,
-      "sha256": "c8c14a87d1693b668ea1bea0684580468e6dc42d942e265e59a1e11d4306513d"
+      "bytes": 49204,
+      "sha256": "51f87e4a9d9d30c0907f7f6fd9152d5f0016b32ce6861b6c623b6d2486acd202"
     },
     {
-      "file": "heatmap-missing-1440x900.png",
+      "file": "gapmatrix-unconfirmed-dark-1440x900.png",
       "phase": "after",
       "viewport": "1440x900",
-      "bytes": 53012,
-      "sha256": "35fa32a0fe8323ce258110b15f1df359dd0fe2adf609456842ac8a2fd5969bfc"
+      "bytes": 49022,
+      "sha256": "17a8436677c84ebf5b60b3f14a49422b47cbdc52b7729cfb2246f2441af3fb49"
     },
     {
-      "file": "heatmap-missing-1920x1080.png",
+      "file": "gapmatrix-unconfirmed-dark-1920x1080.png",
       "phase": "after",
       "viewport": "1920x1080",
-      "bytes": 45771,
-      "sha256": "f7c6680489d5a36bb27a8da584925b4707ac8d0576f7253b1ec179a67efedde1"
+      "bytes": 50514,
+      "sha256": "26dcc1ba2d55eb0c7262321bd48dae3b4da2a3ef016e035b7614343a9e00cea5"
     },
     {
-      "file": "heatmap-missing-legend-1440x900.png",
+      "file": "gapmatrix-unconfirmed-light-1440x900.png",
       "phase": "after",
       "viewport": "1440x900",
-      "bytes": 15409,
-      "sha256": "7e8b1007fc8f0e2622a96d903b6c6f32b32a33bd4567556810559cf6c9569a7d"
+      "bytes": 48696,
+      "sha256": "f3c580090c85b207a2fd9eb0091b6b55c8b6aa09070da44e864ddfbfd3b454ab"
     },
     {
-      "file": "heatmap-missing-legend-1920x1080.png",
+      "file": "gapmatrix-unconfirmed-light-1920x1080.png",
       "phase": "after",
       "viewport": "1920x1080",
-      "bytes": 16371,
-      "sha256": "1ad20ba5228b4adc4f49dabc6332cf02316895a608a3bd7f46648c37ae1e27c9"
-    },
-    {
-      "file": "heatmap-sequential-1440x900.png",
-      "phase": "after",
-      "viewport": "1440x900",
-      "bytes": 51135,
-      "sha256": "93586cbc4bb407435c264a4f50fc454b8f364a598fd6beb93f8fbc77ea3cf096"
-    },
-    {
-      "file": "heatmap-sequential-1920x1080.png",
-      "phase": "after",
-      "viewport": "1920x1080",
-      "bytes": 46384,
-      "sha256": "6b8dadc99aced9e8dff3ebc4fa2b356b67160231ad4a12ae4d35cfdf4684506a"
-    },
-    {
-      "file": "heatmap-sequential-legend-1440x900.png",
-      "phase": "after",
-      "viewport": "1440x900",
-      "bytes": 11664,
-      "sha256": "ed8a2ef380dbef31bafaeb9131352a295f9ef69013063e7d7ee2ef339ba1b927"
-    },
-    {
-      "file": "heatmap-sequential-legend-1920x1080.png",
-      "phase": "after",
-      "viewport": "1920x1080",
-      "bytes": 12085,
-      "sha256": "b6f5e9fc10b2b1849652679f1ad73e503b76250532dea6be2802e36151edcd05"
-    },
-    {
-      "file": "heatmap-unconfirmed-1440x900.png",
-      "phase": "after",
-      "viewport": "1440x900",
-      "bytes": 54493,
-      "sha256": "963a60bce0b5ba8247d15a4ff2f816137a23b35a0c734fa15382f9f47814b4e9"
-    },
-    {
-      "file": "heatmap-unconfirmed-1920x1080.png",
-      "phase": "after",
-      "viewport": "1920x1080",
-      "bytes": 44831,
-      "sha256": "3a997f7a179f63fed064f68700fc8eec89d9e0ad29d647cac79648c94faef0f6"
+      "bytes": 50137,
+      "sha256": "1f093c7fc26280b781beb28e31cc9242a915af36d148ce85aa3503eebb70dfa5"
     },
     {
       "file": "import-default-1440x900.png",
@@ -977,6 +975,34 @@
       "viewport": "1920x1080",
       "bytes": 224633,
       "sha256": "771b2e0b10a50519eb28b9ec69570490d73bbe164b37a89dcb9a788166535a92"
+    },
+    {
+      "file": "position-scores-dark-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 79292,
+      "sha256": "6aaf703fdba47c4790716582484128fca7f305e3ca25a7d2f70330d612046d5e"
+    },
+    {
+      "file": "position-scores-dark-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 82824,
+      "sha256": "e98723f44367e866b72f13b1b04b33cc53bbac726d7ec9fa893bdcb17b23dd6d"
+    },
+    {
+      "file": "position-scores-light-1440x900.png",
+      "phase": "after",
+      "viewport": "1440x900",
+      "bytes": 79130,
+      "sha256": "2da1669885c196c9cf30a8b091e3523e37f462c32d055ce6f1673e41e8dd88ea"
+    },
+    {
+      "file": "position-scores-light-1920x1080.png",
+      "phase": "after",
+      "viewport": "1920x1080",
+      "bytes": 83128,
+      "sha256": "169f8ba8ff53c6696a283af277730392f1309c59da7bd4e888b7ca44732469c5"
     },
     {
       "file": "profile-attributes-mental-1440x900.png",

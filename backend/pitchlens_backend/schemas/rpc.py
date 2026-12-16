@@ -264,6 +264,28 @@ class PlayerGetParams(StrictModel):
     import_id: str | None = Field(default=None, max_length=64)
 
 
+class PositionScoreRow(StrictModel):
+    """Editorial position fit; never an official game rating.
+
+    ``score_0_20`` is null when any required input is missing or N/A, and
+    ``status`` is ``unconfirmed`` when any contributing input is unconfirmed.
+    """
+
+    code: str
+    name: str
+    description: str
+    score_0_20: float | None = None
+    score_0_100: float | None = None
+    coverage: float
+    status: FieldStatus
+    missing: list[str] = Field(default_factory=list)
+    unconfirmed: list[str] = Field(default_factory=list)
+    not_applicable: list[str] = Field(default_factory=list)
+    weights: dict[str, float]
+    source: str
+    basis: str
+
+
 class PlayerDetail(StrictModel):
     player_uid: int
     unique_id: int | None = None
@@ -274,6 +296,7 @@ class PlayerDetail(StrictModel):
     club: ClubView
     positions: dict[str, FieldValue]
     attributes: dict[str, FieldValue]
+    position_scores: list[PositionScoreRow] = Field(default_factory=list)
     ability: dict[str, FieldValue]
     contract: dict[str, FieldValue] | None = None
     contract_status: FieldStatus
@@ -362,6 +385,10 @@ class MetricRow(StrictModel):
     values: dict[str, int | None]
     statuses: dict[str, FieldStatus]
     baseline_deltas: dict[str, int | None]
+    min_value: int | None = None
+    max_value: int | None = None
+    mean: float | None = None
+    ranks: dict[str, int] = Field(default_factory=dict)
     spread: int | None = None
     leader_uids: list[int] = Field(default_factory=list)
     low_uids: list[int] = Field(default_factory=list)
@@ -371,6 +398,13 @@ class AbilityComparisonRow(StrictModel):
     ca: FieldValue
     pa: FieldValue
     snapshot_quality: FieldStatus
+
+
+class AttributeGroupRow(StrictModel):
+    """Backend-defined comparison grouping in canonical display order."""
+
+    id: str
+    metrics: list[str]
 
 
 class Contribution(StrictModel):
@@ -398,9 +432,11 @@ class ComparisonResult(StrictModel):
     players: list[PlayerHead]
     baseline_uid: int
     metrics: list[MetricRow]
+    attribute_groups: list[AttributeGroupRow] = Field(default_factory=list)
     ability: dict[str, AbilityComparisonRow]
     weighting: WeightingInfo
     scores: dict[str, WeightedScore]
+    position_scores: dict[str, list[PositionScoreRow]] = Field(default_factory=dict)
     missing_fields: dict[str, list[str]]
     unverified_fields: dict[str, list[str]]
     warnings: list[str] = Field(default_factory=list)

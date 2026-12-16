@@ -28,6 +28,10 @@ def test_basic_comparison_payload(rpc_app) -> None:
         "values",
         "statuses",
         "baseline_deltas",
+        "min_value",
+        "max_value",
+        "mean",
+        "ranks",
         "spread",
         "leader_uids",
         "low_uids",
@@ -48,6 +52,65 @@ def test_basic_comparison_payload(rpc_app) -> None:
     assert score["coverage"] == pytest.approx(1.0)
     assert data["elapsed_ms"] >= 0
     assert data["players"][0]["nation_label"] == "#10"
+
+
+def test_metric_stats_come_from_backend_and_exclude_missing(rpc_app) -> None:
+    data = _compare(rpc_app, [1001, 1003])
+    metric = data["metrics"][0]
+    first = metric["values"]["1001"]
+    second = metric["values"]["1003"]
+    assert metric["min_value"] == min(first, second)
+    assert metric["max_value"] == max(first, second)
+    assert metric["mean"] == pytest.approx((first + second) / 2)
+    assert metric["spread"] == max(first, second) - min(first, second)
+    assert metric["ranks"] == {"1001": 2, "1003": 1}
+
+    with_missing = _compare(rpc_app, [1001, 1006])
+    finishing = next(row for row in with_missing["metrics"] if row["key"] == "finishing")
+    assert finishing["values"]["1006"] is None
+    only_value = finishing["values"]["1001"]
+    assert finishing["min_value"] == only_value
+    assert finishing["max_value"] == only_value
+    assert finishing["mean"] == pytest.approx(float(only_value))
+    assert finishing["ranks"] == {"1001": 1}
+
+
+def test_attribute_grouping_comes_from_backend(rpc_app) -> None:
+    data = _compare(rpc_app, [1001, 1003])
+    groups = data["attribute_groups"]
+    assert [group["id"] for group in groups] == [
+        "technical",
+        "mental",
+        "physical",
+        "goalkeeping",
+        "hidden",
+    ]
+    by_key = {metric["key"]: metric for metric in data["metrics"]}
+    grouped_keys = [key for group in groups for key in group["metrics"]]
+    assert len(grouped_keys) == len(set(grouped_keys)) == 52
+    assert set(grouped_keys) == set(by_key)
+    for group in groups:
+        expected = [metric["key"] for metric in data["metrics"] if metric["group"] == group["id"]]
+        assert group["metrics"] == expected
+
+
+def test_comparison_includes_all_position_scores_and_keeps_missing(rpc_app) -> None:
+    data = _compare(rpc_app, [1001, 1006])
+    assert set(data["position_scores"]) == {"1001", "1006"}
+    for rows in data["position_scores"].values():
+        assert len(rows) == 15
+    anchor = data["position_scores"]["1001"]
+    assert all(row["score_0_20"] is not None for row in anchor)
+    assert all(0.0 <= row["score_0_20"] <= 20.0 for row in anchor)
+    assert all(row["status"] == "verified" for row in anchor)
+
+    frost = {row["code"]: row for row in data["position_scores"]["1006"]}
+    # Finishing is missing for 1006, so an STC score that needs it cannot exist.
+    assert frost["STC"]["score_0_20"] is None
+    assert frost["STC"]["status"] == "missing"
+    assert "finishing" in frost["STC"]["missing"]
+    # The same missing input must not poison a profile that does not need it.
+    assert frost["GK"]["score_0_20"] is not None
 
 
 def test_custom_weights(rpc_app) -> None:

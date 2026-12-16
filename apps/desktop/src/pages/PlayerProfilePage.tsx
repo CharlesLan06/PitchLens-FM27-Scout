@@ -35,6 +35,7 @@ import {
   StatusDot,
   formatFieldDisplay,
 } from '../components/ui';
+import { PositionScoresPanel } from '../components/comparison/PositionScoresPanel';
 
 function formatValue(value: unknown): string {
   if (Array.isArray(value)) return value.length > 0 ? value.join('、') : '—';
@@ -384,6 +385,8 @@ export function PlayerProfilePage({
               />
             ) : null}
           </section>
+
+          <PositionScoresPanel scores={detail.position_scores} playerName={detail.name ?? null} />
 
           <section className="card p-4">
             <SectionHeader

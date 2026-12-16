@@ -27,7 +27,7 @@ const PAGES = [
   'Player Database',
   'Player Profile',
   'Comparison',
-  'Comparison · 热力图',
+  'Comparison · 属性差距矩阵与位置评分',
   'Comparison · 雷达图',
   '通用状态',
 ];
@@ -54,7 +54,7 @@ const META = {
   'profile-missing': ['Player Profile', 'missing 属性', '演示球员 Demo Prospect：finishing 缺失显示占位符而非 0。', ''],
   'profile-attributes-missing': ['Player Profile', '缺失属性（组件）', '缺失属性在表格中的占位与状态标记。', ''],
   'comparison-empty': ['Comparison', '未选择球员', '比较页空状态：少于 2 人时的明确提示。', ''],
-  'comparison-two': ['Comparison', '2 人比较', 'Haaland + Bellingham 的卡片、矩阵、热力图、雷达与角色评分。', ''],
+  'comparison-two': ['Comparison', '2 人比较', 'Haaland + Bellingham 的卡片、属性差距矩阵、雷达与位置/角色评分。', ''],
   'comparison-cards-two': ['Comparison', '已选卡片（2 人，组件）', '姓名两行不截断、CA/PA 横排、状态徽章不换行。', '3C.4：卡片改为自适应网格，姓名两行、CA/PA 横排。'],
   'comparison-six': ['Comparison', '6 人比较', '6 名球员满额比较，含已选卡片与图表。', '3C.4：卡片姓名与徽章不再截断/竖排。'],
   'comparison-cards-six': ['Comparison', '已选卡片（6 人，组件）', '6 人时卡片自适应换行，姓名与徽章保持可读。', '3C.4：修复截断与竖排换行。'],
@@ -62,15 +62,16 @@ const META = {
   'comparison-preset-bar': ['Comparison', '方案工具条（组件）', '保存/刷新/加载/删除比较方案的工具条。', ''],
   'comparison-missing': ['Comparison', '含缺失值（演示库）', 'Demo Prospect 参与比较：缺失属性显示占位并跳过异常维度。', ''],
   'comparison-unconfirmed': ['Comparison', '含 unconfirmed（演示库）', '实验性导入球员比较：CA/PA 未确认提示与矩阵徽章。', ''],
-  'heatmap-diverging-panel': ['Comparison · 热力图', '发散色阶面板', '红-灰-蓝 11 档色阶、每格 ±delta、分档图例与统计行。', '3C.1：由连续单色渐变改为 11 档发散色阶，新增每格差值与图例。'],
-  'heatmap-diverging': ['Comparison · 热力图', '发散色阶（组件）', '两名球员 49 个属性列的差值热力图。', '3C.1：新增 ±差值数字；after 冻结。'],
-  'heatmap-diverging-legend': ['Comparison · 热力图', '发散图例（组件）', '11 个差值档位 + 基线缺失/未确认虚框/缺失（不绘制）。', '3C.1：分档图例为新增。'],
-  'heatmap-sequential': ['Comparison · 热力图', '顺序色阶（组件）', '同一数据切换到 1~20 绝对值的 5 档顺序色阶。', '3C.1：顺序色阶保留为可选视图。'],
-  'heatmap-sequential-legend': ['Comparison · 热力图', '顺序图例（组件）', '顺序色阶的 5 个绝对值档位图例。', '3C.1：新增。'],
-  'heatmap-all-attributes': ['Comparison · 热力图', '显示全部属性', '关闭“仅显示有差异的属性”后的完整 52 列视图。', ''],
-  'heatmap-missing': ['Comparison · 热力图', '缺失值（组件）', '缺失属性不生成单元格；y 轴标注（缺 N），统计行计入缺失。', '3C.1：缺失格保持不绘制并计入统计行。'],
-  'heatmap-missing-legend': ['Comparison · 热力图', '缺失值图例（组件）', '图例中的“缺失（不绘制）”和“基线缺失”条目。', '3C.1：新增。'],
-  'heatmap-unconfirmed': ['Comparison · 热力图', '未确认虚框（组件）', '未确认属性用琥珀色虚线边框标记，图例同步说明。', '3C.1：新增。'],
+  'comparison-gapmatrix-light': ['Comparison · 属性差距矩阵与位置评分', '2 人比较 · 亮色', 'Haaland + Bellingham：属性差距矩阵与位置评分面板，旧色块热力图已从比较页移除。', '3B：区间条/哑铃矩阵替代色块热力图，默认展开五个分组。'],
+  'comparison-gapmatrix-dark': ['Comparison · 属性差距矩阵与位置评分', '2 人比较 · 暗色', 'Haaland + Bellingham：属性差距矩阵与位置评分面板，旧色块热力图已从比较页移除。', '3B：区间条/哑铃矩阵替代色块热力图，默认展开五个分组。'],
+  'gapmatrix-two-light': ['Comparison · 属性差距矩阵与位置评分', '属性差距矩阵 · 2 人 · 亮色', '原始属性 0–20 数值轴、球员形状+色+文字、行内最小/最大/均值/差距与键盘检查器。', '3B：后端返回分组、区间与统计；亮色示例。'],
+  'gapmatrix-two-dark': ['Comparison · 属性差距矩阵与位置评分', '属性差距矩阵 · 2 人 · 暗色', '原始属性 0–20 数值轴、球员形状+色+文字、行内最小/最大/均值/差距与键盘检查器。', '3B：后端返回分组、区间与统计；暗色示例。'],
+  'gapmatrix-missing-light': ['Comparison · 属性差距矩阵与位置评分', 'missing 不在轴 0 位 · 亮色', 'Demo Prospect 的 finishing 缺失：该球员不绘制标记，也不参与 min/max/mean；值列显示“— / 缺失”。', '3B：缺失与 N/A 独立处理。'],
+  'gapmatrix-missing-dark': ['Comparison · 属性差距矩阵与位置评分', 'missing 不在轴 0 位 · 暗色', 'Demo Prospect 的 finishing 缺失：该球员不绘制标记，也不参与 min/max/mean；值列显示“— / 缺失”。', '3B：缺失与 N/A 独立处理。'],
+  'gapmatrix-unconfirmed-light': ['Comparison · 属性差距矩阵与位置评分', 'unconfirmed 非颜色标记 · 亮色', '实验性导入球员的未确认属性使用虚线空心标记，并在图形与文字值旁标注“未确认”。', '3B：不依赖颜色区分验证状态。'],
+  'gapmatrix-unconfirmed-dark': ['Comparison · 属性差距矩阵与位置评分', 'unconfirmed 非颜色标记 · 暗色', '实验性导入球员的未确认属性使用虚线空心标记，并在图形与文字值旁标注“未确认”。', '3B：不依赖颜色区分验证状态。'],
+  'position-scores-light': ['Comparison · 属性差距矩阵与位置评分', '位置评分面板 · 亮色', '15 个位置的自建属性权重评分，显示已验证/未确认/无法计算计数与来源口径。', '3A：位置评分与角色评分语义分开，权重为 PitchLens 自建规则而非官方评分。'],
+  'position-scores-dark': ['Comparison · 属性差距矩阵与位置评分', '位置评分面板 · 暗色', '15 个位置的自建属性权重评分，显示已验证/未确认/无法计算计数与来源口径。', '3A：位置评分与角色评分语义分开，权重为 PitchLens 自建规则而非官方评分。'],
   'radar-two-panel': ['Comparison · 雷达图', '雷达面板', '维度说明、跳过维度提示与图例。', ''],
   'radar-two': ['Comparison · 雷达图', '2 人雷达图（组件）', '12 个维度、每名球员一条系列。', ''],
   'radar-six': ['Comparison · 雷达图', '6 人雷达图（组件）', '6 条系列叠加的雷达图。', ''],
@@ -81,8 +82,6 @@ const META = {
 
 /** after state -> before baseline file base name (only where renamed) */
 const BEFORE_ALIAS = {
-  'heatmap-diverging': 'comparison-heatmap-current',
-  'heatmap-missing': 'comparison-heatmap-missing',
   'radar-two': 'comparison-radar-two',
   'state-error': 'global-error',
   'state-empty-import': 'import-empty',
@@ -181,7 +180,7 @@ function main() {
   );
   lines.push('| viewport | `1440x900` 与 `1920x1080`，CDP 设备指标覆盖、CSS 像素截图，逐张校验尺寸 |');
   lines.push(
-    '| 生成命令 | `SHOT_PHASE=after pnpm exec playwright test --project=screenshots`；分块用 `SHOT_PAGES=heatmap,radar` |',
+    '| 生成命令 | `SHOT_PHASE=after pnpm exec playwright test --project=screenshots`；分块用 `SHOT_PAGES=gapmatrix,radar` |',
   );
   lines.push('| 冻结规则 | `before/` 已因隐私原因移除；`after/` 每次重跑按页面前缀裁剪 |');
   lines.push(
@@ -222,10 +221,10 @@ function main() {
     '- 空库时侧边栏的“球员库/球员比较”入口为禁用状态，因此这两页没有“无导入”的空态截图；其空态分别由关键词无命中（`database-empty`）与未选择球员（`comparison-empty`）覆盖。',
   );
   lines.push(
-    '- 未确认属性只在演示库的 800001（`Aaron Anchor`）上构造（`finishing` / `passing`），用于验证热力图虚框与 tooltip 提示。',
+    '- 未确认属性只在演示库的 800001（`Aaron Anchor`）上构造（`finishing` / `passing`），用于验证哑铃矩阵的虚线空心标记与图例/检查器文字。',
   );
   lines.push(
-    '- ECharts 画布内部配色无法读取 CSS 变量，`heat.ts` / `echartsSetup.ts` 中的十六进制色值有注释说明来源。',
+    '- 旧色块热力图的组件与截图已移除；本索引只列出当前属性差距矩阵、位置评分与其余界面截图。',
   );
   lines.push('');
 
@@ -239,7 +238,7 @@ function main() {
     command: {
       before: 'SHOT_PHASE=before pnpm exec playwright test --project=screenshots',
       after: 'SHOT_PHASE=after pnpm exec playwright test --project=screenshots',
-      chunked: 'SHOT_PHASE=after SHOT_PAGES=heatmap,radar pnpm exec playwright test --project=screenshots',
+      chunked: 'SHOT_PHASE=after SHOT_PAGES=gapmatrix,radar pnpm exec playwright test --project=screenshots',
     },
     dataSources: {
       real: 'backend/var/real.db (import 9bf0b126-e706-49e9-b4b4-28be7d0eca1c)',

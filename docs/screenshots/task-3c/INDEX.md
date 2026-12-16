@@ -10,9 +10,9 @@
 | --- | --- |
 | 数据源 | `backend/var/real.db`（导入 `9bf0b126-e706-49e9-b4b4-28be7d0eca1c`，42,347 球员）；演示库 `backend/var/demo-desktop.db`（`demo-experimental-import` / `demo-known-import`） |
 | viewport | `1440x900` 与 `1920x1080`，CDP 设备指标覆盖、CSS 像素截图，逐张校验尺寸 |
-| 生成命令 | `SHOT_PHASE=after pnpm exec playwright test --project=screenshots`；分块用 `SHOT_PAGES=heatmap,radar` |
+| 生成命令 | `SHOT_PHASE=after pnpm exec playwright test --project=screenshots`；分块用 `SHOT_PAGES=gapmatrix,radar` |
 | 冻结规则 | `before/` 已因隐私原因移除；`after/` 每次重跑按页面前缀裁剪 |
-| 文件数 | after 43 个状态 × 2 viewport = 86 张 |
+| 文件数 | after 44 个状态 × 2 viewport = 88 张 |
 
 ## 状态标记
 
@@ -92,33 +92,35 @@
 | 方案已保存 | 1920x1080 | — | [comparison-preset-saved-1920x1080.png](after/comparison-preset-saved-1920x1080.png) | 保存比较方案后的方案列表状态。 | after |
 | 6 人比较 | 1440x900 | — | [comparison-six-1440x900.png](after/comparison-six-1440x900.png) | 6 名球员满额比较，含已选卡片与图表。 | after · 3C.4：卡片姓名与徽章不再截断/竖排。 |
 | 6 人比较 | 1920x1080 | — | [comparison-six-1920x1080.png](after/comparison-six-1920x1080.png) | 6 名球员满额比较，含已选卡片与图表。 | after · 3C.4：卡片姓名与徽章不再截断/竖排。 |
-| 2 人比较 | 1440x900 | — | [comparison-two-1440x900.png](after/comparison-two-1440x900.png) | Haaland + Bellingham 的卡片、矩阵、热力图、雷达与角色评分。 | after |
-| 2 人比较 | 1920x1080 | — | [comparison-two-1920x1080.png](after/comparison-two-1920x1080.png) | Haaland + Bellingham 的卡片、矩阵、热力图、雷达与角色评分。 | after |
+| 2 人比较 | 1440x900 | — | [comparison-two-1440x900.png](after/comparison-two-1440x900.png) | Haaland + Bellingham 的卡片、属性差距矩阵、雷达与位置/角色评分。 | after |
+| 2 人比较 | 1920x1080 | — | [comparison-two-1920x1080.png](after/comparison-two-1920x1080.png) | Haaland + Bellingham 的卡片、属性差距矩阵、雷达与位置/角色评分。 | after |
 | 含 unconfirmed（演示库） | 1440x900 | — | [comparison-unconfirmed-1440x900.png](after/comparison-unconfirmed-1440x900.png) | 实验性导入球员比较：CA/PA 未确认提示与矩阵徽章。 | after |
 | 含 unconfirmed（演示库） | 1920x1080 | — | [comparison-unconfirmed-1920x1080.png](after/comparison-unconfirmed-1920x1080.png) | 实验性导入球员比较：CA/PA 未确认提示与矩阵徽章。 | after |
 
-## Comparison · 热力图
+## Comparison · 属性差距矩阵与位置评分
 
 | 状态 | viewport | before | after | 说明 | 状态 · 备注 |
 | --- | --- | --- | --- | --- | --- |
-| 显示全部属性 | 1440x900 | — | [heatmap-all-attributes-1440x900.png](after/heatmap-all-attributes-1440x900.png) | 关闭“仅显示有差异的属性”后的完整 52 列视图。 | after |
-| 显示全部属性 | 1920x1080 | — | [heatmap-all-attributes-1920x1080.png](after/heatmap-all-attributes-1920x1080.png) | 关闭“仅显示有差异的属性”后的完整 52 列视图。 | after |
-| 发散色阶（组件） | 1440x900 | — | [heatmap-diverging-1440x900.png](after/heatmap-diverging-1440x900.png) | 两名球员 49 个属性列的差值热力图。 | after · 3C.1：新增 ±差值数字；after 冻结。 |
-| 发散色阶（组件） | 1920x1080 | — | [heatmap-diverging-1920x1080.png](after/heatmap-diverging-1920x1080.png) | 两名球员 49 个属性列的差值热力图。 | after · 3C.1：新增 ±差值数字；after 冻结。 |
-| 发散图例（组件） | 1440x900 | — | [heatmap-diverging-legend-1440x900.png](after/heatmap-diverging-legend-1440x900.png) | 11 个差值档位 + 基线缺失/未确认虚框/缺失（不绘制）。 | after · 3C.1：分档图例为新增。 |
-| 发散图例（组件） | 1920x1080 | — | [heatmap-diverging-legend-1920x1080.png](after/heatmap-diverging-legend-1920x1080.png) | 11 个差值档位 + 基线缺失/未确认虚框/缺失（不绘制）。 | after · 3C.1：分档图例为新增。 |
-| 发散色阶面板 | 1440x900 | — | [heatmap-diverging-panel-1440x900.png](after/heatmap-diverging-panel-1440x900.png) | 红-灰-蓝 11 档色阶、每格 ±delta、分档图例与统计行。 | after · 3C.1：由连续单色渐变改为 11 档发散色阶，新增每格差值与图例。 |
-| 发散色阶面板 | 1920x1080 | — | [heatmap-diverging-panel-1920x1080.png](after/heatmap-diverging-panel-1920x1080.png) | 红-灰-蓝 11 档色阶、每格 ±delta、分档图例与统计行。 | after · 3C.1：由连续单色渐变改为 11 档发散色阶，新增每格差值与图例。 |
-| 缺失值（组件） | 1440x900 | — | [heatmap-missing-1440x900.png](after/heatmap-missing-1440x900.png) | 缺失属性不生成单元格；y 轴标注（缺 N），统计行计入缺失。 | after · 3C.1：缺失格保持不绘制并计入统计行。 |
-| 缺失值（组件） | 1920x1080 | — | [heatmap-missing-1920x1080.png](after/heatmap-missing-1920x1080.png) | 缺失属性不生成单元格；y 轴标注（缺 N），统计行计入缺失。 | after · 3C.1：缺失格保持不绘制并计入统计行。 |
-| 缺失值图例（组件） | 1440x900 | — | [heatmap-missing-legend-1440x900.png](after/heatmap-missing-legend-1440x900.png) | 图例中的“缺失（不绘制）”和“基线缺失”条目。 | after · 3C.1：新增。 |
-| 缺失值图例（组件） | 1920x1080 | — | [heatmap-missing-legend-1920x1080.png](after/heatmap-missing-legend-1920x1080.png) | 图例中的“缺失（不绘制）”和“基线缺失”条目。 | after · 3C.1：新增。 |
-| 顺序色阶（组件） | 1440x900 | — | [heatmap-sequential-1440x900.png](after/heatmap-sequential-1440x900.png) | 同一数据切换到 1~20 绝对值的 5 档顺序色阶。 | after · 3C.1：顺序色阶保留为可选视图。 |
-| 顺序色阶（组件） | 1920x1080 | — | [heatmap-sequential-1920x1080.png](after/heatmap-sequential-1920x1080.png) | 同一数据切换到 1~20 绝对值的 5 档顺序色阶。 | after · 3C.1：顺序色阶保留为可选视图。 |
-| 顺序图例（组件） | 1440x900 | — | [heatmap-sequential-legend-1440x900.png](after/heatmap-sequential-legend-1440x900.png) | 顺序色阶的 5 个绝对值档位图例。 | after · 3C.1：新增。 |
-| 顺序图例（组件） | 1920x1080 | — | [heatmap-sequential-legend-1920x1080.png](after/heatmap-sequential-legend-1920x1080.png) | 顺序色阶的 5 个绝对值档位图例。 | after · 3C.1：新增。 |
-| 未确认虚框（组件） | 1440x900 | — | [heatmap-unconfirmed-1440x900.png](after/heatmap-unconfirmed-1440x900.png) | 未确认属性用琥珀色虚线边框标记，图例同步说明。 | after · 3C.1：新增。 |
-| 未确认虚框（组件） | 1920x1080 | — | [heatmap-unconfirmed-1920x1080.png](after/heatmap-unconfirmed-1920x1080.png) | 未确认属性用琥珀色虚线边框标记，图例同步说明。 | after · 3C.1：新增。 |
+| 2 人比较 · 暗色 | 1440x900 | — | [comparison-gapmatrix-dark-1440x900.png](after/comparison-gapmatrix-dark-1440x900.png) | Haaland + Bellingham：属性差距矩阵与位置评分面板，旧色块热力图已从比较页移除。 | after · 3B：区间条/哑铃矩阵替代色块热力图，默认展开五个分组。 |
+| 2 人比较 · 暗色 | 1920x1080 | — | [comparison-gapmatrix-dark-1920x1080.png](after/comparison-gapmatrix-dark-1920x1080.png) | Haaland + Bellingham：属性差距矩阵与位置评分面板，旧色块热力图已从比较页移除。 | after · 3B：区间条/哑铃矩阵替代色块热力图，默认展开五个分组。 |
+| 2 人比较 · 亮色 | 1440x900 | — | [comparison-gapmatrix-light-1440x900.png](after/comparison-gapmatrix-light-1440x900.png) | Haaland + Bellingham：属性差距矩阵与位置评分面板，旧色块热力图已从比较页移除。 | after · 3B：区间条/哑铃矩阵替代色块热力图，默认展开五个分组。 |
+| 2 人比较 · 亮色 | 1920x1080 | — | [comparison-gapmatrix-light-1920x1080.png](after/comparison-gapmatrix-light-1920x1080.png) | Haaland + Bellingham：属性差距矩阵与位置评分面板，旧色块热力图已从比较页移除。 | after · 3B：区间条/哑铃矩阵替代色块热力图，默认展开五个分组。 |
+| missing 不在轴 0 位 · 暗色 | 1440x900 | — | [gapmatrix-missing-dark-1440x900.png](after/gapmatrix-missing-dark-1440x900.png) | Demo Prospect 的 finishing 缺失：该球员不绘制标记，也不参与 min/max/mean；值列显示“— / 缺失”。 | after · 3B：缺失与 N/A 独立处理。 |
+| missing 不在轴 0 位 · 暗色 | 1920x1080 | — | [gapmatrix-missing-dark-1920x1080.png](after/gapmatrix-missing-dark-1920x1080.png) | Demo Prospect 的 finishing 缺失：该球员不绘制标记，也不参与 min/max/mean；值列显示“— / 缺失”。 | after · 3B：缺失与 N/A 独立处理。 |
+| missing 不在轴 0 位 · 亮色 | 1440x900 | — | [gapmatrix-missing-light-1440x900.png](after/gapmatrix-missing-light-1440x900.png) | Demo Prospect 的 finishing 缺失：该球员不绘制标记，也不参与 min/max/mean；值列显示“— / 缺失”。 | after · 3B：缺失与 N/A 独立处理。 |
+| missing 不在轴 0 位 · 亮色 | 1920x1080 | — | [gapmatrix-missing-light-1920x1080.png](after/gapmatrix-missing-light-1920x1080.png) | Demo Prospect 的 finishing 缺失：该球员不绘制标记，也不参与 min/max/mean；值列显示“— / 缺失”。 | after · 3B：缺失与 N/A 独立处理。 |
+| 属性差距矩阵 · 2 人 · 暗色 | 1440x900 | — | [gapmatrix-two-dark-1440x900.png](after/gapmatrix-two-dark-1440x900.png) | 原始属性 0–20 数值轴、球员形状+色+文字、行内最小/最大/均值/差距与键盘检查器。 | after · 3B：后端返回分组、区间与统计；暗色示例。 |
+| 属性差距矩阵 · 2 人 · 暗色 | 1920x1080 | — | [gapmatrix-two-dark-1920x1080.png](after/gapmatrix-two-dark-1920x1080.png) | 原始属性 0–20 数值轴、球员形状+色+文字、行内最小/最大/均值/差距与键盘检查器。 | after · 3B：后端返回分组、区间与统计；暗色示例。 |
+| 属性差距矩阵 · 2 人 · 亮色 | 1440x900 | — | [gapmatrix-two-light-1440x900.png](after/gapmatrix-two-light-1440x900.png) | 原始属性 0–20 数值轴、球员形状+色+文字、行内最小/最大/均值/差距与键盘检查器。 | after · 3B：后端返回分组、区间与统计；亮色示例。 |
+| 属性差距矩阵 · 2 人 · 亮色 | 1920x1080 | — | [gapmatrix-two-light-1920x1080.png](after/gapmatrix-two-light-1920x1080.png) | 原始属性 0–20 数值轴、球员形状+色+文字、行内最小/最大/均值/差距与键盘检查器。 | after · 3B：后端返回分组、区间与统计；亮色示例。 |
+| unconfirmed 非颜色标记 · 暗色 | 1440x900 | — | [gapmatrix-unconfirmed-dark-1440x900.png](after/gapmatrix-unconfirmed-dark-1440x900.png) | 实验性导入球员的未确认属性使用虚线空心标记，并在图形与文字值旁标注“未确认”。 | after · 3B：不依赖颜色区分验证状态。 |
+| unconfirmed 非颜色标记 · 暗色 | 1920x1080 | — | [gapmatrix-unconfirmed-dark-1920x1080.png](after/gapmatrix-unconfirmed-dark-1920x1080.png) | 实验性导入球员的未确认属性使用虚线空心标记，并在图形与文字值旁标注“未确认”。 | after · 3B：不依赖颜色区分验证状态。 |
+| unconfirmed 非颜色标记 · 亮色 | 1440x900 | — | [gapmatrix-unconfirmed-light-1440x900.png](after/gapmatrix-unconfirmed-light-1440x900.png) | 实验性导入球员的未确认属性使用虚线空心标记，并在图形与文字值旁标注“未确认”。 | after · 3B：不依赖颜色区分验证状态。 |
+| unconfirmed 非颜色标记 · 亮色 | 1920x1080 | — | [gapmatrix-unconfirmed-light-1920x1080.png](after/gapmatrix-unconfirmed-light-1920x1080.png) | 实验性导入球员的未确认属性使用虚线空心标记，并在图形与文字值旁标注“未确认”。 | after · 3B：不依赖颜色区分验证状态。 |
+| 位置评分面板 · 暗色 | 1440x900 | — | [position-scores-dark-1440x900.png](after/position-scores-dark-1440x900.png) | 15 个位置的自建属性权重评分，显示已验证/未确认/无法计算计数与来源口径。 | after · 3A：位置评分与角色评分语义分开，权重为 PitchLens 自建规则而非官方评分。 |
+| 位置评分面板 · 暗色 | 1920x1080 | — | [position-scores-dark-1920x1080.png](after/position-scores-dark-1920x1080.png) | 15 个位置的自建属性权重评分，显示已验证/未确认/无法计算计数与来源口径。 | after · 3A：位置评分与角色评分语义分开，权重为 PitchLens 自建规则而非官方评分。 |
+| 位置评分面板 · 亮色 | 1440x900 | — | [position-scores-light-1440x900.png](after/position-scores-light-1440x900.png) | 15 个位置的自建属性权重评分，显示已验证/未确认/无法计算计数与来源口径。 | after · 3A：位置评分与角色评分语义分开，权重为 PitchLens 自建规则而非官方评分。 |
+| 位置评分面板 · 亮色 | 1920x1080 | — | [position-scores-light-1920x1080.png](after/position-scores-light-1920x1080.png) | 15 个位置的自建属性权重评分，显示已验证/未确认/无法计算计数与来源口径。 | after · 3A：位置评分与角色评分语义分开，权重为 PitchLens 自建规则而非官方评分。 |
 
 ## Comparison · 雷达图
 
@@ -145,6 +147,6 @@
 ## 已知限制
 
 - 空库时侧边栏的“球员库/球员比较”入口为禁用状态，因此这两页没有“无导入”的空态截图；其空态分别由关键词无命中（`database-empty`）与未选择球员（`comparison-empty`）覆盖。
-- 未确认属性只在演示库的 800001（`Aaron Anchor`）上构造（`finishing` / `passing`），用于验证热力图虚框与 tooltip 提示。
-- ECharts 画布内部配色无法读取 CSS 变量，`heat.ts` / `echartsSetup.ts` 中的十六进制色值有注释说明来源。
+- 未确认属性只在演示库的 800001（`Aaron Anchor`）上构造（`finishing` / `passing`），用于验证哑铃矩阵的虚线空心标记与图例/检查器文字。
+- 旧色块热力图的组件与截图已移除；本索引只列出当前属性差距矩阵、位置评分与其余界面截图。
 

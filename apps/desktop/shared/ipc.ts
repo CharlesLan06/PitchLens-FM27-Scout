@@ -100,6 +100,24 @@ export const playerSearchResultSchema = z
   })
   .passthrough();
 
+export const positionFitScoreSchema = z
+  .object({
+    code: z.string(),
+    name: z.string(),
+    description: z.string(),
+    score_0_20: z.number().nullable(),
+    score_0_100: z.number().nullable(),
+    coverage: z.number(),
+    status: fieldStatusSchema,
+    missing: z.array(z.string()),
+    unconfirmed: z.array(z.string()),
+    not_applicable: z.array(z.string()),
+    weights: z.record(z.number()),
+    source: z.string(),
+    basis: z.string(),
+  })
+  .passthrough();
+
 export const playerDetailSchema = z
   .object({
     player_uid: z.number().int(),
@@ -111,6 +129,7 @@ export const playerDetailSchema = z
     club: clubViewSchema,
     positions: z.record(fieldValueSchema),
     attributes: z.record(numericFieldValueSchema),
+    position_scores: z.array(positionFitScoreSchema).optional(),
     ability: z.record(fieldValueSchema),
     contract: z.record(fieldValueSchema).nullable(),
     contract_status: fieldStatusSchema,
@@ -408,6 +427,10 @@ const comparisonMetricRowSchema = z
     values: z.record(z.number().nullable()),
     statuses: z.record(fieldStatusSchema),
     baseline_deltas: z.record(z.number().nullable()),
+    min_value: z.number().nullable(),
+    max_value: z.number().nullable(),
+    mean: z.number().nullable(),
+    ranks: z.record(z.number().int()),
     spread: z.number().nullable(),
     leader_uids: z.array(z.number().int()),
     low_uids: z.array(z.number().int()),
@@ -454,9 +477,13 @@ export const comparisonResultSchema = z
     players: z.array(comparisonPlayerHeadSchema),
     baseline_uid: z.number().int(),
     metrics: z.array(comparisonMetricRowSchema),
+    attribute_groups: z.array(
+      z.object({ id: z.string(), metrics: z.array(z.string()) }).passthrough(),
+    ),
     ability: z.record(comparisonAbilityRowSchema),
     weighting: weightingInfoSchema,
     scores: z.record(weightedScoreSchema),
+    position_scores: z.record(z.array(positionFitScoreSchema)).optional(),
     missing_fields: z.record(z.array(z.string())),
     unverified_fields: z.record(z.array(z.string())),
     warnings: z.array(z.string()),
