@@ -12,6 +12,72 @@
 - Dashboard 概览与球员趋势。
 - AI 球探助手。
 
+## [1.2.0] - 2026-12-16
+
+> 源码、文档与回归测试就绪；尚未创建 `v1.2.0` tag、GitHub Release 或安装包。
+> 字段证据边界与发布前检查见 [docs/RELEASE_NOTES_v1.2.0.md](docs/RELEASE_NOTES_v1.2.0.md)。
+
+### Added
+
+- Design System V2：集中 semantic tokens（surface / border / text / accent / warning / danger /
+  info / 四态 / 数据系列），调整亮暗对比、字号、间距、圆角、焦点态与 220px 桌面侧栏；
+  组件、导入页、比较图表与确认 Dialog 共用同一套样式。
+- 导入页 V2：头部主操作、当前导入主统计与元数据两行、真实数据质量分布与可点击下钻的
+  字段详情（后端 `save.quality_fields`）、普通/实验性导入分区、切换/刷新/加载/空态/错误态。
+- 导入记录删除：后端 `save.delete` 事务与前端二次确认 Dialog；删除指定 importId 下的
+  player/club/nation 快照与质量行，当前导入先切换到可用替代项，最后一个与运行中的导入
+  禁止删除；原 FM 存档不受影响，Shortlist / 比较预设不级联删除。
+- 字段扩展：`contract_end_date` 可空列与 Alembic 迁移；合同终止日期、身价原始存储值、
+  合同开始日期与周薪的字段质量说明；`transfer_value` 不做静默单位换算。
+- 位置评分：Python 后端补齐 15 个位置（GK、SW、DL、DC、DR、DM、ML、MC、MR、AML、AMC、
+  AMR、STC、WBL、WBR）的透明属性权重评分，与官方评分和位置熟练度区分；球员详情/比较页
+  以“位置评分”面板呈现，missing 不补 0、unconfirmed 保留标记。
+- 属性差距哑铃矩阵：替代旧色块热力图，按技术/精神/身体/门将可折叠分组，后端返回每行
+  min/max/mean、差距/偏离和排名；1–20 真实属性轴、形状+颜色+文字区分球员与状态。
+- 新增 mock 回归：位置评分与差距矩阵、导入页 V2、导入删除、最终图表主题一致性；
+  Task 6 最终截图 52 张覆盖四档桌面分辨率与亮暗主题。
+
+### Changed
+
+- 版本号升至 `1.2.0`（`apps/desktop/package.json`，仍由构建期注入，不通过 preload 扩展权限）。
+- 雷达图、角色图改用计算后的语义令牌并在主题切换时重绘；ECharts 设置中移除硬编码颜色，
+  旧 `HeatmapPanel` / `heat.ts` 删除。
+- 导入页、质量卡、记录行、删除确认与基础 Button/Alert 等统一 hover / focus-visible /
+  disabled / loading / empty / error 表现；危险按钮文字改用独立 `danger-ink` 令牌保证对比度。
+- 发布/使用文档更新为 v1.2.0 真实功能范围与证据边界，不将待人工对拍字段写作 verified。
+
+### Fixed
+
+- 修复旧热力图依赖颜色分档的问题，改为形状、纹理、文字与图例共同编码，missing 不落在 0 轴。
+- 修复图表在主题切换后不读取统一语义令牌硬编码颜色的问题。
+- 修复暗色主题下旧 `danger-ink` 别名覆盖语义色、危险按钮文字复用强调色专用 `text-inverse`
+  的对比度风险。
+- 继续保证 missing 不显示 0、N/A 单独处理、CA/PA 上限 200、年龄无固定限制、筛选状态恢复与
+  四态徽章测试选择器。
+
+### Security
+
+- Electron 保持 `contextIsolation=true`、`nodeIntegration=false`、`sandbox=true`；
+  版本/主题改动未增加 preload 权限。
+- 仍为本地优先、不上传、无新增联网请求；只读原存档与 SHA-256 校验语义不变；删除仅作用于
+  PitchLens 数据集。
+- 不将缺人工证据的字段升级为 verified；仅目标 build `27.1.1+2511875` 的已确认字段沿用证据。
+
+### Tests
+
+- `pnpm typecheck`、`pnpm build` 通过。
+- Playwright `--project=mock` **36 passed**（无删除既有测试；新增最终图表主题一致性用例）。
+- 后端 `pytest -q` **163 passed, 3 skipped**（Task 2–5 后回归；Task 6 未改后端）。
+- Task 6 截图脚本通过：52 张亮/暗与四分辨率截图，并断言页面无水平溢出。
+
+### Known limitations
+
+- `contract.start`、`contract.wage`、俱乐部、Unique ID 与年龄的人工对拍证据仍待补齐，
+  对应字段维持 `unconfirmed`，不从 fmsave 原始状态或目标 build 推断升级；见 17 人模板。
+- `transfer_value` 展示存档原始存储单位（未转换），不是经过游戏内货币换算后的值。
+- 自动存档检测、Shortlist UI、Dashboard、AI 球探助手、移动端适配未实现；位置评分为
+  PitchLens 编辑权重，不是官方评分。
+
 ## [1.1.0] - 2026-12-14
 
 ### Added

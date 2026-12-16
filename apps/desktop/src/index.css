@@ -181,7 +181,7 @@ button:disabled {
 .btn-danger {
   background: var(--color-danger);
   border-color: var(--color-danger);
-  color: #ffffff;
+  color: var(--color-danger-ink);
 }
 
 .btn-danger:hover:not(:disabled) {
@@ -348,7 +348,7 @@ button:disabled {
   position: absolute;
   inset: 0;
   transform: translateX(-100%);
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06), transparent);
+  background: linear-gradient(90deg, transparent, var(--color-skeleton-shimmer), transparent);
   animation: shimmer 1.4s infinite;
 }
 

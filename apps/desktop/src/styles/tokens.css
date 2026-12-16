@@ -10,8 +10,9 @@
  *
  * Every value here is consumed either by a utility class in `index.css`, by a
  * Tailwind utility in a component (`bg-sticky`, `text-11`, `rounded-control`),
- * or by an inline `var(--…)` reference (ECharts canvas cannot read CSS vars, so
- * chart colours stay literal and are mirrored in `comparison/heat.ts`).
+ * or by an inline `var(--…)` reference. ECharts canvas reads the computed
+ * semantic values through `readChartTokens(theme)` in `echartsSetup.ts`, so
+ * charts repaint from the same tokens when the theme changes.
  *
  * Rules for this file:
  *  - a colour that appears in more than one place belongs here;
@@ -83,6 +84,7 @@
   --color-focus-ring: 0 0 0 2px #18c58b;
   --color-warning: #e6aa48;
   --color-danger: #e16b70;
+  --color-danger-ink: #26090c;
   --color-info: #6ca6e8;
 
   /* status semantics — colour + shape/line rules */
@@ -119,6 +121,7 @@
   --color-chip-bg: #182333;
   --color-chip-ink: #b3c1d1;
   --color-skeleton: #1c2939;
+  --color-skeleton-shimmer: rgba(255, 255, 255, 0.06);
   --color-scrollbar: #26364a;
   --color-scrollbar-hover: #334963;
   --color-overlay: rgba(2, 6, 12, 0.64);
@@ -147,6 +150,7 @@ html[data-theme='light'] {
   --color-focus-ring: 0 0 0 2px #14875a;
   --color-warning: #a96e1d;
   --color-danger: #d9535b;
+  --color-danger-ink: #26090c;
   --color-info: #3579c2;
 
   --color-status-verified: #14875a;
@@ -180,6 +184,7 @@ html[data-theme='light'] {
   --color-chip-bg: #f3f4f6;
   --color-chip-ink: #374151;
   --color-skeleton: #e5e7eb;
+  --color-skeleton-shimmer: rgba(23, 33, 47, 0.06);
   --color-scrollbar: #cbd5e1;
   --color-scrollbar-hover: #94a3b8;
   --color-overlay: rgba(23, 33, 47, 0.36);
@@ -231,7 +236,6 @@ html[data-theme='light'] {
   --color-accent-mid: var(--color-accent);
   --color-accent-mid-hover: var(--color-accent-hover);
   --color-accent-ink: var(--color-text-inverse);
-  --color-danger-ink: var(--color-danger);
   --color-danger-border: var(--color-danger);
   --color-danger-bg: var(--color-accent-subtle);
   --color-chipbtn-ink: var(--color-text-secondary);

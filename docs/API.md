@@ -1,16 +1,16 @@
-﻿# PitchLens RPC API
+# PitchLens RPC API
 
 PitchLens 的桌面进程（Electron main）与 Python sidecar 之间使用 **stdio + NDJSON** 通信：
 一行一个 JSON 对象，stdout 只承载协议消息，日志全部写入 stderr。完整实现契约见
 [`docs/rpc_contract.md`](rpc_contract.md)；本文件是面向使用者的方法清单与调用示例。
 
-- 版本：PitchLens v1.0.0-rc2（RPC 契约 Task 2B，未做破坏性变更）
+- 版本：PitchLens v1.2.0（在 v1.1 契约上仅做向后兼容的只读/删除增量）
 - 入口：`pitchlens-rpc --db <path> [--export-dir DIR] [--workers N]`
 - 默认数据库：`%PITCHLENS_DB%`，未设置时为当前目录 `pitchlens.db`
 - 最大并发：线程池（默认 4；桌面应用以 `--workers 2` 启动）
 
-> **方法数量说明**：v1.0 实际注册 **19 个 RPC 方法**（`handlers.method_names()`）。
-> Task 4 指令中写的“25 个”与实现不符，这里以实际注册表为准，不虚构方法。
+> **方法数量说明**：v1.2.0 实际注册 **21 个 RPC 方法**（`handlers.method_names()`）：
+> v1.1 的 19 个，加 `save.quality_fields` 与 `save.delete`。这里以实际注册表为准，不虚构方法。
 > 进度通知 `progress` 与取消消息 `cancel` 不是请求方法，单独列在 §4。
 
 ## 1. 消息格式
@@ -61,7 +61,7 @@ PitchLens 的桌面进程（Electron main）与 Python sidecar 之间使用 **st
 | `database_error` | SQLAlchemy / SQLite 错误 |
 | `internal_error` | 未分类异常（stderr 有堆栈） |
 
-## 3. 方法清单（19）
+## 3. 方法清单（21）
 
 ### 3.1 存档
 
@@ -70,16 +70,21 @@ PitchLens 的桌面进程（Electron main）与 Python sidecar 之间使用 **st
 | `save.import` | `path`（存档路径）；可选 `nation_map`（CSV 路径），缺省用包内 `resources/nation_name_map.csv` | `SaveImport` 摘要；期间发送 `progress`（阶段 `hashing → checking → copying → detecting → nations → clubs → players → quality → finalizing → done`） |
 | `save.list` | 可选 `limit`（默认 50） | `{imports: [...], count}`，按开始时间倒序 |
 | `save.summary` | 可选 `import_id`（默认最近一个 `ready` 导入） | 球员/俱乐部/国家计数、`quality`、`quality_field_registry`、年龄与能力分布、`nations_named/unnamed`、导入耗时 |
+| `save.quality_fields` | `import_id`；`status ∈ {verified, unconfirmed, missing, not_applicable}`；可选 `limit`（1–50，默认 10）、`offset`（≥0） | 注册表口径（`entity_uid='*'`）下该状态的字段明细：`{import_id, scope: "registry", status, total, limit, offset, items}`；与实体×字段逐行证据不是同一口径 |
+| `save.delete` | `import_id` | 仅删除该导入的快照与字段质量记录；无其他导入引用的目录行一并清理，共享目录行保留。返回 `{import_id, deleted: true, removed: {players, clubs, nations, snapshots, field_quality_rows}, preserved: ["shortlist_members", "comparison_presets"]}`（`removed` 为各表实际删除行数）；不返回或记录原存档路径 |
 
 `save.import` 是幂等的：同一文件哈希的 `ready` 导入不会被重复写入（返回已有导入）。
+`save.delete` 不删除用户原 FM 存档，也不触发重新哈希。最后一个导入、`running` 导入会被拒绝
+（`conflict`）；删除当前导入时由前端先切换到另一个可用导入。Shortlist 与比较预设保留其松散的
+导入/球员引用，不随导入级联删除；读取时只展示仍存在的球员。
 
 ### 3.2 球员
 
 | 方法 | 参数 | 返回 |
 | --- | --- | --- |
 | `player.search` | 分页 `page`（≥1）、`page_size`（1–200，默认 50）；筛选/排序见 §5 | `{import_id,total,page,page_size,page_count,items,elapsed_ms,warnings}` |
-| `player.get` | `player_uid`；可选 `import_id` | 字段级视图：52 项属性 + CA/PA + 位置 + 合同，每项 `{value,status,note}` |
-| `player.compare` | `player_uids`（2–6）；可选 `weights`（属性→权重）或 `role_profile` | 标准化指标、缺失/未验证字段、加权得分、能力对照、雷达/热力图所需矩阵、`elapsed_ms` |
+| `player.get` | `player_uid`；可选 `import_id` | 字段级视图：52 项属性 + CA/PA + 位置 + 合同（含 nullable `contract_end_date`），每项 `{value,status,note}`；`position_scores` 为后端 15 个位置评分，与角色评分分开 |
+| `player.compare` | `player_uids`（2–6）；可选 `weights`（属性→权重）或 `role_profile` | 标准化指标、缺失/未验证字段、加权得分、能力对照、`attribute_groups` 与逐属性 `min_value/max_value/mean/spread/ranks/leader_uids/low_uids`（均排除 missing/N/A）、位置评分、雷达与角色评分所需数据、`elapsed_ms`；不再返回热力图色块矩阵 |
 
 ### 3.3 收藏夹（v1.0 只有后端 API，无 UI）
 

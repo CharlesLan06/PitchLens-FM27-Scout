@@ -1,12 +1,12 @@
 # PitchLens
 
-![Version](https://img.shields.io/badge/version-v1.1.0-blue)
+![Version](https://img.shields.io/badge/version-v1.2.0-blue)
 ![Platform](https://img.shields.io/badge/platform-Windows%2011-0078D6)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 **本地优先、非官方的 FM27 存档球探分析工作台（Windows 11 桌面端）。**
 PitchLens 读取你的 Football Manager 2027 存档，在本机生成可检索的球员数据库，提供球员档案、
-2–6 人比较与导出能力。存档只读、数据不上传。
+2–6 人比较、位置/角色评分与导出能力。存档只读、数据不上传。
 
 > **非官方项目声明**
 > PitchLens 是非官方、爱好者项目，与 Sports Interactive 及 SEGA **无任何关联**，未获授权、
@@ -17,7 +17,7 @@ PitchLens 读取你的 Football Manager 2027 存档，在本机生成可检索�
 ## 核心原则
 
 - **只读存档**：PitchLens 从不修改原始存档。导入前先复制副本，并对副本做 SHA-256 校验；
-  重复导入同一存档是幂等的。
+  重复导入同一存档是幂等的。删除导入记录只删除 PitchLens 工作台数据集，**不会删除原 FM 存档**。
 - **数据诚实性**：每个字段都带有 `verified / unconfirmed / missing / not_applicable` 四态。
   `missing` 不显示为 0；`unconfirmed` 使用不依赖颜色的形状/文字标记；`N/A` 单独处理。
 - **本地优先**：解析、SQLite 数据库、查询与导出全部在本机完成，不上传存档或球员数据，
@@ -25,51 +25,77 @@ PitchLens 读取你的 Football Manager 2027 存档，在本机生成可检索�
 - **Electron 安全隔离**：`contextIsolation=true`、`nodeIntegration=false`、`sandbox=true`；
   Renderer 只能通过 preload IPC 白名单访问后端。
 
-## v1.1.0 亮点
+## v1.2.0 亮点
 
-- **UI 去 AI 味重构**：收敛视觉与文案，引入语义化设计 token，重做基础组件，导入存档页工作台化，
-  图表适配亮/暗主题。
-- **亮 / 暗 / 跟随系统**：设置页可切换主题并持久化；首屏在 React 挂载前应用主题，避免闪烁；
-  “跟随系统”模式下会实时跟随 Windows 主题变化。
-- **筛选状态恢复**：球员库的关键词、筛选、分页、排序与隐藏列状态，在进入球员详情再返回后保持。
-- **动态版本号**：侧栏版本号以 `apps/desktop/package.json` 为单一来源，构建时注入。
-- **CA/PA 上限 200**：界面与 IPC 校验接受至 200，拒绝更大的值。
-- **年龄筛选无固定上下限**：支持任意非负整数，留空表示不限。
-- **缺陷修复**：筛选条件丢失、左下角任务号/调试标签、CA/PA 上限、年龄固定限制。
+- **Design System V2 与全局壳**：集中语义令牌覆盖 surface / border / text / accent / 四态 /
+  数据系列；重新校准亮暗对比、字号节奏、圆角、间距与桌面侧栏。完整规范见
+  [docs/DESIGN_SYSTEM_V2.md](docs/DESIGN_SYSTEM_V2.md)。
+- **导入页 V2**：头部主操作、当前导入概览（主统计与元数据两行）、可下钻的数据质量分布、
+  普通/实验性导入记录分区。点击任一质量状态卡可查看真实字段行并翻页，数据来自后端
+  `save.quality_fields`，不改验证逻辑、不编造进度百分比。
+- **导入记录安全删除**：可删除非当前或当前导入的 PitchLens 数据集（当前导入先切换到可用
+  替代项，最后一个不可删且有前后端双重保护）；二次确认明确展示将删除的球员/俱乐部/国家
+  快照数量，并提示不删除原存档。Shortlist / 比较预设等用户数据不会被级联删除。
+- **字段证据扩展**：`contract_end_date` 可空字段与迁移；`transfer_value` 保留存档原始存储值
+  与单位说明，不静默换算；缺人工对拍证据的字段继续保持 `unconfirmed`，不包装成 verified。
+- **位置评分补全**：后端补齐 15 个位置的透明权重评分（与官方评分、位置熟练度区分）；
+  missing 必需属性不补 0、unconfirmed 保留标记。权重来源与覆盖见
+  [docs/v1.2.0_task3_position_matrix.md](docs/v1.2.0_task3_position_matrix.md)。
+- **属性差距哑铃矩阵**：旧 `HeatmapPanel` 色块热力图已删除，改为按技术/精神/身体/门将
+  可折叠分组的属性差距矩阵；数值轴 1–20，逐行显示每名球员值、min/max/mean、差距/偏离，
+  统计由 Python 后端返回。missing 留空不落轴、unconfirmed 用空心虚线与文字标记。
+- **亮暗一致**：雷达图、角色图改为读取计算后的语义令牌并在主题切换时重绘；全局壳、
+  球员库、比较页、导入页和确认对话框共用同一套组件与状态样式。
 
 ## 功能清单
 
 - **存档导入与数据质量概览**：手动选择 `.fm` 存档，复制副本后解析为本地 SQLite；
-  展示导入进度、数据质量四态与字段/证据两套口径。
-- **球员库**：42,347 名球员的服务端分页检索与筛选，支持关键词、俱乐部、国籍、年龄、
-  CA/PA、位置/位置组以及多列排序。
-- **球员详情**：52 项属性、CA/PA、位置与合同，逐字段显示四态徽章。
-- **球员比较**：2–6 人并排比较，雷达图、热力图、角色评分与权重调整，可保存/加载比较方案。
-- **导出**：当前筛选结果导出 CSV / XLSX。
-- **Shortlist**：后端 Shortlist API 已准备好，但 UI 入口尚未实现（见 Roadmap）。
+  展示阶段进度与最终结果（仅在现有数据提供时显示百分比，不制造进度）；四态分布、字段
+  注册口径与实体×字段口径分开说明，状态卡可下钻字段详情。
+- **导入记录管理**：查看存档名、build、球员/俱乐部数量、耗时、时间与状态；切换导入、刷新
+  列表、删除非当前/当前记录，当前导入与实验性 build 清楚标识。
+- **球员库**：服务端分页检索与筛选，支持关键词、俱乐部、国籍、年龄、CA/PA（上限 200）、
+  位置/位置组以及多列排序；进入详情再返回后恢复筛选、分页、排序与隐藏列。年龄筛选无固定
+  上下限，留空表示不限。
+- **球员详情**：52 项属性、CA/PA、位置、合同与四态状态；新增合同终止日期、位置评分与原始
+  存储单位字段的诚实展示。
+- **球员比较**：2–6 人并排比较，属性矩阵、雷达图、位置评分、角色评分与权重调整，可保存/
+  加载/删除比较方案；属性差距矩阵已替代旧色块热力图。
+- **导出**：当前筛选结果导出 CSV / XLSX；新字段与字段质量状态随导出口径同步。
+- **Shortlist**：后端 Shortlist API 仍保留，但 UI 入口尚未实现（见 Roadmap）。
 
 ## 截图
 
-以下截图来自 v1.1.0 的亮色、暗色与跟随系统主题，仅使用演示数据。
+以下为 v1.2.0 最终亮/暗主题截图，使用仓库脚本生成的合成演示数据；完整 52 张见
+[docs/screenshots/task-6-final](docs/screenshots/task-6-final)。
 
 | 亮色 · 导入存档 | 暗色 · 导入存档 |
 | --- | --- |
-| ![亮色主题导入页](docs/assets/theme-light-import.png) | ![暗色主题导入页](docs/assets/theme-dark-import.png) |
+| ![亮色主题导入页](docs/screenshots/task-6-final/import-light-1280x800.png) | ![暗色主题导入页](docs/screenshots/task-6-final/import-dark-1280x800.png) |
 
-| 亮色 · 设置 | 跟随系统 · 设置（当前系统为暗色） |
+| 亮色 · 球员库 | 暗色 · 球员库 |
 | --- | --- |
-| ![亮色主题设置页](docs/assets/theme-light-settings.png) | ![跟随系统主题设置页](docs/assets/theme-system-settings.png) |
+| ![亮色主题球员库](docs/screenshots/task-6-final/database-light-1280x800.png) | ![暗色主题球员库](docs/screenshots/task-6-final/database-dark-1280x800.png) |
+
+| 亮色 · 球员比较 | 暗色 · 球员比较 |
+| --- | --- |
+| ![亮色主题比较页](docs/screenshots/task-6-final/compare-light-1280x800.png) | ![暗色主题比较页](docs/screenshots/task-6-final/compare-dark-1280x800.png) |
+
+| 亮色 · 位置评分 | 暗色 · 位置评分 |
+| --- | --- |
+| ![亮色主题位置评分](docs/screenshots/task-6-final/position-scores-light-1280x800.png) | ![暗色主题位置评分](docs/screenshots/task-6-final/position-scores-dark-1280x800.png) |
+
+| 亮色 · 属性差距矩阵 | 暗色 · 属性差距矩阵 |
+| --- | --- |
+| ![亮色主题属性差距矩阵](docs/screenshots/task-6-final/gap-matrix-light-1280x800.png) | ![暗色主题属性差距矩阵](docs/screenshots/task-6-final/gap-matrix-dark-1280x800.png) |
 
 ## 安装与运行
 
-### 从 GitHub Releases 获取
+### 发布状态
 
-- **安装版**：下载并运行 `PitchLens-Setup-1.1.0-x64.exe`，按向导安装。
-- **免安装版**：如 Release 提供 `win-unpacked` 压缩包，解压后直接运行 `PitchLens.exe`。
-- 当前安装包**未做代码签名**，Windows SmartScreen 可能提示“未知发布者”；请核对 Release
-  页面提供的 SHA-256 后，再选择“更多信息 → 仍要运行”。
-- 系统要求：Windows 11 x64（Windows 10 未验证）；安装包自带 Electron 与 Python sidecar，
-  无需另装 Python、Node.js 或 .NET。
+v1.2.0 的源码、构建脚本与文档已就绪，尚未创建 `v1.2.0` git tag、GitHub Release 或
+v1.2.0 安装包；此前公开发布的是 v1.1.0。发布前状态见
+[docs/RELEASE_NOTES_v1.2.0.md](docs/RELEASE_NOTES_v1.2.0.md)。本仓库不会自动推送、打标签或发布。
 
 ### 本地开发
 
@@ -84,28 +110,46 @@ pnpm build
 pnpm exec playwright test --project=mock
 ```
 
+后端测试在仓库根目录运行：
+
+```powershell
+backend\.venv\Scripts\python.exe -m pytest backend\tests -q
+```
+
 ## 快速开始
 
 1. **导入存档**：打开应用，进入“导入存档”，点击“选择存档并导入”，选择 FM27 的 `.fm` 文件。
    应用会复制存档副本并做 SHA-256 校验，只读解析；原始存档不会被修改。重复导入同一文件
    不会产生重复数据。
-2. **查看数据质量**：导入页会展示字段注册口径与全量证据口径，以及 `verified / unconfirmed /
-   missing / not_applicable` 四态分布；实验性 build 会显示提示横幅。
-3. **切换主题**：进入“设置 → 外观”，选择“亮色 / 暗色 / 跟随系统”。选择会持久化，并在下次
+2. **查看数据质量**：导入页展示字段注册口径与实体×字段证据口径（两者不可相加），以及
+   `verified / unconfirmed / missing / not_applicable` 四态计数、百分比和分段条；点击任一
+   状态卡展开该状态的字段行与证据说明，Escape 或关闭按钮退出。
+3. **管理导入记录**：在“导入记录”区切换当前导入或刷新列表；删除按钮仅删除该 importId 下的
+   PitchLens 数据集，对话框会再次确认。当前导入删除前会切换到其他可用导入；最后一个导入
+   不可删除。
+4. **切换主题**：进入“设置 → 外观”，选择“亮色 / 暗色 / 跟随系统”。选择会持久化，并在下次
    启动首屏生效。
-4. **使用球员库**：按关键词、国籍、俱乐部、年龄、CA/PA、位置筛选并排序；进入球员详情再返回，
+5. **使用球员库**：按关键词、国籍、俱乐部、年龄、CA/PA、位置筛选并排序；进入球员详情再返回，
    当前筛选、分页、排序与隐藏列状态会保持。
-5. **比较与导出**：在“球员比较”中添加 2–6 名球员，调整权重或选择角色评分；在球员库中可将
-   当前筛选结果导出为 CSV / XLSX。
+6. **比较与导出**：在“球员比较”中添加 2–6 名球员，查看雷达图、位置评分、角色评分与属性
+   差距矩阵，调整权重或保存方案；在球员库中可将当前筛选结果导出为 CSV / XLSX。
 
 ## 数据诚实性与已知边界
 
-- 仅对 FM27 build `27.1.1+2511875` 做过真实存档深度验证；其他 build 可能显示实验性提示，
-  默认按实验性处理。
-- CA/PA 仅在该 build 上经人工对拍标记为 `verified`；其他 build 为 `unconfirmed`。
+- 仅对 FM27 build `27.1.1+2511875` 做过真实存档深度验证；其他 build 默认按实验性处理，
+  不继承针对目标 build 的字段结论。
+- CA/PA、`contract.end` 与 `transfer_value` 等字段的证据按字段、按 build 单独记录；详见
+  [docs/v1.2.0_task2_fields.md](docs/v1.2.0_task2_fields.md)。`transfer_value` 以存档原始存储值
+  展示并标明单位，不做静默换算。
+- 俱乐部、Unique ID、年龄、合同开始日期、周薪（`contract.wage`）目前仍为 `unconfirmed`
+  或受支持边界约束，必须等待 17 人人工对拍证据后才能升级；模板见
+  [docs/audits/v1.2.0_manual_validation_template.csv](docs/audits/v1.2.0_manual_validation_template.csv)。
+- 位置评分是 PitchLens 的透明编辑权重计算，**不是官方评分**，也不等同于“位置熟练度”字段；
+  缺失必需属性无法计算、不补 0，含未确认属性时保留未确认标记。
 - 国籍映射 229/251 验证通过；其余 22 个历史消亡国家条目标记为 `not_applicable`，不参与
   国家名完整率统计。
-- 缺失值不会显示为 0；`N/A` 与 `missing` 分开处理。
+- 删除导入记录只删除工作台中的 CSV/DB 快照数据，不会删除原 FM 存档；Shortlist 与比较预设
+  属于用户数据，不随导入删除级联。
 - 自动检测存档变化、Shortlist UI、Dashboard 与 AI 球探助手尚未实现。
 - 当前仅支持 Windows x64；完整限制见 [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md)。
 
@@ -115,7 +159,7 @@ pnpm exec playwright test --project=mock
 | --- | --- |
 | 桌面端 | Electron + React + TypeScript + Vite + Tailwind CSS + TanStack Table + ECharts |
 | 后端 | Python 3.12+ sidecar |
-| 通信 | JSON-RPC over stdio |
+| 通信 | JSON-RPC over stdio；sidecar 使用二进制 stdio 并显式 UTF-8，支持中文/空格路径 |
 | 存储 | SQLite + SQLAlchemy + Alembic |
 | 打包 | electron-builder（NSIS）+ PyInstaller |
 
@@ -123,10 +167,14 @@ pnpm exec playwright test --project=mock
 
 ## 测试与质量
 
-- `pnpm typecheck`、`pnpm build` 通过。
-- Playwright mock 项目 **29 passed**，覆盖主题切换与跟随、筛选状态恢复、版本号、CA/PA 上限、
-  年龄筛选与渲染器安全隔离等回归测试。
-- 后端 pytest 基线 **130+ passed**；本次 v1.1.0 未修改后端代码。
+- `pnpm typecheck`、`pnpm build` 通过（v1.2.0 最终代码）。
+- Playwright `mock` 项目 **36 passed**，覆盖主题切换与跟随、筛选状态恢复、版本号、CA/PA 200、
+  年龄无固定限制、四态/missing 诚实性、比较与位置评分/差距矩阵、导入页 V2 质量下钻、导入
+  记录删除、渲染器安全隔离和最终主题一致性。
+- 后端 `pytest -q` **163 passed, 3 skipped**（Task 2–5 后回归；Task 6 仅改前端与文档）；
+  新增迁移、字段状态、位置评分、质量字段下钻与删除事务测试均在基线内。
+- 桌面端截图在 1280×800、1440×900、1600×900、1920×1080 四档尺寸的亮/暗主题下检查，
+  无水平溢出；脚本见 `apps/desktop/tests/task6-screenshots.spec.ts`。
 
 更多测试与打包说明见 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)。
 
@@ -135,12 +183,12 @@ pnpm exec playwright test --project=mock
 - 存档与球员数据仅保存在本机，不上传、不联网、不需要账号。
 - 原始存档只读；应用只解析导入前复制的副本，并校验 SHA-256。
 - Electron 保持 `contextIsolation=true`、`nodeIntegration=false`、`sandbox=true`。
-- 版本号通过构建期注入，不通过 preload 暴露额外能力或扩大渲染器权限。
+- 版本号通过构建期注入 Renderer，不通过 preload 暴露额外能力或扩大渲染器权限。
 - 本地数据默认位于 `%APPDATA%\PitchLens`，日志位于 `%APPDATA%\PitchLens\logs`。
 
 ## Roadmap / 未做
 
-以下功能尚未实现，不计入 v1.1.0：
+以下功能尚未实现，不计入 v1.2.0：
 
 - 自动检测存档变化与增量重导
 - Shortlist UI（后端 API 已存在）
@@ -164,11 +212,19 @@ PitchLens 代码与文档采用 [MIT License](LICENSE)。第三方组件许可�
 
 | 文档 | 内容 |
 | --- | --- |
+| [docs/DESIGN_SYSTEM_V2.md](docs/DESIGN_SYSTEM_V2.md) | Design System V2、全局壳与 Task 1 报告 |
+| [docs/v1.2.0_task6_final.md](docs/v1.2.0_task6_final.md) | v1.2.0 最终验证、限制与待确认项 |
+| [docs/RELEASE_NOTES_v1.2.0.md](docs/RELEASE_NOTES_v1.2.0.md) | v1.2.0 发布说明草稿（未发布） |
+| [docs/v1.2.0_task2_fields.md](docs/v1.2.0_task2_fields.md) | 字段扩展与证据状态 |
+| [docs/v1.2.0_task3_position_matrix.md](docs/v1.2.0_task3_position_matrix.md) | 位置评分与属性差距矩阵 |
+| [docs/v1.2.0_task4_import_v2.md](docs/v1.2.0_task4_import_v2.md) | 导入页 V2 与质量下钻 |
+| [docs/v1.2.0_task5_import_delete.md](docs/v1.2.0_task5_import_delete.md) | 导入记录删除策略与验证 |
+| [docs/audits/v1.2.0_task0_audit.md](docs/audits/v1.2.0_task0_audit.md) | Task 0 基线审计与 fmsave 能力探测 |
+| [docs/audits/v1.2.0_manual_validation_template.csv](docs/audits/v1.2.0_manual_validation_template.csv) | 17 人人工对拍清单模板 |
 | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | 开发环境、启动、测试、打包 |
 | [docs/API.md](docs/API.md) | RPC 方法清单与调用约定 |
 | [docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md) | 表结构、字段语义、质量四态、国家聚合 |
 | [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) | 已知限制 |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | 架构与模块边界 |
-| [docs/benchmark.md](docs/benchmark.md) | 性能与打包验收记录 |
-| [docs/RELEASE_NOTES_v1.1.0.md](docs/RELEASE_NOTES_v1.1.0.md) | v1.1.0 发布说明 |
+| [docs/RELEASE_NOTES_v1.1.0.md](docs/RELEASE_NOTES_v1.1.0.md) | v1.1.0 发布说明（历史） |
 | [CHANGELOG.md](CHANGELOG.md) | 版本变更记录 |

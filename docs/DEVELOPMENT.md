@@ -95,7 +95,8 @@ cd backend
 ```
 
 覆盖：schema/解析、导入事务与幂等、质量状态、RPC handler、搜索/比较/导出、
-Alembic 迁移、资源加载。当前基线 **130 passed**。
+字段质量明细、导入记录安全删除、位置评分、属性差距统计、Alembic 迁移、资源加载。
+v1.2.0 基线 **163 passed, 3 skipped**；跳过的 3 项是需要仓库外真实存档样本的既有测试。
 
 ### 4.2 前端类型检查与构建
 
@@ -109,8 +110,8 @@ pnpm build
 
 ```powershell
 cd apps\desktop
-pnpm test:e2e        # mock 项目：29 passed，使用演示数据库
-pnpm test:e2e:real   # real 项目：3 passed，需要 backend/var/real.db 与真实存档
+pnpm test:e2e        # mock 项目：36 passed，使用演示数据库
+pnpm test:e2e:real   # real 项目：需要 backend/var/real.db 与真实存档（v1.2.0 未复跑）
 ```
 
 真实存档测试需要本机一份 FM27 存档副本，用环境变量指定（存档不进仓库）：
@@ -167,7 +168,7 @@ backend\.venv\Scripts\python.exe scripts\verify-sidecar.py
 ```
 
 等价于 `pnpm build:sidecar && pnpm build && electron-builder --win nsis --x64`。
-默认产物：`apps/desktop/release/PitchLens-Setup-1.1.0-x64.exe`，并写
+默认产物：`apps/desktop/release/PitchLens-Setup-1.2.0-x64.exe`，并写
 `release-report.json`（大小、SHA256、解包体积）。若默认目录被占用（例如旧 `app.asar`
 仍被系统索引锁定），可输出到新目录：
 

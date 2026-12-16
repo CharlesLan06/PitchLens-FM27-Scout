@@ -193,7 +193,7 @@ export function Button({
     primary: `bg-accent border-accent text-text-inverse hover:bg-accent-hover hover:border-accent-hover`,
     secondary: `bg-surface-2 border-line-subtle text-text-primary hover:bg-row-hover hover:border-line-strong`,
     ghost: `bg-transparent border-transparent text-text-secondary hover:bg-surface-2 hover:text-text-primary`,
-    danger: `bg-danger border-danger text-text-inverse hover:opacity-90`,
+    danger: `bg-danger border-danger text-danger-ink hover:opacity-90`,
   };
   return (
     <button

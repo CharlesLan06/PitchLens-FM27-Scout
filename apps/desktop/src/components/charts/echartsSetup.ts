@@ -25,66 +25,70 @@ use([
   CanvasRenderer,
 ]);
 
-// ---------- Theme tokens (mirror of Tailwind design tokens) ----------
+// ---------- Theme tokens (read from the shared CSS custom properties) ----------
 
-const DARK = {
-  ink: '#e9eff7',
-  muted: '#8ca0b8',
-  line: 'rgba(148, 163, 184, 0.24)',
-  surface: 'rgba(18, 27, 39, 0.6)',
-  tooltipBg: 'rgba(18, 27, 39, 0.97)',
-  tooltipBorder: '#334961',
-  cellBorder: 'rgba(10, 14, 20, 0.9)',
-  emphasisBorder: '#e9eff7',
-  warning: '#f4b860',
-  scoreFull: '#22c987',
-  scorePartial: '#f4b860',
-  scoreLow: '#f07373',
-  unbased: '#2f3d51',
-  splitArea: ['rgba(148, 163, 184, 0.03)', 'rgba(148, 163, 184, 0.07)'] as const,
-} as const;
+export interface ChartTokens {
+  readonly ink: string;
+  readonly muted: string;
+  readonly line: string;
+  readonly surface: string;
+  readonly tooltipBg: string;
+  readonly tooltipBorder: string;
+  readonly cellBorder: string;
+  readonly emphasisBorder: string;
+  readonly warning: string;
+  readonly scoreFull: string;
+  readonly scorePartial: string;
+  readonly scoreLow: string;
+  readonly unbased: string;
+  readonly splitArea: readonly [string, string];
+  readonly series: readonly string[];
+}
 
-const LIGHT = {
-  ink: '#111827',
-  muted: '#4b5563',
-  line: 'rgba(100, 116, 139, 0.26)',
-  surface: 'rgba(244, 246, 248, 0.7)',
-  tooltipBg: 'rgba(255, 255, 255, 0.97)',
-  tooltipBorder: '#a8b6c4',
-  cellBorder: 'rgba(255, 255, 255, 0.9)',
-  emphasisBorder: '#111827',
-  warning: '#b45309',
-  scoreFull: '#15804d',
-  scorePartial: '#b45309',
-  scoreLow: '#dc2626',
-  unbased: '#cbd5e1',
-  splitArea: ['rgba(100, 116, 139, 0.04)', 'rgba(100, 116, 139, 0.09)'] as const,
-} as const;
-
-export const CHART_COLORS = [
-  '#2563eb',
-  '#059669',
-  '#d97706',
-  '#dc2626',
-  '#7c3aed',
-  '#0891b2',
-] as const;
-
-export type ChartTokens = typeof DARK | typeof LIGHT;
-
-// Legacy dark constants kept for any import that cannot re-render on theme
-// change; panels now read `useChartTokens()` instead.
-const DARK_ONLY = DARK;
-export const CHART_INK = DARK_ONLY.ink;
-export const CHART_MUTED = DARK_ONLY.muted;
-export const CHART_LINE = DARK_ONLY.line;
-export const CHART_SURFACE = DARK_ONLY.surface;
+/**
+ * Canvas cannot consume `var(--…)`, so resolve the shared tokens once per
+ * theme and hand ECharts concrete colours. No palette is duplicated here:
+ * `styles/tokens.css` remains the single source of truth for both themes.
+ */
+function readChartTokens(theme: ThemeName): ChartTokens {
+  const root = document.documentElement;
+  const previous = root.dataset.theme;
+  if (previous !== theme) root.dataset.theme = theme;
+  try {
+    const style = getComputedStyle(root);
+    const value = (name: string) => style.getPropertyValue(name).trim();
+    const ink = value('--color-text-primary');
+    return {
+      ink,
+      muted: value('--color-text-secondary'),
+      line: value('--color-line-strong'),
+      surface: value('--color-surface-2'),
+      tooltipBg: value('--color-surface-1'),
+      tooltipBorder: value('--color-line-strong'),
+      cellBorder: value('--color-surface-0'),
+      emphasisBorder: value('--color-text-primary'),
+      warning: value('--color-warning'),
+      scoreFull: value('--color-status-verified'),
+      scorePartial: value('--color-warning'),
+      scoreLow: value('--color-danger'),
+      unbased: value('--color-line-subtle'),
+      splitArea: [
+        `color-mix(in srgb, ${ink} 3%, transparent)`,
+        `color-mix(in srgb, ${ink} 7%, transparent)`,
+      ],
+      series: [1, 2, 3, 4, 5, 6].map((index) => value(`--color-series-${index}`)),
+    };
+  } finally {
+    if (previous === undefined) delete root.dataset.theme;
+    else if (previous !== theme) root.dataset.theme = previous;
+  }
+}
 
 export type ThemeName = EffectiveTheme;
 
-/** Resolve ink/muted/line/surface colours for the current data-theme. */
+/** Resolve chart colours for a theme through the shared design tokens. */
 export function chartTokens(theme: ThemeName): ChartTokens {
-  return theme === 'light' ? LIGHT : DARK;
+  return readChartTokens(theme);
 }
 
 /** Hook: chart colours that re-render whenever the effective theme changes. */

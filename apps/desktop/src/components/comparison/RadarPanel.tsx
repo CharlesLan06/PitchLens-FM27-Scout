@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ATTRIBUTE_GROUPS, attributeLabel } from '@shared/labels';
 import { EChart } from '../charts/EChart';
-import { CHART_COLORS, useChartTokens } from '../charts/echartsSetup';
+import { useChartTokens } from '../charts/echartsSetup';
 import { Notice } from '../ui';
 import { DEFAULT_RADAR_ATTRIBUTES, attributeCompleteForAll } from './weights';
 import { radarTooltipLines } from './tooltips';
@@ -43,7 +43,7 @@ export function RadarPanel({ result }: { result: ComparisonResult }) {
     }));
     return {
       backgroundColor: 'transparent',
-      color: [...CHART_COLORS],
+      color: [...tokens.series],
       tooltip: {
         trigger: 'item',
         backgroundColor: tokens.tooltipBg,

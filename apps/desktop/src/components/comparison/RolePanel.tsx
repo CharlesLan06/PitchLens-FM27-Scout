@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api, errorMessage } from '../../lib/api';
 import { EChart } from '../charts/EChart';
-import { CHART_COLORS, useChartTokens } from '../charts/echartsSetup';
+import { useChartTokens } from '../charts/echartsSetup';
 import { EmptyState, ErrorPanel, Spinner } from '../ui';
 import { TrophyIcon } from '../icons';
 import type { RoleListResponse, RoleScoreResult } from '@shared/types';
@@ -77,7 +77,7 @@ export function RolePanel({
     const names = result.scores.map((score) => score.name ?? `#${score.player_uid}`);
     return {
       backgroundColor: 'transparent',
-      color: [...CHART_COLORS],
+      color: [...tokens.series],
       grid: { left: 44, right: 16, top: 16, bottom: 40 },
       tooltip: {
         trigger: 'axis',
