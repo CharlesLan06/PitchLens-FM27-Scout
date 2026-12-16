@@ -179,8 +179,8 @@ function App() {
 
   return (
     <div className="flex h-full min-h-0 text-text-primary" data-testid="app-shell">
-      <aside className="flex w-[230px] shrink-0 flex-col border-r border-line-subtle bg-surface-0" data-testid="sidebar">
-        <div className="flex items-center gap-2.5 px-3.5 py-3.5 border-b border-line-subtle">
+      <aside className="flex w-[220px] shrink-0 flex-col border-r border-line-subtle bg-[var(--color-sidebar)]" data-testid="sidebar">
+        <div className="flex items-center gap-3 border-b border-line-subtle px-4 py-4">
           <BrandMark />
           <div className="min-w-0">
             <div className="text-14 font-semibold tracking-tight text-text-primary">PitchLens</div>
@@ -190,17 +190,18 @@ function App() {
           </div>
         </div>
 
-        <nav className="mt-2 px-2">
-          <div className="mb-1.5 px-2 text-9 font-semibold uppercase tracking-[0.14em] text-text-muted">
+        <nav className="mt-3 px-2.5" aria-label="主导航">
+          <div className="mb-2 px-2 text-10 font-semibold uppercase tracking-[0.14em] text-text-muted">
             工作台
           </div>
           <button
             type="button"
             onClick={() => setView({ kind: 'import' })}
             data-testid="nav-import"
-            className={`mb-1 flex w-full items-center gap-2 rounded-control border px-2.5 py-2 text-left text-12 font-semibold transition-colors ${
+            aria-current={view.kind === 'import' ? 'page' : undefined}
+            className={`mb-1 flex h-9 w-full items-center gap-2.5 rounded-control border px-2.5 text-left text-12 font-semibold transition-colors ${
               view.kind === 'import'
-                ? 'border-accent bg-accent/[0.06] text-accent'
+                ? 'border-accent/35 bg-accent-subtle text-accent'
                 : 'border-transparent text-text-secondary hover:bg-surface-2 hover:text-text-primary'
             }`}
           >
@@ -214,9 +215,10 @@ function App() {
             }}
             disabled={navDisabled}
             data-testid="nav-database"
-            className={`mb-1 flex w-full items-center gap-2 rounded-control border px-2.5 py-2 text-left text-12 font-semibold transition-colors disabled:opacity-40 ${
+            aria-current={view.kind === 'database' || view.kind === 'profile' ? 'page' : undefined}
+            className={`mb-1 flex h-9 w-full items-center gap-2.5 rounded-control border px-2.5 text-left text-12 font-semibold transition-colors disabled:opacity-40 ${
               view.kind === 'database' || view.kind === 'profile'
-                ? 'border-accent bg-accent/[0.06] text-accent'
+                ? 'border-accent/35 bg-accent-subtle text-accent'
                 : 'border-transparent text-text-secondary hover:bg-surface-2 hover:text-text-primary'
             }`}
           >
@@ -230,9 +232,10 @@ function App() {
             }}
             disabled={navDisabled}
             data-testid="nav-compare"
-            className={`mb-1 flex w-full items-center gap-2 rounded-control border px-2.5 py-2 text-left text-12 font-semibold transition-colors disabled:opacity-40 ${
+            aria-current={view.kind === 'compare' ? 'page' : undefined}
+            className={`mb-1 flex h-9 w-full items-center gap-2.5 rounded-control border px-2.5 text-left text-12 font-semibold transition-colors disabled:opacity-40 ${
               view.kind === 'compare'
-                ? 'border-accent bg-accent/[0.06] text-accent'
+                ? 'border-accent/35 bg-accent-subtle text-accent'
                 : 'border-transparent text-text-secondary hover:bg-surface-2 hover:text-text-primary'
             }`}
           >
@@ -241,14 +244,15 @@ function App() {
           </button>
         </nav>
 
-        <div className="mt-auto border-t border-line-subtle pt-4 px-3 space-y-4">
+        <div className="mt-auto space-y-3 border-t border-line-subtle px-3 pb-3 pt-4">
           <button
             type="button"
             onClick={() => setView({ kind: 'settings' })}
             data-testid="nav-settings"
-            className={`flex w-full items-center gap-2 rounded-control border px-2.5 py-2 text-left text-12 font-semibold transition-colors ${
+            aria-current={view.kind === 'settings' ? 'page' : undefined}
+            className={`flex h-9 w-full items-center gap-2.5 rounded-control border px-2.5 text-left text-12 font-semibold transition-colors ${
               view.kind === 'settings'
-                ? 'border-accent bg-accent/[0.06] text-accent'
+                ? 'border-accent/35 bg-accent-subtle text-accent'
                 : 'border-transparent text-text-secondary hover:bg-surface-2 hover:text-text-primary'
             }`}
           >
@@ -256,7 +260,7 @@ function App() {
             设置
           </button>
 
-          <div className="rounded-control border border-line-subtle bg-surface-1 p-3">
+          <div className="rounded-panel border border-line-subtle bg-surface-1 p-3">
             <div className="flex items-center justify-between">
               <span className="text-9 font-semibold uppercase tracking-[0.12em] text-text-muted">
                 当前导入
@@ -288,7 +292,7 @@ function App() {
             )}
           </div>
 
-          <div className="rounded-control border border-line-subtle bg-surface-1 p-3">
+          <div className="rounded-panel border border-line-subtle bg-surface-1 p-3">
             <div className="flex items-center gap-1.5 text-9 font-semibold text-text-muted">
               <TrophyIcon size={13} className="text-text-muted" />
               本地优先
@@ -308,7 +312,7 @@ function App() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-[56px] shrink-0 items-center justify-between gap-4 border-b border-line-subtle bg-surface-0 px-4">
+        <header className="flex h-[56px] shrink-0 items-center justify-between gap-4 border-b border-line-subtle bg-[var(--color-header)] px-5">
           <div className="flex min-w-0 items-center gap-2 text-11">
             <span className="text-text-muted">PitchLens</span>
             <span className="text-text-muted">/</span>
