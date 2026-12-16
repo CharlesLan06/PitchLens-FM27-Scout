@@ -227,6 +227,36 @@ export const datasetSummarySchema = z
   })
   .passthrough();
 
+export const qualityFieldsParamsSchema = z
+  .object({
+    importId: importIdSchema,
+    status: fieldStatusSchema,
+    limit: z.number().int().min(1).max(50).optional(),
+    offset: z.number().int().min(0).optional(),
+  })
+  .strict();
+
+export const qualityFieldsResultSchema = z
+  .object({
+    import_id: importIdSchema,
+    scope: z.literal('registry'),
+    status: fieldStatusSchema,
+    total: z.number().int().nonnegative(),
+    limit: z.number().int().min(1).max(50),
+    offset: z.number().int().nonnegative(),
+    items: z.array(
+      z
+        .object({
+          entity_type: z.enum(['player', 'club', 'nation', 'section']),
+          field_name: z.string().min(1).max(128),
+          status: fieldStatusSchema,
+          note: z.string().nullable(),
+        })
+        .passthrough(),
+    ),
+  })
+  .passthrough();
+
 export const exportResultSchema = z
   .object({
     path: z.string(),

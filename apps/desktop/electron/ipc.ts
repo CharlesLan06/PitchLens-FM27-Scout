@@ -13,6 +13,8 @@ import {
   playerGetParamsSchema,
   playerSearchParamsSchema,
   playerSearchResultSchema,
+  qualityFieldsParamsSchema,
+  qualityFieldsResultSchema,
   presetDeleteParamsSchema,
   presetDeleteResultSchema,
   presetListParamsSchema,
@@ -38,6 +40,7 @@ import type {
   IpcResult,
   PlayerDetail,
   PlayerSearchResult,
+  QualityFieldsResult,
   PresetListResponse,
   RoleListResponse,
   RoleScoreResult,
@@ -51,6 +54,7 @@ export const IPC_CHANNELS = {
   saveImport: 'save:import',
   saveList: 'save:list',
   saveSummary: 'save:summary',
+  saveQualityFields: 'save:qualityFields',
   playerSearch: 'player:search',
   playerGet: 'player:get',
   playerCompare: 'player:compare',
@@ -216,6 +220,27 @@ export function registerIpcHandlers(context: IpcContext): void {
       return parseResponse(datasetSummarySchema, data, 'save.summary');
     });
   });
+
+  ipcMain.handle(
+    IPC_CHANNELS.saveQualityFields,
+    (event, payload): Promise<IpcResult<QualityFieldsResult>> => {
+      assertTrusted(event);
+      return run('save.quality_fields', async () => {
+        const params = parseRequest(qualityFieldsParamsSchema, payload);
+        const data = await sidecar.request<unknown>(
+          'save.quality_fields',
+          {
+            import_id: params.importId,
+            status: params.status,
+            limit: params.limit ?? 10,
+            offset: params.offset ?? 0,
+          },
+          { timeoutMs: LIST_TIMEOUT },
+        );
+        return parseResponse(qualityFieldsResultSchema, data, 'save.quality_fields');
+      });
+    },
+  );
 
   ipcMain.handle(IPC_CHANNELS.saveImport, (event, payload): Promise<IpcResult<SaveImport>> => {
     assertTrusted(event);

@@ -2,7 +2,12 @@
 
 from __future__ import annotations
 
-from ...schemas.rpc import SaveImportParams, SaveListParams, SaveSummaryParams
+from ...schemas.rpc import (
+    SaveImportParams,
+    SaveListParams,
+    SaveQualityFieldsParams,
+    SaveSummaryParams,
+)
 from ...services.import_service import CancelCheck, ProgressCallback
 from ...services.nation_name_resolver import NationNameResolver
 from ..context import ApplicationContext
@@ -57,3 +62,19 @@ def save_summary(
 ) -> dict:
     import_id = resolve_import_id(app, params.import_id)
     return app.saves.dataset_stats(import_id)
+
+
+@method("save.quality_fields", SaveQualityFieldsParams)
+def save_quality_fields(
+    app: ApplicationContext,
+    params: SaveQualityFieldsParams,
+    *,
+    progress: ProgressCallback | None = None,
+    cancel_check: CancelCheck | None = None,
+) -> dict:
+    return app.saves.quality_fields(
+        params.import_id,
+        params.status.value,
+        limit=params.limit,
+        offset=params.offset,
+    )

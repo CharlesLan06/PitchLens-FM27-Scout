@@ -16,6 +16,8 @@ import type {
   PresetDeleteParams,
   PresetListResponse,
   PresetSaveParams,
+  QualityFieldsParams,
+  QualityFieldsResult,
   RoleListResponse,
   RoleScoreParams,
   RoleScoreResult,
@@ -27,6 +29,7 @@ const CHANNELS = {
   saveImport: 'save:import',
   saveList: 'save:list',
   saveSummary: 'save:summary',
+  saveQualityFields: 'save:qualityFields',
   playerSearch: 'player:search',
   playerGet: 'player:get',
   playerCompare: 'player:compare',
@@ -67,6 +70,8 @@ const api: PitchLensApi = {
     list: (limit = 100) => invoke<SaveListResponse>(CHANNELS.saveList, { limit }),
     summary: (importId?: string) =>
       invoke<DatasetSummary>(CHANNELS.saveSummary, importId ? { importId } : {}),
+    qualityFields: (params: QualityFieldsParams) =>
+      invoke<QualityFieldsResult>(CHANNELS.saveQualityFields, params),
     onImportProgress: subscribeProgress,
   },
   player: {

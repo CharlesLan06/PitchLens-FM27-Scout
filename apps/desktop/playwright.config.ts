@@ -36,7 +36,7 @@ export default defineConfig({
       // Run with `SHOT_PHASE=before|after pnpm exec playwright test --project=screenshots`.
       name: 'screenshots',
       testDir: './tests',
-      testMatch: /screenshots\.spec\.ts/,
+      testMatch: /screenshots\.spec\.ts$/,
       timeout: 600_000,
     },
   ],

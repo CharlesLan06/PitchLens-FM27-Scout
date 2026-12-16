@@ -194,5 +194,61 @@ class SaveRepository(Repository):
             "warnings": list(summary.warnings),
         }
 
+    def quality_fields(
+        self,
+        import_id: str,
+        status: str,
+        *,
+        limit: int = 10,
+        offset: int = 0,
+    ) -> dict[str, Any]:
+        """Paginated registry-scope rows behind the import quality overview.
+
+        Registry rows use ``entity_uid="*"``.  Per-entity evidence (for example
+        251 nation-name mappings) stays in the separate entity×field view and
+        is deliberately not mixed into this listing.
+        """
+        self.require(import_id)
+        conditions = (
+            FieldQuality.save_import_id == import_id,
+            FieldQuality.entity_uid == "*",
+            FieldQuality.status == status,
+        )
+        with self.read() as session:
+            total = int(
+                session.scalar(
+                    select(func.count()).select_from(FieldQuality).where(*conditions)
+                )
+                or 0
+            )
+            rows = session.scalars(
+                select(FieldQuality)
+                .where(*conditions)
+                .order_by(
+                    FieldQuality.entity_type,
+                    FieldQuality.field_name,
+                    FieldQuality.entity_uid,
+                )
+                .limit(limit)
+                .offset(offset)
+            ).all()
+        return {
+            "import_id": import_id,
+            "scope": "registry",
+            "status": status,
+            "total": total,
+            "limit": limit,
+            "offset": offset,
+            "items": [
+                {
+                    "entity_type": row.entity_type,
+                    "field_name": row.field_name,
+                    "status": row.status,
+                    "note": row.note,
+                }
+                for row in rows
+            ],
+        }
+
     def _schema(self, row: SaveImport) -> SaveImportSchema:
         return self._service.schema_from_row(row)

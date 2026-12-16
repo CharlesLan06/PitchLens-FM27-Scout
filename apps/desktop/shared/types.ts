@@ -84,6 +84,30 @@ export interface QualitySummary {
   not_applicable: number;
 }
 
+export interface QualityFieldRow {
+  entity_type: 'player' | 'club' | 'nation' | 'section';
+  field_name: string;
+  status: FieldStatus;
+  note: string | null;
+}
+
+export interface QualityFieldsParams {
+  importId: string;
+  status: FieldStatus;
+  limit?: number;
+  offset?: number;
+}
+
+export interface QualityFieldsResult {
+  import_id: string;
+  scope: 'registry';
+  status: FieldStatus;
+  total: number;
+  limit: number;
+  offset: number;
+  items: QualityFieldRow[];
+}
+
 export interface ImportTimings {
   copy_ms: number;
   detect_ms: number;
@@ -439,6 +463,7 @@ export interface PitchLensApi {
     import(): Promise<IpcResult<SaveImport>>;
     list(limit?: number): Promise<IpcResult<SaveListResponse>>;
     summary(importId?: string): Promise<IpcResult<DatasetSummary>>;
+    qualityFields(params: QualityFieldsParams): Promise<IpcResult<QualityFieldsResult>>;
     onImportProgress(listener: (progress: ImportProgress) => void): () => void;
   };
   player: {

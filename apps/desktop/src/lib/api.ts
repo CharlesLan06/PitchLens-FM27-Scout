@@ -36,6 +36,8 @@ export const api = {
     import: () => call(window.pitchlens.save.import()),
     list: (limit = 100) => call(window.pitchlens.save.list(limit)),
     summary: (importId?: string) => call(window.pitchlens.save.summary(importId)),
+    qualityFields: (params: Parameters<typeof window.pitchlens.save.qualityFields>[0]) =>
+      call(window.pitchlens.save.qualityFields(params)),
     onImportProgress: (listener: Parameters<typeof window.pitchlens.save.onImportProgress>[0]) =>
       window.pitchlens.save.onImportProgress(listener),
   },

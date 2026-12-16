@@ -25,7 +25,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from .enums import FieldStatus, PositionGroup
+from .enums import EntityType, FieldStatus, PositionGroup
 from .player import ATTRIBUTE_NAMES, POSITION_CODES
 
 SORT_FIELDS = (
@@ -118,6 +118,37 @@ class SaveListParams(StrictModel):
 
 class SaveSummaryParams(StrictModel):
     import_id: str | None = Field(default=None, max_length=64)
+
+
+class SaveQualityFieldsParams(StrictModel):
+    """Read individual registry-scope field-quality rows for one import.
+
+    ``quality_field_registry`` in ``save.summary`` only contains counts.  This
+    narrow read complements it with the field names and evidence notes that the
+    import page shows when a quality status card is expanded.
+    """
+
+    import_id: str = Field(min_length=1, max_length=64)
+    status: FieldStatus
+    limit: int = Field(default=10, ge=1, le=50)
+    offset: int = Field(default=0, ge=0)
+
+
+class QualityFieldRow(StrictModel):
+    entity_type: EntityType
+    field_name: str
+    status: FieldStatus
+    note: str | None = None
+
+
+class SaveQualityFieldsResult(StrictModel):
+    import_id: str
+    scope: Literal["registry"] = "registry"
+    status: FieldStatus
+    total: int = Field(ge=0)
+    limit: int = Field(ge=1)
+    offset: int = Field(ge=0)
+    items: list[QualityFieldRow] = Field(default_factory=list)
 
 
 class SaveImportParams(StrictModel):
@@ -694,8 +725,11 @@ __all__ = [
     "RoleScoreParams",
     "RoleScoreResult",
     "RpcErrorCode",
+    "QualityFieldRow",
     "SaveImportParams",
     "SaveListParams",
+    "SaveQualityFieldsParams",
+    "SaveQualityFieldsResult",
     "SaveSummaryParams",
     "ShortlistAddMemberParams",
     "ShortlistCreateParams",

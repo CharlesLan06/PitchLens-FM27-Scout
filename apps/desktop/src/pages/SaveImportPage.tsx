@@ -1,5 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { DatasetSummary, SaveImport } from '@shared/types';
+import type {
+  DatasetSummary,
+  FieldStatus,
+  ImportStatus,
+  QualityFieldsResult,
+  QualitySummary,
+  SaveImport,
+} from '@shared/types';
 import {
   formatBytes,
   formatDate,
@@ -11,6 +18,8 @@ import { api, ApiError, errorMessage } from '../lib/api';
 import {
   AlertIcon,
   CheckIcon,
+  ChevronDownIcon,
+  ChevronLeftIcon,
   ChevronRightIcon,
   CloseIcon,
   DatabaseIcon,
@@ -22,15 +31,12 @@ import {
 import {
   Alert,
   Badge,
-  Button,
   EmptyState,
   ErrorPanel,
-  Metric,
   PageLoading,
   SectionHeader,
   Spinner,
   StatusBadge,
-  StatusDot,
   useToast,
 } from '../components/ui';
 
@@ -60,25 +66,34 @@ const BUILD_STAGE_ORDER = [
   'done',
 ];
 
-const QUALITY_KEYS: Array<{
-  key: 'verified' | 'unconfirmed' | 'missing' | 'not_applicable';
-  label: string;
-}> = [
+const QUALITY_KEYS: Array<{ key: FieldStatus; label: string }> = [
   { key: 'verified', label: '已验证' },
   { key: 'unconfirmed', label: '未确认' },
   { key: 'missing', label: '缺失' },
   { key: 'not_applicable', label: '不适用' },
 ];
 
+const DETAIL_PAGE_SIZE = 8;
+
+const ENTITY_LABELS: Record<string, string> = {
+  player: '球员',
+  club: '俱乐部',
+  nation: '国家',
+  section: '区段',
+};
+
 // 四状态语义徽章（形状+颜色双编码，不依赖颜色区分）：
 // verified=实心/勾，unconfirmed=虚线+“未确认”，missing=空/“缺失”，not_applicable=斜杠/“N/A”。
-export function qualityStatusBadge(status: 'verified' | 'unconfirmed' | 'missing' | 'not_applicable') {
+export function qualityStatusBadge(status: FieldStatus) {
   return <StatusBadge status={status} compact={false} />;
 }
 
-function qualityValue(quality: { verified: number; unconfirmed: number; missing: number; not_applicable: number } | null | undefined, key: string): number {
-  if (!quality) return 0;
-  return (quality as Record<string, number>)[key] ?? 0;
+function qualityValue(quality: QualitySummary | null | undefined, key: FieldStatus): number {
+  return quality ? quality[key] : 0;
+}
+
+function formatPercent(value: number, total: number): string {
+  return `${total > 0 ? ((value / total) * 100).toFixed(1) : '0.0'}%`;
 }
 
 export function SaveImportPage({
@@ -102,19 +117,24 @@ export function SaveImportPage({
 }) {
   const toast = useToast();
   const [importing, setImporting] = useState(false);
-  const [progress, setProgress] = useState<{ stage: string; percent: number } | null>(null);
+  const [progress, setProgress] = useState<{ stage: string; percent: number | null } | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
   const [lastResult, setLastResult] = useState<SaveImport | null>(null);
   const [dismissedExperimental, setDismissedExperimental] = useState(false);
+
+  // Quality card -> field-detail drawer state. Only one status is open at a time.
+  const [detailStatus, setDetailStatus] = useState<FieldStatus | null>(null);
+  const [detailPage, setDetailPage] = useState(0);
+  const [detailData, setDetailData] = useState<QualityFieldsResult | null>(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [detailError, setDetailError] = useState<string | null>(null);
+  const [detailReloadKey, setDetailReloadKey] = useState(0);
 
   const active = imports.find((item) => item.id === activeId) ?? null;
   const activeSummary = summary && summary.import_id === activeId ? summary : null;
   const quality = activeSummary?.quality ?? active?.quality ?? null;
   const registryQuality = activeSummary?.quality_field_registry ?? null;
 
-  const qualityTotal = quality
-    ? quality.verified + quality.unconfirmed + quality.missing + quality.not_applicable
-    : 0;
   const registryTotal = registryQuality
     ? registryQuality.verified +
       registryQuality.unconfirmed +
@@ -122,8 +142,9 @@ export function SaveImportPage({
       registryQuality.not_applicable
     : 0;
 
-  // missing 永不显示为 0：若 summary 未就绪则显示“—”，绝不伪造数字。
-  const missingLabel = quality ? formatNumber(quality.missing) : '—';
+  const detailStatusLabel = detailStatus
+    ? (QUALITY_KEYS.find((item) => item.key === detailStatus)?.label ?? detailStatus)
+    : '';
 
   useEffect(() => {
     const unsubscribe = api.save.onImportProgress((event) => {
@@ -132,13 +153,57 @@ export function SaveImportPage({
     return unsubscribe;
   }, []);
 
+  // A different import gets a fresh quality detail state; never leave the old
+  // import's field rows on screen while the new summary is loading.
+  useEffect(() => {
+    setDetailStatus(null);
+    setDetailPage(0);
+    setDetailData(null);
+    setDetailError(null);
+    setDetailLoading(false);
+  }, [activeId]);
+
+  useEffect(() => {
+    if (!detailStatus || !activeId) {
+      return;
+    }
+    let cancelled = false;
+    setDetailLoading(true);
+    setDetailError(null);
+    setDetailData(null);
+    const requestedStatus = detailStatus;
+    const requestedImport = activeId;
+    api.save
+      .qualityFields({
+        importId: requestedImport,
+        status: requestedStatus,
+        limit: DETAIL_PAGE_SIZE,
+        offset: detailPage * DETAIL_PAGE_SIZE,
+      })
+      .then((data) => {
+        if (cancelled) return;
+        if (data.import_id !== requestedImport || data.status !== requestedStatus) return;
+        setDetailData(data);
+      })
+      .catch((cause) => {
+        if (!cancelled) setDetailError(errorMessage(cause));
+      })
+      .finally(() => {
+        if (!cancelled) setDetailLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeId, detailStatus, detailPage, detailReloadKey]);
+
   const handleImport = async () => {
     setImportError(null);
     setLastResult(null);
-    setProgress({ stage: 'hashing', percent: 0 });
+    setProgress({ stage: 'hashing', percent: null });
     setImporting(true);
     try {
       const result = await api.save.import();
+      setProgress({ stage: 'done', percent: 100 });
       setLastResult(result);
       onImported(result);
       toast.push(
@@ -159,6 +224,7 @@ export function SaveImportPage({
     }
   };
 
+  const reportedPercent = typeof progress?.percent === 'number' ? progress.percent : null;
   const stageIndex = progress ? BUILD_STAGE_ORDER.indexOf(progress.stage) : -1;
 
   const entityRows = useMemo(() => {
@@ -171,8 +237,25 @@ export function SaveImportPage({
   const knownBuild = active ? active.known_build : null;
   const experimentalVisible = knownBuild === false && !dismissedExperimental;
 
+  const toggleQualityDetail = (status: FieldStatus) => {
+    if (detailStatus === status) {
+      setDetailStatus(null);
+      return;
+    }
+    setDetailStatus(status);
+    setDetailPage(0);
+    setDetailData(null);
+    setDetailError(null);
+  };
+
+  const detailPageCount = Math.max(
+    1,
+    Math.ceil((detailData?.total ?? (detailStatus && registryQuality ? registryQuality[detailStatus] : 0)) / DETAIL_PAGE_SIZE),
+  );
+  const displayedDetailRows = detailData?.items ?? [];
+
   return (
-    <div className="space-y-5">
+    <div className="space-y-4" data-testid="import-page">
       {/* ---------- 实验性 build 横幅：安静、可关闭 ---------- */}
       {experimentalVisible ? (
         <Alert
@@ -181,28 +264,46 @@ export function SaveImportPage({
           onDismiss={() => setDismissedExperimental(true)}
         >
           该存档的 build 尚未经 fmsave 验证，字段语义可能不准确。你仍可浏览与导出，但请不要把
-          “未确认”字段当作已验证结论。此提示可关闭，不会再次出现直到切换到已验证 build 的导入。
+          “未确认”字段当作已验证结论。此提示在本次会话内关闭后不再出现。
         </Alert>
       ) : null}
 
-      {/* ---------- 导入区：紧凑标题栏 + 主次操作 ---------- */}
-      <section className="rounded-panel border border-line-subtle bg-surface-1 p-4" data-testid="import-header">
-        <div className="flex flex-wrap items-start justify-between gap-5">
-          <div className="max-w-2xl">
-            <div className="mb-2 flex items-center gap-2 text-11 font-semibold uppercase tracking-[0.14em] text-text-secondary">
-              <DatabaseIcon size={14} />
-              导入存档
+      {/* ---------- 1. 导入头部：面包屑、标题、唯一主操作 ---------- */}
+      <section
+        className="rounded-panel border border-line-subtle bg-surface-1 p-4"
+        data-testid="import-header"
+        aria-labelledby="import-page-title"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0">
+            <nav
+              aria-label="面包屑"
+              className="mb-1.5 flex items-center gap-1.5 text-11 text-text-muted"
+            >
+              <span>本地工作台</span>
+              <ChevronRightIcon size={10} />
+              <span className="font-medium text-text-secondary">导入存档</span>
+            </nav>
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control border border-line-subtle bg-surface-2 text-text-secondary">
+                <DatabaseIcon size={18} />
+              </span>
+              <h1
+                id="import-page-title"
+                className="text-24 font-semibold leading-8 tracking-tight text-text-primary"
+              >
+                存档导入
+              </h1>
             </div>
-            <h1 className="text-18 font-semibold tracking-tight text-text-primary">选择 .fm 存档导入</h1>
-            <p className="mt-1 text-12 leading-5 text-text-secondary">
-              存档只在本机解析并存入本地数据库，不会上传网络。每个字段都带有质量状态：未确认或缺失的
-              字段会被明确标记，不会被伪装成已验证。
+            <p className="mt-2 max-w-3xl text-12 leading-5 text-text-secondary">
+              只读复制所选存档，在本机解析为独立快照与字段质量记录；原始存档不会被修改，也不会上传网络。
+              未确认、缺失与不适用的字段逐项标记，不会伪装成已验证数据。
             </p>
           </div>
-          <div className="flex flex-col sm:flex-row items-end gap-2 sm:gap-3">
+          <div className="flex shrink-0 flex-wrap items-center gap-2 pt-1">
             <button
               type="button"
-              className="btn btn-primary h-10 px-5 text-13 sm:h-11 sm:px-6"
+              className="btn btn-primary h-10 px-4 text-13"
               onClick={handleImport}
               disabled={importing}
               data-testid="import-save"
@@ -210,7 +311,13 @@ export function SaveImportPage({
               {importing ? <Spinner size={15} /> : <UploadIcon size={16} />}
               {importing ? '正在导入…' : '选择存档并导入'}
             </button>
-            <button type="button" className="btn btn-ghost sm:h-11 sm:px-4" onClick={onRefresh} disabled={importing}>
+            <button
+              type="button"
+              className="btn btn-ghost h-10 px-3"
+              onClick={onRefresh}
+              disabled={importing}
+              data-testid="refresh-imports"
+            >
               <RefreshIcon size={14} />
               刷新导入列表
             </button>
@@ -218,259 +325,561 @@ export function SaveImportPage({
         </div>
 
         {importing || progress ? (
-          <div className="mt-4 rounded-panel border border-line-subtle bg-surface-2 p-3" data-testid="import-progress">
+          <div
+            className="mt-4 rounded-control border border-line-subtle bg-surface-2 p-3"
+            data-testid="import-progress"
+            aria-live="polite"
+          >
             <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-12 font-semibold text-text-primary">
-                {importing ? <Spinner size={14} /> : <CheckIcon size={14} />}
-                {importing
-                  ? STAGE_LABELS[progress?.stage ?? ''] ?? progress?.stage ?? '准备中'
-                  : '导入流程完成'}
-              </div>
-              <span className="font-mono text-12 text-text-muted">
-                {Math.round(progress?.percent ?? 0)}%
-              </span>
-            </div>
-            <div className="mt-2.5 h-1.5 overflow-hidden rounded-control bg-surface-2 border border-line-subtle">
-              <div
-                className="h-full rounded-control bg-accent transition-all duration-300"
-                style={{ width: `${Math.max(2, progress?.percent ?? 0)}%` }}
-              />
-            </div>
-            <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-10 text-text-muted">
-              {BUILD_STAGE_ORDER.filter((stage) => stage !== 'done').map((stage, index) => (
-                <span
-                  key={stage}
-                  className={
-                    index <= stageIndex || (!importing && progress?.stage === 'done')
-                      ? 'text-text-primary/70'
-                      : ''
-                  }
-                >
-                  {STAGE_LABELS[stage]}
+              <div className="flex min-w-0 items-center gap-2 text-12 font-semibold text-text-primary">
+                {importing ? (
+                  <Spinner size={14} />
+                ) : (
+                  <CheckIcon size={14} className="text-accent" />
+                )}
+                <span className="truncate">
+                  {importing
+                    ? (STAGE_LABELS[progress?.stage ?? ''] ?? progress?.stage ?? '准备中')
+                    : '导入流程完成'}
                 </span>
-              ))}
+              </div>
+              {reportedPercent !== null ? (
+                <span className="shrink-0 font-mono text-12 tabular-nums text-text-secondary">
+                  {formatNumber(Math.round(reportedPercent))}%
+                </span>
+              ) : (
+                <span className="shrink-0 text-11 text-text-muted">等待实际进度…</span>
+              )}
+            </div>
+            {reportedPercent !== null ? (
+              <div className="mt-2.5 h-1.5 overflow-hidden rounded-pill border border-line-subtle bg-surface-1">
+                <div
+                  className="h-full rounded-pill bg-accent transition-[width] duration-150"
+                  style={{ width: `${Math.max(0, Math.min(100, reportedPercent))}%` }}
+                />
+              </div>
+            ) : null}
+            <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-11">
+              {BUILD_STAGE_ORDER.filter((stage) => stage !== 'done').map((stage, index) => {
+                const reached = index < stageIndex || (!importing && progress?.stage === 'done');
+                const current = index === stageIndex && importing;
+                return (
+                  <span
+                    key={stage}
+                    className={
+                      current
+                        ? 'font-semibold text-text-primary'
+                        : reached
+                          ? 'text-text-secondary'
+                          : 'text-text-muted'
+                    }
+                  >
+                    {STAGE_LABELS[stage]}
+                  </span>
+                );
+              })}
             </div>
           </div>
         ) : null}
 
         {importError ? (
           <div className="mt-3">
-            <ErrorPanel title="导入失败" message={importError} onRetry={handleImport} compact testId="import-error" />
+            <ErrorPanel
+              title="导入失败"
+              message={importError}
+              onRetry={handleImport}
+              compact
+              testId="import-error"
+            />
           </div>
         ) : null}
       </section>
 
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1.5fr_1fr]">
-        {/* ---------- 当前导入：紧凑摘要网格，不嵌套大卡片 ---------- */}
-        <section className="rounded-panel border border-line-subtle bg-surface-1 p-4">
-          <SectionHeader
-            title="当前导入"
-            subtitle={
-              active
-                ? `${active.file_name} · ${formatDate(active.completed_at ?? active.started_at)}`
-                : '尚未选择导入'
+      {/* ---------- 2. 当前导入概览：两行，主统计与元数据分离 ---------- */}
+      <section
+        className="rounded-panel border border-line-subtle bg-surface-1 p-4"
+        data-testid="import-overview"
+        aria-labelledby="import-overview-title"
+      >
+        <SectionHeader
+          title="当前导入概览"
+          subtitle={
+            active
+              ? `${active.file_name} · ${formatDate(active.completed_at ?? active.started_at)}`
+              : '尚未选择导入'
+          }
+          right={active ? <SaveStatusBadge status={active.status} /> : undefined}
+        />
+
+        {!active ? (
+          <EmptyState
+            testId="import-empty-state"
+            icon={<DatabaseIcon size={20} />}
+            title="还没有可用的存档导入"
+            description="选择一个 .fm 存档开始。首次导入会建立球员快照与字段质量数据。"
+            action={
+              <button type="button" className="btn btn-primary" onClick={handleImport}>
+                <UploadIcon size={15} />
+                导入第一个存档
+              </button>
             }
-            right={active ? statusClassNameForSaveStatus(active.status) : undefined}
           />
+        ) : (
+          <>
+            <div
+              className="grid grid-cols-2 gap-3 md:grid-cols-4"
+              data-testid="import-overview-stats"
+            >
+              <OverviewStat label="球员数" value={formatNumber(active.counts.players)} hint="本次导入的球员快照" accent />
+              <OverviewStat label="俱乐部数" value={formatNumber(active.counts.clubs)} hint="存档引用的俱乐部" />
+              <OverviewStat label="国家数" value={formatNumber(active.counts.nations)} hint="存档中的国家条目" />
+              <OverviewStat
+                label="导入耗时"
+                value={formatDuration(active.timings.total_ms)}
+                hint="复制、解析与入库总耗时"
+              />
+            </div>
 
-          {!active ? (
-            <EmptyState
-              testId="import-empty-state"
-              icon={<DatabaseIcon size={20} />}
-              title="还没有可用的存档导入"
-              description="选择一个 .fm 存档开始。首次导入会建立球员快照与字段质量数据。"
-              action={
-                <button type="button" className="btn btn-primary" onClick={handleImport}>
-                  <UploadIcon size={15} />
-                  导入第一个存档
-                </button>
-              }
-            />
-          ) : (
-            <>
-              <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-                <Metric label="球员" value={formatNumber(active.counts.players)} hint="快照行" accent />
-                <Metric label="俱乐部" value={formatNumber(active.counts.clubs)} />
-                <Metric label="国家" value={formatNumber(active.counts.nations)} />
-                <Metric label="导入耗时" value={formatDuration(active.timings.total_ms)} />
-              </div>
-
-              <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div className="rounded-control border border-line-subtle bg-surface-2 p-3">
-                  <div className="text-10 font-semibold uppercase tracking-wider text-text-muted">Build</div>
-                  <div className="mt-1 flex items-center gap-2 font-mono text-12 text-text-primary">
+            <div
+              className="mt-3 grid grid-cols-1 divide-y divide-line-subtle overflow-hidden rounded-control border border-line-subtle bg-surface-2 md:grid-cols-3 md:divide-x md:divide-y-0"
+              data-testid="import-overview-meta"
+            >
+              <div className="min-w-0 px-4 py-3">
+                <div className="text-10 font-semibold uppercase tracking-[0.12em] text-text-muted">
+                  游戏 build
+                </div>
+                <div className="mt-1 flex flex-wrap items-center gap-2">
+                  <span className="font-mono text-13 font-semibold tabular-nums text-text-primary">
                     {active.build ?? '未知'}
-                    {active.known_build ? (
-                      <Badge variant="subtle">已验证 build</Badge>
-                    ) : (
-                      <Badge variant="danger">实验性 build</Badge>
-                    )}
-                  </div>
-                  <div className="mt-1 text-10 text-text-muted">
-                    {active.game_version ? `game_version ${active.game_version}` : '—'}
-                    {active.fmsave_version ? ` · fmsave ${active.fmsave_version}` : ''}
-                  </div>
+                  </span>
+                  {active.known_build ? (
+                    <Badge variant="accent">已验证 build</Badge>
+                  ) : (
+                    <Badge variant="danger">实验性 build</Badge>
+                  )}
                 </div>
-                <div className="rounded-control border border-line-subtle bg-surface-2 p-3">
-                  <div className="text-10 font-semibold uppercase tracking-wider text-text-muted">存档信息</div>
-                  <div className="mt-1 truncate text-12 text-text-primary" title={active.file_name}>
-                    {active.file_name}
-                  </div>
-                  <div className="mt-1 text-10 text-text-muted">
-                    {formatBytes(active.file_size_bytes)} · {formatDate(active.started_at)}
-                  </div>
-                </div>
-                <div className="rounded-control border border-line-subtle bg-surface-2 p-3">
-                  <div className="text-10 font-semibold uppercase tracking-wider text-text-muted">年龄结构</div>
-                  <div className="mt-1 font-mono text-12 text-text-primary">
-                    {activeSummary ? `${formatDecimal(activeSummary.age.min, 0)} – ${formatDecimal(activeSummary.age.max, 0)} 岁` : '—'}
-                  </div>
-                  <div className="mt-1 text-10 text-text-muted">
-                    {activeSummary ? `平均 ${formatDecimal(activeSummary.age.avg)} 岁 · CA 可用 ${formatNumber(activeSummary.ability.ca_available)}` : '摘要加载后显示'}
-                  </div>
+                <div className="mt-1 truncate text-11 text-text-muted" title={`${active.game_version}${active.fmsave_version ? ` · fmsave ${active.fmsave_version}` : ''}`}>
+                  {active.game_version ? `game_version ${active.game_version}` : 'game_version 未报告'}
+                  {active.fmsave_version ? ` · fmsave ${active.fmsave_version}` : ''}
                 </div>
               </div>
 
-              {active.error_message ? (
-                <div className="mt-4">
-                  <ErrorPanel title="该导入失败" message={active.error_message} compact testId="import-failed" />
+              <div className="min-w-0 px-4 py-3">
+                <div className="text-10 font-semibold uppercase tracking-[0.12em] text-text-muted">
+                  存档信息
                 </div>
-              ) : null}
-
-              {lastResult?.id === active.id ? (
-                <div className="mt-4 flex items-start gap-2 rounded-control border border-accent/20 bg-accent/[0.04] p-3 text-12 text-accent">
-                  <CheckIcon size={15} className="mt-0.5 shrink-0" />
-                  <div>
-                    导入完成。build <span className="font-mono">{lastResult.build ?? '未知'}</span>
-                    {lastResult.duplicate ? '（检测到内容相同的已有导入，已复用记录）' : ''}。
-                  </div>
+                <div className="mt-1 truncate text-13 font-medium text-text-primary" title={active.file_name}>
+                  {active.file_name}
                 </div>
-              ) : null}
-            </>
-          )}
-        </section>
+                <div className="mt-1 truncate font-mono text-11 tabular-nums text-text-muted" title={`SHA256 ${active.file_hash}`}>
+                  {formatBytes(active.file_size_bytes)} · SHA256 {active.file_hash.slice(0, 12)}…
+                </div>
+              </div>
 
-        {/* ---------- 数据质量概览：四态徽章，不依赖颜色，missing 不补 0 ---------- */}
-        <section className="rounded-panel border border-line-subtle bg-surface-1 p-4" data-testid="quality-panel">
-          <SectionHeader
-            title="数据质量概览"
-            subtitle="每个字段一行；四种状态同时用形状与文字标记"
-            right={
-              registryQuality ? (
-                <Badge variant="subtle" testId="quality-field-registry-total">
-                  {formatNumber(registryTotal)} 行
-                </Badge>
-              ) : undefined
-            }
+              <div className="min-w-0 px-4 py-3">
+                <div className="text-10 font-semibold uppercase tracking-[0.12em] text-text-muted">
+                  年龄分布
+                </div>
+                <div className="mt-1 font-mono text-13 font-semibold tabular-nums text-text-primary">
+                  {summaryLoading
+                    ? '读取中…'
+                    : activeSummary
+                      ? activeSummary.age.min !== null && activeSummary.age.max !== null
+                        ? `${formatDecimal(activeSummary.age.min, 0)}–${formatDecimal(activeSummary.age.max, 0)} 岁`
+                        : '—'
+                      : '—'}
+                </div>
+                <div className="mt-1 truncate text-11 text-text-muted">
+                  {summaryLoading
+                    ? '摘要加载后显示平均年龄'
+                    : activeSummary
+                      ? `平均 ${activeSummary.age.avg !== null ? `${formatDecimal(activeSummary.age.avg)} 岁` : '—'} · CA 可用 ${formatNumber(activeSummary.ability.ca_available)}`
+                      : summaryError
+                        ? '摘要不可用，未显示年龄统计'
+                        : '摘要尚未加载'}
+                </div>
+              </div>
+            </div>
+
+            {active.error_message ? (
+              <div className="mt-3">
+                <ErrorPanel title="该导入失败" message={active.error_message} compact testId="import-failed" />
+              </div>
+            ) : null}
+
+            {lastResult?.id === active.id ? (
+              <div className="mt-3 flex items-start gap-2 rounded-control border border-accent/25 bg-accent-subtle p-3 text-12 text-accent">
+                <CheckIcon size={15} className="mt-0.5 shrink-0" />
+                <div>
+                  导入完成。build <span className="font-mono">{lastResult.build ?? '未知'}</span>
+                  {lastResult.duplicate ? '（检测到内容相同的已有导入，已复用记录）' : ''}。
+                </div>
+              </div>
+            ) : null}
+          </>
+        )}
+      </section>
+
+      {/* ---------- 3. 数据质量概览：四态、分段条、真实字段明细 ---------- */}
+      <section
+        className="rounded-panel border border-line-subtle bg-surface-1 p-4"
+        data-testid="quality-panel"
+        aria-labelledby="quality-panel-title"
+      >
+        <SectionHeader
+          title="数据质量概览"
+          subtitle="注册字段口径 · 四种状态同时以形状、纹理与文字标记"
+          right={
+            registryQuality ? (
+              <Badge variant="subtle" testId="quality-field-registry-total">
+                {formatNumber(registryTotal)} 行
+              </Badge>
+            ) : undefined
+          }
+        />
+
+        {summaryLoading ? (
+          <PageLoading
+            variant="cards"
+            rows={4}
+            label="正在读取数据质量概览…"
+            testId="quality-loading"
           />
+        ) : registryQuality ? (
+          <>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <div className="flex flex-wrap items-baseline gap-2">
+                <span className="text-13 font-semibold tabular-nums text-text-primary">
+                  字段总数 {formatNumber(registryTotal)}
+                </span>
+                <span className="text-11 text-text-muted">点击任一状态卡展开该状态的字段明细</span>
+              </div>
+              <span className="text-11 text-text-muted">
+                占比以字段注册表为分母
+              </span>
+            </div>
 
-          {summaryLoading ? (
-            <PageLoading variant="cards" rows={4} label="正在读取数据质量概览…" testId="quality-loading" />
-          ) : registryQuality ? (
-            <>
-              <div className="grid grid-cols-4 gap-2.5">
+            <div
+              className="mt-3"
+              data-testid="quality-distribution"
+            >
+              <div
+                className="quality-bar"
+                role="img"
+                aria-label={`字段质量分布：${QUALITY_KEYS.map(({ key, label }) => `${label} ${formatNumber(qualityValue(registryQuality, key))} 行`).join('，')}`}
+              >
                 {QUALITY_KEYS.map(({ key, label }) => {
                   const value = qualityValue(registryQuality, key);
-                  const share = registryTotal > 0 ? Math.round((value / registryTotal) * 100) : 0;
+                  if (!value || registryTotal <= 0) return null;
                   return (
                     <div
                       key={key}
-                      className="rounded-control border border-line-subtle bg-surface-2 p-3"
-                      data-testid={`quality-${key}`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <StatusDot status={key as 'verified' | 'unconfirmed' | 'missing' | 'not_applicable'} />
-                          <span className="text-10 font-semibold uppercase tracking-wider text-text-muted">
-                            {label}
-                          </span>
-                        </div>
-                        <span className="font-mono text-16 font-semibold text-text-primary">
-                          {formatNumber(value)}
-                        </span>
-                      </div>
-                      <div className="mt-2 text-10 text-text-muted">{share}%</div>
-                    </div>
+                      className="quality-bar__segment"
+                      data-status={key}
+                      data-testid={`quality-segment-${key}`}
+                      style={{ width: `${(value / registryTotal) * 100}%` }}
+                      title={`${label}：${formatNumber(value)} / ${formatNumber(registryTotal)}（${formatPercent(value, registryTotal)}）`}
+                    />
                   );
                 })}
               </div>
-
-              <div
-                className="mt-4 flex items-start gap-2 rounded-control border border-line-subtle bg-surface-2 p-3 text-10 text-text-muted"
-                data-testid="nation-aggregate-note"
-              >
-                <InfoIcon size={13} className="mt-0.5 shrink-0" />
-                <span className="leading-4">
-                  本组只统计总体字段行：球员 70 + 俱乐部 13 + 国家队聚合 3。每个国家的逐条姓名记录属于
-                  “实体×字段”口径，不计入本组数字。
-                  <br />
-                  国家队名称是聚合字段：只看“适用国家”（存档中至少引用 1 名球员的国家）是否全部有名字。
-                  本存档 251 个国家条目中 229 个有名字；其余 22 个为历史/停用国家条目（不适用，
-                  存档中无任何球员），不参与聚合判定。因此聚合行判为已验证（229/229 适用国家有名字）。
-                  若适用国家中仍有缺名，聚合行才是未确认；只有全部条目都有名字时，才谈得上 251/251。
-                </span>
-              </div>
-
-              <details
-                className="group mt-4 rounded-control border border-line-subtle bg-surface-2"
-                data-testid="quality-entity-details"
-              >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2.5 text-11 font-medium text-text-secondary hover:text-text-primary">
-                  <span className="flex items-center gap-2">
-                    <ChevronRightIcon
-                      size={12}
-                      className="transition-transform group-open:rotate-90"
-                    />
-                    查看实体 × 字段口径（含逐国家映射证据）
+              <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-10 text-text-muted">
+                {QUALITY_KEYS.map(({ key }) => (
+                  <span key={key} className="inline-flex items-center gap-1.5">
+                    <StatusBadge status={key} compact />
+                    <span className="font-mono tabular-nums">{formatPercent(qualityValue(registryQuality, key), registryTotal)}</span>
                   </span>
-                  <Badge variant="subtle">{formatNumber(qualityTotal)} 行</Badge>
-                </summary>
-                <div className="border-t border-line-subtle p-3">
-                  <div className="grid grid-cols-2 gap-2">
-                    {QUALITY_KEYS.map(({ key, label }) => {
-                      const value = qualityValue(quality, key);
-                      return (
-                        <div
-                          key={key}
-                          className="flex items-center justify-between rounded-control border border-line-subtle bg-surface-1 p-2"
-                          data-testid={`quality-entity-${key}`}
-                        >
-                          <span className="text-10 text-text-muted">{label}</span>
-                          <span className="font-mono text-13 font-semibold text-text-primary">
-                            {formatNumber(value)}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                  <div className="mt-2 flex items-center justify-between text-10 text-text-muted" data-testid="quality-entity-total">
-                    <span>实体×字段总行数</span>
-                    <span className="font-mono">{formatNumber(qualityTotal)} 行</span>
-                  </div>
-                  <p className="mt-2 text-10 leading-4 text-text-muted">
-                    该口径把每名球员、每家俱乐部、每个国家的具体字段证据都算作一行，包括 251 条 nation.name
-                    映射行。它回答“有多少条证据”，而不是“有多少个注册字段”。两种口径不可并排相加。
-                  </p>
-                </div>
-              </details>
-            </>
-          ) : (
-            <div className="text-12 text-text-muted">选择一个就绪的导入以查看质量数据。</div>
-          )}
-
-          {summaryError ? (
-            <div className="mt-3">
-              <ErrorPanel title="质量摘要加载失败" message={summaryError} compact testId="summary-error" />
+                ))}
+              </div>
             </div>
-          ) : null}
-        </section>
-      </div>
 
-      {/* ---------- 导入记录：干净表格，元数据折叠 ---------- */}
-      <section className="rounded-panel border border-line-subtle bg-surface-1 p-4" data-testid="import-list-panel">
+            <div
+              className="mt-3 grid grid-cols-2 gap-2.5 xl:grid-cols-4"
+              data-testid="quality-status-cards"
+            >
+              {QUALITY_KEYS.map(({ key, label }) => {
+                const value = qualityValue(registryQuality, key);
+                const share = formatPercent(value, registryTotal);
+                const open = detailStatus === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    className={`group flex min-h-[92px] flex-col rounded-control border p-3 text-left transition-colors duration-150 ${
+                      open
+                        ? 'border-accent/55 bg-accent-subtle'
+                        : 'border-line-subtle bg-surface-2 hover:border-line-strong hover:bg-surface-1'
+                    }`}
+                    data-testid={`quality-${key}`}
+                    aria-expanded={open}
+                    aria-controls="quality-field-details"
+                    onClick={() => toggleQualityDetail(key)}
+                    title={`${label}：${formatNumber(value)} 行，${share}。点击查看字段明细`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <StatusBadge status={key} />
+                      <ChevronDownIcon
+                        size={13}
+                        className={`shrink-0 text-text-muted transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
+                      />
+                    </div>
+                    <div className="mt-2 flex items-baseline justify-between gap-2">
+                      <span className="font-mono text-24 font-semibold leading-7 tabular-nums text-text-primary">
+                        {formatNumber(value)}
+                      </span>
+                      <span className="font-mono text-11 tabular-nums text-text-secondary">{share}</span>
+                    </div>
+                    <span className="mt-0.5 text-10 text-text-muted">
+                      {label}字段行 · {open ? '收起明细' : '查看明细'}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {detailStatus ? (
+              <div
+                id="quality-field-details"
+                className="mt-3 overflow-hidden rounded-control border border-line-subtle bg-surface-2"
+                data-testid="quality-field-details"
+                role="region"
+                aria-label={`${detailStatusLabel}字段明细`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-subtle px-3 py-2.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <StatusBadge status={detailStatus} />
+                    <span className="text-12 font-semibold text-text-primary">字段明细</span>
+                    <span className="text-11 tabular-nums text-text-muted" data-testid="quality-details-total">
+                      {detailData ? `共 ${formatNumber(detailData.total)} 条` : `共 ${formatNumber(registryQuality[detailStatus])} 条`}
+                    </span>
+                    <Badge variant="subtle">注册字段口径</Badge>
+                  </div>
+                  <button
+                    type="button"
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-control text-text-muted transition-colors duration-150 hover:bg-surface-1 hover:text-text-primary"
+                    onClick={() => setDetailStatus(null)}
+                    data-testid="quality-details-close"
+                    aria-label="收起字段明细"
+                    title="收起字段明细"
+                  >
+                    <CloseIcon size={14} />
+                  </button>
+                </div>
+
+                {detailLoading ? (
+                  <div
+                    className="flex items-center gap-2 px-3 py-5 text-12 text-text-secondary"
+                    data-testid="quality-details-loading"
+                  >
+                    <Spinner size={14} />
+                    正在读取{detailStatusLabel}字段明细…
+                  </div>
+                ) : detailError ? (
+                  <div className="p-3">
+                    <ErrorPanel
+                      title="字段明细加载失败"
+                      message={detailError}
+                      compact
+                      testId="quality-details-error"
+                      onRetry={() => setDetailReloadKey((key) => key + 1)}
+                    />
+                  </div>
+                ) : displayedDetailRows.length === 0 ? (
+                  <div
+                    className="px-3 py-5 text-12 text-text-secondary"
+                    data-testid="quality-details-empty"
+                  >
+                    当前导入没有处于“{detailStatusLabel}”状态的注册字段记录。
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[680px] table-fixed text-left text-11">
+                      <colgroup>
+                        <col className="w-[88px]" />
+                        <col className="w-[28%]" />
+                        <col className="w-[96px]" />
+                        <col />
+                      </colgroup>
+                      <thead className="text-10 text-text-muted">
+                        <tr className="border-b border-line-subtle">
+                          <th scope="col" className="px-3 py-2 font-semibold text-text-secondary">实体</th>
+                          <th scope="col" className="px-3 py-2 font-semibold text-text-secondary">字段</th>
+                          <th scope="col" className="px-3 py-2 font-semibold text-text-secondary">状态</th>
+                          <th scope="col" className="px-3 py-2 font-semibold text-text-secondary">口径与证据说明</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-line-subtle">
+                        {displayedDetailRows.map((field) => (
+                          <tr
+                            key={`${field.entity_type}:${field.field_name}:${field.status}`}
+                            className="align-top"
+                            data-testid="quality-field-row"
+                          >
+                            <td className="px-3 py-2 text-text-secondary">
+                              {ENTITY_LABELS[field.entity_type] ?? field.entity_type}
+                            </td>
+                            <td className="break-all px-3 py-2 font-mono text-11 text-text-primary" title={field.field_name}>
+                              {field.field_name}
+                            </td>
+                            <td className="px-3 py-2">
+                              <StatusBadge status={field.status} />
+                            </td>
+                            <td className="break-words px-3 py-2 text-11 leading-4 text-text-secondary">
+                              {field.note ?? '—'}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+
+                {!detailLoading && !detailError && detailData ? (
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line-subtle px-3 py-2">
+                    <span className="text-11 tabular-nums text-text-muted" data-testid="quality-details-page">
+                      第 {detailPage + 1} / {detailPageCount} 页
+                      {detailData.total > 0
+                        ? ` · 显示 ${detailData.offset + 1}–${Math.min(detailData.offset + DETAIL_PAGE_SIZE, detailData.total)}，共 ${formatNumber(detailData.total)} 条`
+                        : ''}
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        className="inline-flex h-7 items-center gap-1 rounded-control border border-line-control bg-surface-1 px-2 text-11 text-text-secondary transition-colors duration-150 hover:border-line-strong hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-45"
+                        onClick={() => setDetailPage((page) => Math.max(0, page - 1))}
+                        disabled={detailPage === 0}
+                        data-testid="quality-details-prev"
+                        aria-label="上一页字段明细"
+                      >
+                        <ChevronLeftIcon size={12} />
+                        上一页
+                      </button>
+                      <button
+                        type="button"
+                        className="inline-flex h-7 items-center gap-1 rounded-control border border-line-control bg-surface-1 px-2 text-11 text-text-secondary transition-colors duration-150 hover:border-line-strong hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-45"
+                        onClick={() => setDetailPage((page) => page + 1)}
+                        disabled={detailPage + 1 >= detailPageCount}
+                        data-testid="quality-details-next"
+                        aria-label="下一页字段明细"
+                      >
+                        下一页
+                        <ChevronRightIcon size={12} />
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+
+            <div
+              className="mt-3 flex items-start gap-2 rounded-control border border-line-subtle bg-surface-2 px-3 py-2.5 text-11 leading-4 text-text-muted"
+              data-testid="nation-aggregate-note"
+            >
+              <InfoIcon size={13} className="mt-0.5 shrink-0" />
+              <span>
+                注册字段口径（上方字段总数与状态卡）只统计数据质量注册表中的总体字段行（entity_uid = “*”）。
+                实体 × 字段口径会把每名球员、每家俱乐部、每个国家的逐条字段证据都算作一行，包含逐国家名称映射行；
+                两种口径回答的问题不同，不能并排相加。
+              </span>
+            </div>
+
+            <details
+              className="group mt-3 rounded-control border border-line-subtle bg-surface-2"
+              data-testid="quality-entity-details"
+            >
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2.5 text-12 font-medium text-text-secondary transition-colors duration-150 hover:text-text-primary focus-visible:rounded-control">
+                <span className="flex items-center gap-2">
+                  <ChevronRightIcon
+                    size={12}
+                    className="transition-transform duration-150 group-open:rotate-90"
+                  />
+                  查看实体 × 字段口径（含逐国家映射证据）
+                </span>
+                <Badge variant="subtle">{formatNumber(quality ? quality.verified + quality.unconfirmed + quality.missing + quality.not_applicable : 0)} 行</Badge>
+              </summary>
+              <div className="border-t border-line-subtle p-3">
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  {QUALITY_KEYS.map(({ key, label }) => {
+                    const value = qualityValue(quality, key);
+                    return (
+                      <div
+                        key={key}
+                        className="flex items-center justify-between gap-2 rounded-control border border-line-subtle bg-surface-1 px-2.5 py-2"
+                        data-testid={`quality-entity-${key}`}
+                      >
+                        <span className="text-11 text-text-muted">{label}</span>
+                        <span className="font-mono text-13 font-semibold tabular-nums text-text-primary">
+                          {formatNumber(value)}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div
+                  className="mt-2 flex items-center justify-between text-11 text-text-muted"
+                  data-testid="quality-entity-total"
+                >
+                  <span>实体×字段总行数</span>
+                  <span className="font-mono tabular-nums">
+                    {formatNumber(quality ? quality.verified + quality.unconfirmed + quality.missing + quality.not_applicable : 0)} 行
+                  </span>
+                </div>
+                <p className="mt-2 text-11 leading-4 text-text-muted">
+                  它回答“有多少条具体证据”，而不是“有多少个注册字段”。两种口径不可并排相加。
+                </p>
+                {entityRows.length > 0 ? (
+                  <div className="mt-3 overflow-x-auto rounded-control border border-line-subtle bg-surface-1">
+                    <table className="w-full min-w-[520px] text-left text-11">
+                      <thead className="text-10 text-text-muted">
+                        <tr className="border-b border-line-subtle">
+                          <th scope="col" className="px-3 py-2 font-semibold text-text-secondary">实体</th>
+                          {QUALITY_KEYS.map(({ key, label }) => (
+                            <th key={key} scope="col" className="px-3 py-2 text-right font-semibold text-text-secondary">
+                              {label}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-line-subtle">
+                        {entityRows.map(([entity, counts]) => (
+                          <tr key={entity}>
+                            <td className="px-3 py-2 font-mono text-11 uppercase text-text-secondary">{entity}</td>
+                            {QUALITY_KEYS.map(({ key }) => (
+                              <td key={key} className="px-3 py-2 text-right font-mono tabular-nums text-text-primary">
+                                {formatNumber(counts[key] ?? 0)}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : null}
+              </div>
+            </details>
+          </>
+        ) : (
+          <div className="rounded-control border border-line-subtle bg-surface-2 px-3 py-4 text-12 text-text-secondary">
+            选择一个就绪的导入以查看质量数据。
+          </div>
+        )}
+
+        {summaryError ? (
+          <div className="mt-3">
+            <ErrorPanel title="质量摘要加载失败" message={summaryError} compact testId="summary-error" />
+          </div>
+        ) : null}
+      </section>
+
+      {/* ---------- 4. 导入记录：可选择列表，实验性与普通记录清晰区分 ---------- */}
+      <section
+        className="rounded-panel border border-line-subtle bg-surface-1 p-4"
+        data-testid="import-list-panel"
+        aria-labelledby="import-list-title"
+      >
         <SectionHeader
           title="导入记录"
-          subtitle="切换导入会清空球员库筛选与分页；默认选中最新就绪导入"
+          subtitle="选择任一记录查看概览；切换导入会重置球员库筛选与分页"
           right={
             <Badge variant="subtle" testId="import-list-count">
               {formatNumber(imports.length)} 个导入
@@ -485,9 +894,10 @@ export function SaveImportPage({
             description="导入完成后会在这里看到所有 save_import，包括失败与实验性 build。"
           />
         ) : (
-          <div className="space-y-1.5" data-testid="import-list">
+          <div className="space-y-2" data-testid="import-list" role="group" aria-label="导入记录列表">
             {imports.map((item) => {
               const selected = item.id === activeId;
+              const experimental = item.is_experimental || !item.known_build;
               return (
                 <button
                   key={item.id}
@@ -495,45 +905,58 @@ export function SaveImportPage({
                   onClick={() => onSelect(item.id)}
                   aria-pressed={selected}
                   data-testid={`import-row-${item.id}`}
-                  className={`group flex w-full items-center gap-3 rounded-control border px-3.5 py-3 text-left transition-colors ${
+                  className={`group flex w-full items-start gap-3 rounded-control border px-3.5 py-3 text-left transition-colors duration-150 ${
                     selected
-                      ? 'border-accent/35 bg-accent/[0.04]'
+                      ? 'border-accent/55 bg-accent-subtle'
                       : 'border-line-subtle bg-surface-1 hover:border-line-strong hover:bg-surface-2'
                   }`}
                 >
-                  <div
-                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-control border ${
+                  <span
+                    aria-hidden="true"
+                    className={`mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors duration-150 ${
                       selected
-                        ? 'border-accent/30 bg-accent/[0.06] text-accent'
+                        ? 'border-accent bg-accent text-text-inverse'
+                        : 'border-line-strong bg-surface-1'
+                    }`}
+                  >
+                    {selected ? <CheckIcon size={10} /> : null}
+                  </span>
+                  <span
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-control border ${
+                      selected
+                        ? 'border-accent/30 bg-accent-subtle text-accent'
                         : 'border-line-subtle bg-surface-2 text-text-muted'
                     }`}
                   >
                     <FolderIcon size={16} />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex flex-wrap items-center gap-2">
                       <span className="truncate text-13 font-semibold text-text-primary">
                         {item.file_name}
                       </span>
-                      {statusClassNameForSaveStatus(item.status)}
+                      <SaveStatusBadge status={item.status} />
                       {item.duplicate ? <Badge variant="subtle">重复复用</Badge> : null}
-                      {!item.known_build ? <Badge variant="danger">实验性</Badge> : null}
-                    </div>
-                    <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-10 text-text-muted">
+                      {experimental ? <Badge variant="danger">实验性</Badge> : null}
+                      {selected ? <Badge variant="accent">当前选中</Badge> : null}
+                    </span>
+                    <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-11 tabular-nums text-text-secondary">
                       <span className="font-mono">{item.build ?? 'build 未知'}</span>
                       <span>{formatNumber(item.counts.players)} 球员</span>
                       <span>{formatNumber(item.counts.clubs)} 俱乐部</span>
                       <span>耗时 {formatDuration(item.timings.total_ms)}</span>
                       <span>{formatDate(item.completed_at ?? item.started_at)}</span>
-                      <span className="font-mono text-9">{item.id.slice(0, 8)}</span>
-                    </div>
+                      <span className="font-mono text-10 text-text-muted" title={`导入 ID：${item.id}`}>
+                        #{item.id.slice(0, 8)}
+                      </span>
+                    </span>
                     {item.error_message ? (
-                      <div className="mt-1 line-clamp-2 text-10 text-danger">
+                      <span className="mt-1 line-clamp-2 block text-11 text-danger">
                         {item.error_message}
-                      </div>
+                      </span>
                     ) : null}
-                  </div>
-                  <span className="shrink-0 text-text-muted transition group-hover:translate-x-0.5">
+                  </span>
+                  <span className="mt-1 shrink-0 text-text-muted transition-transform duration-150 group-hover:translate-x-0.5">
                     <ChevronRightIcon size={15} />
                   </span>
                 </button>
@@ -541,53 +964,75 @@ export function SaveImportPage({
             })}
           </div>
         )}
-
-        {entityRows.length > 0 ? (
-          <div className="mt-5 overflow-hidden rounded-control border border-line-subtle">
-            <table className="w-full text-left text-11">
-              <thead className="bg-surface-1 text-10 uppercase tracking-wider text-text-muted">
-                <tr>
-                  <th className="px-3 py-2 font-semibold text-text-secondary">实体</th>
-                  <th className="px-3 py-2 text-right font-semibold text-text-secondary">已验证</th>
-                  <th className="px-3 py-2 text-right font-semibold text-text-secondary">未确认</th>
-                  <th className="px-3 py-2 text-right font-semibold text-text-secondary">缺失</th>
-                  <th className="px-3 py-2 text-right font-semibold text-text-secondary">不适用</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line-subtle">
-                {entityRows.map(([entity, counts]) => (
-                  <tr key={entity} className="text-text-muted">
-                    <td className="px-3 py-2 font-mono text-10 uppercase">{entity}</td>
-                    <td className="px-3 py-2 text-right font-mono text-text-primary">{counts.verified ?? 0}</td>
-                    <td className="px-3 py-2 text-right font-mono text-text-primary">{counts.unconfirmed ?? 0}</td>
-                    <td className="px-3 py-2 text-right font-mono text-text-primary">{counts.missing ?? 0}</td>
-                    <td className="px-3 py-2 text-right font-mono text-text-primary">{counts.not_applicable ?? 0}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : null}
       </section>
 
-      <div className="flex items-center gap-2 px-1 text-10 text-text-muted">
+      <div className="flex items-center gap-2 px-1 pb-1 text-11 text-text-muted">
         <AlertIcon size={12} />
-        本版本不实现存档自动检测或文件监听（v1.1 范围），也不会在后台修改你的存档文件。
+        PitchLens 只读取所选存档的副本；导入、浏览和导出均在本机完成，不会修改或上传原始存档。
       </div>
     </div>
   );
 }
 
-// 存档导入对象的状态徽章（ready / running / failed）—— 与字段四态分开，不重复。
-function statusClassNameForSaveStatus(status: 'ready' | 'running' | 'failed') {
+function OverviewStat({
+  label,
+  value,
+  hint,
+  accent = false,
+}: {
+  label: string;
+  value: string;
+  hint: string;
+  accent?: boolean;
+}) {
+  return (
+    <div className="flex min-h-[94px] flex-col justify-between rounded-control border border-line-subtle bg-surface-2 px-4 py-3">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-11 font-medium text-text-secondary">{label}</span>
+        {accent ? <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" /> : null}
+      </div>
+      <div>
+        <div
+          className={`font-mono text-24 font-semibold leading-7 tracking-tight tabular-nums ${
+            accent ? 'text-accent' : 'text-text-primary'
+          }`}
+        >
+          {value}
+        </div>
+        <div className="mt-1 truncate text-10 text-text-muted" title={hint}>
+          {hint}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 存档导入对象的状态（ready / running / failed）与字段四态分开：
+// 依然用形状、纹理与文字编码，不只依赖颜色。
+function SaveStatusBadge({ status }: { status: ImportStatus }) {
   const meta = {
-    ready: { label: '就绪', tone: 'border-status-verified/35 bg-status-verified/[0.08] text-emerald-400', dot: 'bg-emerald-400' },
-    running: { label: '导入中', tone: 'border-status-unconfirmed/35 bg-status-unconfirmed/[0.08] text-amber-400', dot: 'animate-pulse bg-amber-400' },
-    failed: { label: '失败', tone: 'border-status-missing/35 bg-status-missing/[0.06] text-danger', dot: 'bg-rose-400' },
+    ready: {
+      label: '就绪',
+      tone: 'border-[color-mix(in_srgb,var(--color-status-verified)_40%,transparent)] bg-[var(--color-accent-subtle)] text-[var(--color-status-verified)]',
+      mark: 'bg-current',
+    },
+    running: {
+      label: '导入中',
+      tone: 'border-dashed border-[var(--color-status-unconfirmed)] bg-[repeating-linear-gradient(135deg,color-mix(in_srgb,var(--color-status-unconfirmed)_14%,transparent)_0_4px,transparent_4px_8px)] text-[var(--color-status-unconfirmed)]',
+      mark: 'rounded-full border border-dashed border-current bg-transparent',
+    },
+    failed: {
+      label: '失败',
+      tone: 'border-[var(--color-status-missing)] bg-transparent text-[var(--color-status-missing)]',
+      mark: 'rounded-full border border-current bg-transparent',
+    },
   }[status];
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-control border px-1.5 py-0.5 text-10 font-semibold ${meta.tone}`} data-status={status}>
-      <span className={`h-1 w-1 shrink-0 rounded-full ${meta.dot}`} />
+    <span
+      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-chip border px-1.5 py-0.5 text-10 font-semibold leading-4 ${meta.tone}`}
+      data-status={status}
+    >
+      <span className={`h-1.5 w-1.5 shrink-0 ${meta.mark}`} aria-hidden="true" />
       {meta.label}
     </span>
   );
