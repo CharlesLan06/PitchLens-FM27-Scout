@@ -71,6 +71,7 @@ interface DataQualityView {
   snapshot_status?: FieldStatus;
   counts?: Partial<QualitySummary>;
   nation_name_status?: FieldStatus;
+  field_statuses?: Partial<Record<'age' | 'unique_id' | 'club_name', FieldStatus>>;
 }
 
 function AttributeGroupCard({
@@ -190,6 +191,12 @@ export function PlayerProfilePage({
 
   const dataQuality = (detail?.data_quality ?? {}) as DataQualityView;
   const qualityCounts = dataQuality.counts ?? {};
+  const identityStatus = (
+    key: 'age' | 'unique_id' | 'club_name',
+    value: unknown,
+  ): FieldStatus =>
+    dataQuality.field_statuses?.[key] ??
+    (value === null || value === undefined ? 'missing' : 'unconfirmed');
   const positionEntries = useMemo(() => {
     if (!detail) return [];
     return Object.entries(detail.positions);
@@ -360,20 +367,20 @@ export function PlayerProfilePage({
         <div className="space-y-4">
           <section className="card p-4">
             <SectionHeader title="资料" subtitle="仅显示后端返回的字段" />
-            <FieldRow label="年龄" field={{ value: detail.age, status: detail.age === null ? 'missing' : 'unconfirmed', note: null }} />
+            <FieldRow label="年龄" field={{ value: detail.age, status: identityStatus('age', detail.age), note: null }} />
             <FieldRow label="国籍" field={{ value: detail.nation.label, status: detail.nation.status, note: detail.nation.note }} />
             <FieldRow
               label="俱乐部"
               field={{
                 value: detail.club.name,
-                status: detail.club.name ? 'unconfirmed' : 'missing',
+                status: identityStatus('club_name', detail.club.name),
                 note: detail.club.club_uid ? `club_uid ${detail.club.club_uid}` : null,
               }}
             />
             {detail.unique_id !== null ? (
               <FieldRow
-                label="unique_id"
-                field={{ value: detail.unique_id, status: 'unconfirmed', note: null }}
+                label="Unique ID（球员唯一编号）"
+                field={{ value: detail.unique_id, status: identityStatus('unique_id', detail.unique_id), note: null }}
               />
             ) : null}
           </section>
@@ -441,7 +448,9 @@ export function PlayerProfilePage({
                       <StatusDot status={status} />
                     </div>
                     <div className="mt-0.5 font-mono text-15 text-ink">
-                      {formatNumber(qualityCounts[status] ?? 0)}
+                      {qualityCounts[status] === undefined
+                        ? '—'
+                        : formatNumber(qualityCounts[status])}
                     </div>
                   </div>
                 ),
@@ -502,7 +511,7 @@ export function PlayerProfilePage({
 
           <div className="flex items-center gap-2 px-1 text-10 text-faint">
             <UserIcon size={12} />
-            年龄、俱乐部与 unique_id 仍为 unconfirmed；CA/PA 与 52 项属性在本 build 为 verified。
+            字段状态以每条 field_quality 为准；未返回计数的状态显示为 —，不按 0 处理。
             <button
               type="button"
               className="btn btn-ghost ml-auto h-7 px-2 text-10"

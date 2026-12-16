@@ -38,7 +38,8 @@ def test_quality_rows_filters_entity_uid_in_sql(rpc_app) -> None:
         IMPORT_ID, entity_type="player", entity_uid="*"
     )
     assert {row["entity_uid"] for row in aggregate} == {"*"}
-    assert len(aggregate) == 55  # 52 attributes + CA + PA + positions
+    # 52 attributes + CA + PA + positions + 7 contract fields.
+    assert len(aggregate) == 62
 
 
 def test_aggregate_and_player_quality_do_not_leak(rpc_app) -> None:

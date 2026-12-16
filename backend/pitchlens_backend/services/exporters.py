@@ -22,6 +22,11 @@ BASE_COLUMNS = (
     "ca",
     "pa",
     "quality_status",
+    "contract_end_date",
+    # Financial fields stay in the save's stored unit.  Column names say
+    # "_raw" so a CSV/XLSX consumer cannot mistake them for game currency.
+    "contract_wage_raw",
+    "contract_transfer_value_raw",
 )
 
 
@@ -33,7 +38,16 @@ def export_columns(include_attributes: bool) -> list[str]:
 
 
 def _expand(row: dict[str, Any], include_attributes: bool) -> list[Any]:
-    values: list[Any] = [row.get(name) for name in BASE_COLUMNS]
+    contract = row.get("contract_json") or {}
+    derived = {
+        "contract_end_date": contract.get("expiry"),
+        "contract_wage_raw": contract.get("wage"),
+        "contract_transfer_value_raw": contract.get("value"),
+    }
+    values: list[Any] = [
+        derived.get(name) if derived.get(name) is not None else row.get(name)
+        for name in BASE_COLUMNS
+    ]
     if include_attributes:
         attributes = flatten_attribute_mapping(row.get("attributes_json"))
         values.extend(attributes.get(name) for name in ATTRIBUTE_NAMES)

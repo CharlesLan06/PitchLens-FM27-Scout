@@ -214,18 +214,45 @@ def build_detail(
     contract_fields: dict[str, dict[str, Any]] | None = None
     if contract_json:
         contract_fields = {}
-        for key in (
-            "wage",
-            "value",
-            "start",
-            "end",
-            "squad_status",
-            "kind",
-            "on_loan",
+        for key, quality_key in (
+            ("wage", "contract.wage"),
+            ("value", "contract.value"),
+            ("start", "contract.start"),
+            ("expiry", "contract.end"),
+            ("squad_status", "contract.squad_status"),
+            ("kind", "contract.kind"),
+            ("on_loan", "contract.on_loan"),
         ):
             contract_fields[key] = _field_value(
-                f"contract.{key}", contract_json.get(key), quality, default=_UNCONFIRMED
+                quality_key, contract_json.get(key), quality, default=_UNCONFIRMED
             )
+
+    contract_status = _NOT_APPLICABLE
+    if contract_fields:
+        statuses = {
+            entry["status"]
+            for entry in contract_fields.values()
+            if entry["status"] != _NOT_APPLICABLE.value
+        }
+        if not statuses:
+            contract_status = _NOT_APPLICABLE
+        elif _MISSING.value in statuses:
+            contract_status = _MISSING
+        elif _UNCONFIRMED.value in statuses:
+            contract_status = _UNCONFIRMED
+        else:
+            contract_status = _VERIFIED
+
+    identity_statuses = {
+        key: _field_value(
+            key, value, quality, default=_UNCONFIRMED
+        )["status"]
+        for key, value in (
+            ("age", snapshot.get("age")),
+            ("unique_id", snapshot.get("unique_id")),
+            ("club_name", snapshot.get("club_name")),
+        )
+    }
 
     all_fields: dict[str, dict[str, Any]] = {
         **{f"attributes.{k}": v for k, v in attribute_fields.items()},
@@ -268,13 +295,12 @@ def build_detail(
         "attributes": attribute_fields,
         "ability": ability_fields,
         "contract": contract_fields,
-        "contract_status": (
-            _UNCONFIRMED.value if contract_fields else _NOT_APPLICABLE.value
-        ),
+        "contract_status": contract_status.value,
         "data_quality": {
             "snapshot_status": snapshot.get("quality_status"),
             "counts": counts,
             "nation_name_status": nation_status.value,
+            "field_statuses": identity_statuses,
         },
         "missing_fields": missing,
         "unverified_fields": unverified,

@@ -9,6 +9,7 @@ from pitchlens_backend.schemas.enums import EntityType, FieldStatus
 from pitchlens_backend.services.field_validation import (
     MANUAL_VERIFICATIONS,
     apply_manual_verifications,
+    apply_source_verifications,
     manual_note,
 )
 
@@ -91,3 +92,37 @@ def test_override_list_is_scoped_to_player_ability_fields() -> None:
     }
     assert {item.game for item in MANUAL_VERIFICATIONS} == {"FM27"}
     assert {item.build for item in MANUAL_VERIFICATIONS} == {"27.1.1+2511875"}
+
+
+def test_source_promotion_is_scoped_to_probed_build() -> None:
+    evidence = [
+        _evidence("contract.value"),
+        _evidence("contract.wage"),
+        _evidence("contract.start"),
+    ]
+    result = apply_source_verifications(evidence, game=GAME, build=BUILD)
+    by_field = {item.field_name: item for item in result}
+    assert by_field["contract.value"].status is FieldStatus.VERIFIED
+    assert "Player.transfer_value" in by_field["contract.value"].note
+    assert by_field["contract.wage"].status is FieldStatus.UNCONFIRMED
+    assert by_field["contract.start"].status is FieldStatus.UNCONFIRMED
+
+
+@pytest.mark.parametrize(
+    ("game", "build"), [("FM27", "27.2.0+999999"), ("FM26", BUILD)]
+)
+def test_source_promotion_does_not_leak_to_other_builds(game: str, build: str) -> None:
+    result = apply_source_verifications(
+        [_evidence("contract.value")], game=game, build=build
+    )
+    assert result[0].status is FieldStatus.UNCONFIRMED
+    assert result[0].note == "adapter"
+
+
+def test_source_promotion_never_turns_missing_into_verified() -> None:
+    result = apply_source_verifications(
+        [_evidence("contract.value", status=FieldStatus.MISSING)],
+        game=GAME,
+        build=BUILD,
+    )
+    assert result[0].status is FieldStatus.MISSING

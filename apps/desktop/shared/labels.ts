@@ -222,10 +222,11 @@ export const POSITION_FIELD_LABELS: Record<string, string> = {
 };
 
 export const CONTRACT_LABELS: Record<string, string> = {
-  wage: '周薪',
-  value: '身价',
+  wage: '周薪（存档单位，未转换）',
+  value: '身价（存档单位，未转换）',
   start: '合同开始',
   end: '合同到期',
+  expiry: '合同到期',
   squad_status: '队内地位',
   kind: '合同类型',
   on_loan: '租借',

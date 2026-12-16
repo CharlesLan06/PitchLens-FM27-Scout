@@ -37,6 +37,10 @@ def test_csv_export(rpc_app, tmp_path: Path) -> None:
     assert list(rows[0]) == list(BASE_COLUMNS)
     assert rows[0]["name"] == "Aaron Anchor"
     assert rows[0]["nation_name"] == ""  # missing name stays empty in a file
+    assert rows[0]["contract_end_date"] == "2027-06-30"
+    assert rows[0]["contract_wage_raw"] == "11001"
+    assert rows[0]["contract_transfer_value_raw"] == "510010"
+    assert "contract_wage_raw" in BASE_COLUMNS
 
 
 def test_csv_export_includes_attributes(rpc_app, tmp_path: Path) -> None:

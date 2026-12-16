@@ -346,18 +346,21 @@ class ContractSchema(BaseModel):
     """Contract and transfer-value details.  Every financial field may be null.
 
     FM27 leaves wage/start unconfirmed and stores no value for many players;
-    null means unknown, never zero.
+    null means unknown, never zero.  Monetary integers are exported in the
+    save's stored unit (not converted or presented as game currency).
     """
 
     model_config = ConfigDict(extra="forbid")
 
     wage: int | None = Field(
-        default=None, ge=0, description="Weekly wage in game currency, or null."
+        default=None,
+        ge=0,
+        description="Weekly wage in save-stored units (unconverted), or null.",
     )
     value: int | None = Field(
         default=None,
         ge=0,
-        description="Transfer value in game currency, or null when the save has none.",
+        description="Transfer value in save-stored units (unconverted), or null.",
     )
     start: date | None = Field(default=None, description="Contract start date, or null.")
     expiry: date | None = Field(

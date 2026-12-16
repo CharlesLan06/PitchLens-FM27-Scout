@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import io
 import json
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -77,7 +77,7 @@ def contract_for(uid: int) -> dict[str, Any] | None:
         "wage": 10_000 + uid,
         "value": 500_000 + uid * 10,
         "start": "2024-07-01",
-        "end": "2027-06-30",
+        "expiry": "2027-06-30",
         "squad_status": "First Team",
         "kind": "permanent",
         "on_loan": False,
@@ -180,6 +180,7 @@ def seed_dataset(
             if uid == 1006:  # exercise a genuinely missing attribute
                 attributes["finishing"] = None
             positions = positions_for(position, group)
+            contract = contract_for(uid)
             session.add(
                 SavePlayerSnapshot(
                     save_import_id=IMPORT_ID,
@@ -195,7 +196,12 @@ def seed_dataset(
                     ca=ca,
                     pa=pa,
                     attributes_json=grouped_attribute_mapping(attributes),
-                    contract_json=contract_for(uid),
+                    contract_json=contract,
+                    contract_end_date=(
+                        date.fromisoformat(contract["expiry"])
+                        if contract is not None and contract.get("expiry")
+                        else None
+                    ),
                     quality_status="unconfirmed",
                     pace=attributes.get("pace"),
                     passing=attributes.get("passing"),
@@ -244,6 +250,25 @@ def seed_dataset(
                 note="adapter: players",
             )
         )
+        for field_name, status in (
+            ("contract.end", "verified"),
+            ("contract.squad_status", "verified"),
+            ("contract.kind", "verified"),
+            ("contract.on_loan", "verified"),
+            ("contract.wage", "unconfirmed"),
+            ("contract.value", "unconfirmed"),
+            ("contract.start", "unconfirmed"),
+        ):
+            session.add(
+                FieldQuality(
+                    save_import_id=IMPORT_ID,
+                    entity_type="player",
+                    entity_uid="*",
+                    field_name=field_name,
+                    status=status,
+                    note="fixture evidence",
+                )
+            )
         if named_nations:
             for nation_id, database_id in NATIONS.items():
                 session.add(

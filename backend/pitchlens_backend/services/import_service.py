@@ -64,7 +64,7 @@ from ..schemas.imports import (
 from ..schemas.nation import NationSchema
 from ..schemas.player import PlayerSchema
 from ..utils.memory import MemoryProbe, MemoryStats, elapsed_ms
-from .field_validation import apply_manual_verifications
+from .field_validation import apply_manual_verifications, apply_source_verifications
 from .nation_mapping import nation_name_quality_rows
 from .nation_name_resolver import NationNameResolver, load_default_nation_resolver
 
@@ -627,6 +627,9 @@ class ImportService:
                 if player.contract is not None
                 else None
             ),
+            "contract_end_date": (
+                player.contract.expiry if player.contract is not None else None
+            ),
             "quality_status": _snapshot_quality(player).value,
             **hot,
             "created_at": created_at,
@@ -661,6 +664,11 @@ class ImportService:
         evidence = adapter.aggregate_field_evidence() + adapter.section_evidence()
         if state.version is not None:
             evidence = apply_manual_verifications(
+                evidence,
+                game=state.version.game,
+                build=state.version.build or "",
+            )
+            evidence = apply_source_verifications(
                 evidence,
                 game=state.version.game,
                 build=state.version.build or "",

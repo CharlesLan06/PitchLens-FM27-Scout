@@ -62,6 +62,28 @@ def test_contract_not_applicable_when_absent(rpc_app) -> None:
     assert data["contract_status"] == "not_applicable"
 
 
+def test_contract_end_is_exposed_from_canonical_expiry_with_evidence(rpc_app) -> None:
+    data = _get(rpc_app, 1001)
+    expiry = data["contract"]["expiry"]
+    assert expiry["value"] == "2027-06-30"
+    assert expiry["status"] == "verified"
+    assert "contract.end" not in data["contract"]
+    # Raw stored units are not presented as verified game currency.
+    assert data["contract"]["wage"]["value"] == 11_001
+    assert data["contract"]["wage"]["status"] == "unconfirmed"
+    assert data["contract"]["value"]["status"] == "unconfirmed"
+    # Unknown/unconfirmed financial fields keep the mixed summary unconfirmed.
+    assert data["contract_status"] == "unconfirmed"
+
+
+def test_identity_statuses_are_backend_driven(rpc_app) -> None:
+    data = _get(rpc_app, 1001)
+    statuses = data["data_quality"]["field_statuses"]
+    assert statuses["unique_id"] == "unconfirmed"
+    assert statuses["age"] == "unconfirmed"
+    assert statuses["club_name"] == "unconfirmed"
+
+
 def test_unknown_player_is_not_found(rpc_app) -> None:
     from pitchlens_backend.repositories.errors import RecordNotFoundError
 

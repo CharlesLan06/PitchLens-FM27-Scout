@@ -424,6 +424,7 @@ class PlayerRepository(Repository):
                 _SNAPSHOT.quality_status,
                 _SNAPSHOT.attributes_json,
                 _SNAPSHOT.contract_json,
+                _SNAPSHOT.contract_end_date,
             )
             .select_from(_SNAPSHOT)
             .outerjoin(Nation, _SNAPSHOT.nation_id == Nation.nation_id)

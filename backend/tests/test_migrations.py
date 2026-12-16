@@ -38,13 +38,22 @@ def test_upgrade_builds_schema_and_indexes(tmp_path: Path, monkeypatch):
         }
         assert EXPECTED_TABLES <= tables
         assert connection.execute("select version_num from schema_migrations").fetchone() == (
-            "b7d2e5f9c1a4",
+            "c4e8a1f2d6b0",
         )
 
         preset_columns = {
             row[1] for row in connection.execute("pragma table_info('comparison_presets')")
         }
         assert {"role_profile", "save_import_id"} <= preset_columns
+        snapshot_columns = {
+            row[1] for row in connection.execute("pragma table_info('save_player_snapshots')")
+        }
+        assert "contract_end_date" in snapshot_columns
+        nullable = {
+            row[1]: row[3]
+            for row in connection.execute("pragma table_info('save_player_snapshots')")
+        }
+        assert nullable["contract_end_date"] == 0  # notnull=0 -> nullable
 
         snapshot_indexes = {
             row[1]

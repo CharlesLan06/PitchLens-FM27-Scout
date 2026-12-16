@@ -22,6 +22,21 @@ from ..schemas.enums import EntityType, FieldStatus
 
 REFERENCE = "docs/ca_pa_validation.md"
 
+#: Transfer value is a different fmsave field from the legacy
+#: ``contract.value`` path.  Its registry entry is verified, but we promote the
+#: adapter's evidence only for the exact game/build probed.  Other builds keep
+#: their original unconfirmed status, and no semantics are inferred for wage or
+#: contract start.
+SOURCE_VERIFICATIONS: tuple[tuple[str, str, str, str], ...] = (
+    (
+        "contract.value",
+        "FM27",
+        "27.1.1+2511875",
+        "fmsave field_status(Player.transfer_value)=verified; "
+        "PitchLens source-verified for FM27 27.1.1+2511875; stored unit unchanged",
+    ),
+)
+
 
 @dataclass(frozen=True)
 class ManualVerification:
@@ -96,10 +111,46 @@ def apply_manual_verifications(
     return resolved
 
 
+def apply_source_verifications(
+    evidence: list[FieldEvidence],
+    *,
+    game: str,
+    build: str,
+) -> list[FieldEvidence]:
+    """Promote a source-registry field only for the exact probed build.
+
+    Missing rows and already-verified rows are left as-is.  Unconfirmed
+    financial fields (wage, start) are never promoted here.
+    """
+    promoted = {
+        field: note
+        for field, target_game, target_build, note in SOURCE_VERIFICATIONS
+        if target_game == game and target_build == build
+    }
+    if not promoted:
+        return evidence
+    resolved: list[FieldEvidence] = []
+    for item in evidence:
+        note = promoted.get(item.field_name) if item.entity is EntityType.PLAYER else None
+        if note is not None and item.status is FieldStatus.UNCONFIRMED:
+            resolved.append(
+                replace(
+                    item,
+                    status=FieldStatus.VERIFIED,
+                    note=f"{item.note}; {note}" if item.note else note,
+                )
+            )
+        else:
+            resolved.append(item)
+    return resolved
+
+
 __all__ = [
     "MANUAL_VERIFICATIONS",
+    "SOURCE_VERIFICATIONS",
     "ManualVerification",
     "REFERENCE",
     "apply_manual_verifications",
+    "apply_source_verifications",
     "manual_note",
 ]

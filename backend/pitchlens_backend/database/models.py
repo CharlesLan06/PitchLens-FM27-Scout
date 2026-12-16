@@ -202,6 +202,8 @@ class SavePlayerSnapshot(Base):
         JSON, nullable=False, default=dict
     )
     contract_json: Mapped[dict[str, Any] | None] = mapped_column(JSON)
+    # Nullable typed projection of contract.expiry: missing stays NULL, never 0.
+    contract_end_date: Mapped[date | None] = mapped_column(Date)
     quality_status: Mapped[str] = mapped_column(String(16), nullable=False)
     pace: Mapped[int | None] = mapped_column(Integer)
     passing: Mapped[int | None] = mapped_column(Integer)
