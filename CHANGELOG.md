@@ -40,6 +40,16 @@
 
 ### Changed
 
+- 球员详情“位置”卡片不再重复显示缺失的原始位置评分（`positions.rating.*`）：详情上方
+  的“位置评分”面板已完整展示后端计算的 15 个位置评分，而当前 FM27 存档的原始位置
+  评分只有缺失占位。仅隐藏 `status=missing` 的 `rating.*` 行；有值的原始评分、位置
+  基础字段、数据质量概览与后端 RPC 载荷不变，缺失的 15 项仍计入 `missing` 与缺失
+  字段列表，不删除字段、不补 0。
+- 新增 Playwright mock 回归 `apps/desktop/tests/e2e/profile-position-ratings.spec.ts`：
+  在演示库副本中把一名球员的 15 项原始位置评分置空，断言“位置”卡片只剩 4 个基础字段、
+  上方计算评分仍有 15 项、缺失字段列表仍保留 15 条原始评分；另一用例断言有值的原始
+  评分仍会显示。2026-12-17 复查：`pnpm typecheck`、`pnpm build` 通过，完整
+  Playwright `--project=mock` **41 passed**（36 个既有 + 5 个新增，既有测试未删除）。
 - 球员详情、数据质量概览下钻、关于页与导出增加来源追溯（文字角标 + tooltip +
   证据引用），不新增第五态；数据质量四态计数逻辑与百分比不变，来源分布
   （`verification_sources`）仅作附加信息。导出在原有列之后追加 `unique_id`、
@@ -57,10 +67,11 @@
 
 - 后端新增 `backend/tests/test_field_verification.py`（14 个用例）；前端新增
   `apps/desktop/tests/e2e/verification-provenance.spec.ts`（3 个用例，合成演示台账夹具，
-  非真实证据）。
+  非真实证据）与 `apps/desktop/tests/e2e/profile-position-ratings.spec.ts`（2 个用例，
+  演示库副本夹具）。
 - 2026-12-17 实跑结果：后端 `pytest -q` **178 passed, 3 skipped**（含 4 个性能用例；
   3 个跳过为需要本机真实 27.1.1 存档的可选夹具）；`pnpm typecheck`、`pnpm build` 通过；
-  Playwright `--project=mock` **39 passed**（36 个既有 + 3 个新增，既有测试未删除）。
+  Playwright `--project=mock` **41 passed**（36 个既有 + 5 个新增，既有测试未删除）。
 - 回填验证：在本机用户数据库的副本上运行迁移 `d6a2f7c18e4b`，两个 ready 导入的
   `quality_json` 变为 `verified 297 / unconfirmed 17 / missing 0 / not_applicable 23`；
   27.2.0 台账为 `fmsave_verified 60 / user_override 8 / unconfirmed 17 / not_applicable 1`，
