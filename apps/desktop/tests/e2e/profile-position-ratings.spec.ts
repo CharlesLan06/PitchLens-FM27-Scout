@@ -71,13 +71,20 @@ test.describe('[mock] player profile raw position ratings', () => {
       await expect(positions.getByTestId('position-row-rating.GK')).toHaveCount(0);
       await expect(positions).not.toContainText('评分');
 
-      // Hiding the duplicate rows does not change the four-state accounting:
-      // the 15 missing raw ratings are still reported as missing in data quality
-      // (the seeded demo player also has a missing contract expiry, hence 16).
-      await expect(page.getByText('缺失字段（16）')).toBeVisible();
+      // The duplicate missing-field chips are hidden too. Genuine missing data
+      // (the seeded demo player's contract expiry) is still listed.
+      await expect(page.getByTestId('profile-hidden-rating-note')).toBeVisible();
+      await expect(page.getByTestId('profile-missing-fields')).toContainText('缺失字段（1）');
+      await expect(page.getByTestId('profile-missing-fields')).toContainText('合同到期');
+      await expect(page.getByTestId('profile-missing-fields').locator('span.chip')).toHaveCount(1);
+      await expect(page.getByText('缺失字段（16）')).toHaveCount(0);
       await expect(
         page.locator('main span.chip').filter({ hasText: /^位置评分 / }),
-      ).toHaveCount(15);
+      ).toHaveCount(0);
+
+      // Hiding the duplicate display does not change the backend four-state
+      // accounting: the 15 missing raw ratings still count as missing there.
+      await expect(page.getByTestId('profile-quality-missing')).toHaveText('16');
     } finally {
       await close();
     }
@@ -98,6 +105,10 @@ test.describe('[mock] player profile raw position ratings', () => {
       await expect(positions.locator('[data-testid^="position-row-"]')).toHaveCount(19);
       await expect(positions.getByTestId('position-row-rating.GK')).toBeVisible();
       await expect(positions.getByTestId('position-row-rating.GK')).toContainText('评分 门将');
+      await expect(page.getByTestId('profile-hidden-rating-note')).toHaveCount(0);
+      await expect(page.getByTestId('profile-missing-fields')).toContainText('缺失字段（1）');
+      await expect(page.getByTestId('profile-missing-fields')).toContainText('合同到期');
+      await expect(page.getByTestId('profile-quality-missing')).toHaveText('1');
     } finally {
       await close();
     }

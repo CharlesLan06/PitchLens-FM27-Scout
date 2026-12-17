@@ -242,6 +242,14 @@ export function PlayerProfilePage({
     if (!detail) return [];
     return Object.entries(detail.ability);
   }, [detail]);
+  // 原始位置熟练度评分缺失时，详情已用后端计算的「位置评分」面板呈现对应数据，
+  // 因此缺失字段列表不再重复罗列这些占位；真正的缺失（如合同到期日）仍会列出。
+  // 后端的 missing_fields / 四态计数保持原样，不隐藏原始质量证据。
+  const missingFields = useMemo(
+    () => (detail?.missing_fields ?? []).filter((field) => !field.startsWith('positions.rating.')),
+    [detail],
+  );
+  const hiddenMissingRatingCount = (detail?.missing_fields.length ?? 0) - missingFields.length;
 
   if (loading) {
     return (
@@ -507,7 +515,10 @@ export function PlayerProfilePage({
                       </span>
                       <StatusDot status={status} />
                     </div>
-                    <div className="mt-0.5 font-mono text-15 text-ink">
+                    <div
+                      className="mt-0.5 font-mono text-15 text-ink"
+                      data-testid={`profile-quality-${status}`}
+                    >
                       {qualityCounts[status] === undefined
                         ? '—'
                         : formatNumber(qualityCounts[status])}
@@ -532,13 +543,19 @@ export function PlayerProfilePage({
               </div>
             ) : null}
 
-            {detail.missing_fields.length > 0 ? (
-              <div className="mt-3">
+            {hiddenMissingRatingCount > 0 ? (
+              <p className="mt-3 text-10 leading-4 text-muted" data-testid="profile-hidden-rating-note">
+                原始位置评分已由上方「位置评分」展示，对应的缺失占位不再重复列出。
+              </p>
+            ) : null}
+
+            {missingFields.length > 0 ? (
+              <div className="mt-3" data-testid="profile-missing-fields">
                 <div className="mb-1 flex items-center gap-1.5 text-10 font-semibold uppercase tracking-wider text-danger">
-                  <AlertIcon size={12} /> 缺失字段（{detail.missing_fields.length}）
+                  <AlertIcon size={12} /> 缺失字段（{missingFields.length}）
                 </div>
                 <div className="flex flex-wrap gap-1">
-                  {detail.missing_fields.map((field) => (
+                  {missingFields.map((field) => (
                     <span key={field} className="chip text-9">
                       {humanFieldLabel(field)}
                     </span>
