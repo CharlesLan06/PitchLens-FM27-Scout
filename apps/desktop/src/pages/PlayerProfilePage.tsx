@@ -226,7 +226,12 @@ export function PlayerProfilePage({
     };
   const positionEntries = useMemo(() => {
     if (!detail) return [];
-    return Object.entries(detail.positions);
+    // 上方的「位置评分」面板已给出后端计算的位置评分。当前 FM27 存档不发布原始
+    // 位置熟练度评分，这些 rating.* 字段只有缺失占位，不再在「位置」卡片里
+    // 重复罗列；有值的原始评分、位置基础字段与数据质量统计保持不变。
+    return Object.entries(detail.positions).filter(
+      ([key, field]) => !(key.startsWith('rating.') && field.status === 'missing'),
+    );
   }, [detail]);
   const contractEntries = useMemo(() => {
     if (!detail?.contract) return [];
@@ -438,10 +443,10 @@ export function PlayerProfilePage({
 
           <PositionScoresPanel scores={detail.position_scores} playerName={detail.name ?? null} />
 
-          <section className="card p-4">
+          <section className="card p-4" data-testid="profile-positions">
             <SectionHeader
               title="位置"
-              subtitle={`${positionEntries.length} 个返回字段`}
+              subtitle={`${positionEntries.length} 个位置字段`}
               right={<StatusBadge status={detail.positions.primary_position?.status ?? 'missing'} compact />}
             />
             {positionEntries.length === 0 ? (
@@ -454,7 +459,9 @@ export function PlayerProfilePage({
                     (key.startsWith('rating.')
                       ? `评分 ${positionLabel(key.slice('rating.'.length))}`
                       : key);
-                  return <FieldRow key={key} label={label} field={field} />;
+                  return (
+                    <FieldRow key={key} label={label} field={field} testId={`position-row-${key}`} />
+                  );
                 })}
               </div>
             )}
