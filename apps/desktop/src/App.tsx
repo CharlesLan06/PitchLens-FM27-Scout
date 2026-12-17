@@ -677,6 +677,21 @@ function SettingsPage({
                   value="contextIsolation + nodeIntegration + sandbox 均启用；Renderer 仅通过 preload IPC 白名单访问后端"
                   testId="about-isolation"
                 />
+                <SettingsRow
+                  label="验证来源"
+                  value="verified 字段的来源：fmsave_verified（fmsave 注册表已验证）、manual_spotcheck（人工对拍已验证）、inherited_build（继承自已验证 build）、user_override（用户指定验证，未人工对拍）。来源不新增第五态。"
+                  testId="about-verification-sources"
+                />
+                <SettingsRow
+                  label="跨 build 继承"
+                  value="人工对拍或 fmsave 已验证的字段按 build 留存锚点；后续 build 字段签名（解析路径、值类型、单位、适配层版本、字段映射标识）一致才继承 verified，签名变化退回 unconfirmed 并提示“字段签名变化，需重新对拍”，缺字段为 missing，不适用为 N/A。user_override 仅对当次指定 build 生效，不参与后续继承。"
+                  testId="about-verification-inheritance"
+                />
+                <SettingsRow
+                  label="27.2.0 字段说明"
+                  value="build 27.2.0+2531741 的 CA、PA、年龄、俱乐部、Unique ID、周薪、身价、合同开始日期为 user_override（用户指定验证，未人工对拍）；其余字段维持原有状态。"
+                  testId="about-verification-2720"
+                />
               </div>
             </section>
           )}

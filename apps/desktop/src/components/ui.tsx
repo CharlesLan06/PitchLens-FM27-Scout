@@ -8,8 +8,16 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import type { FieldStatus, FieldValue as FieldValueType } from '@shared/types';
-import { STATUS_META } from '@shared/labels';
+import type {
+  FieldProvenance,
+  FieldStatus,
+  FieldValue as FieldValueType,
+} from '@shared/types';
+import {
+  STATUS_META,
+  VERIFICATION_SOURCE_SHORT,
+  provenanceText,
+} from '@shared/labels';
 import { sanitizeErrorMessage } from '../lib/errors';
 import {
   AlertIcon,
@@ -165,6 +173,38 @@ export function FieldValue({
     <span className={`inline-flex items-center gap-2 ${className}`} data-status={field.status}>
       <span>{text}</span>
       {field.status !== 'verified' ? <StatusDot status={field.status} /> : null}
+    </span>
+  );
+}
+
+/**
+ * Text + symbol tag explaining where a verified field's evidence comes from.
+ * It never replaces the four-state StatusBadge and is never colour-only.
+ */
+export function VerificationTag({
+  field,
+  className = '',
+}: {
+  field: FieldProvenance & { status: FieldStatus };
+  className?: string;
+}) {
+  const source = field.verification_source;
+  if (field.status !== 'verified' || !source) return null;
+  const text = provenanceText(field);
+  const short = VERIFICATION_SOURCE_SHORT[source] ?? field.verification_label ?? source;
+  return (
+    <span
+      className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-chip border border-line-subtle bg-surface-1 px-1.5 py-0.5 text-10 leading-4 text-text-secondary ${className}`}
+      title={text}
+      data-testid="verification-source"
+      data-source={source}
+      data-inherited-from={field.inherited_from_build ?? undefined}
+    >
+      <span aria-hidden="true" className="text-text-muted">◇</span>
+      {short}
+      {source === 'inherited_build' && field.inherited_from_build
+        ? ` · ${field.inherited_from_build}`
+        : ''}
     </span>
   );
 }

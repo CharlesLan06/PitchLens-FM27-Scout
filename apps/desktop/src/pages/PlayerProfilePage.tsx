@@ -11,10 +11,12 @@ import {
   CONTRACT_LABELS,
   POSITION_FIELD_LABELS,
   STATUS_META,
+  VERIFICATION_SOURCE_SHORT,
   attributeLabel,
   formatNumber,
   positionGroupLabel,
   positionLabel,
+  provenanceText,
 } from '@shared/labels';
 import { api, errorMessage } from '../lib/api';
 import {
@@ -33,6 +35,7 @@ import {
   SectionHeader,
   StatusBadge,
   StatusDot,
+  VerificationTag,
   formatFieldDisplay,
 } from '../components/ui';
 import { PositionScoresPanel } from '../components/comparison/PositionScoresPanel';
@@ -73,6 +76,7 @@ interface DataQualityView {
   counts?: Partial<QualitySummary>;
   nation_name_status?: FieldStatus;
   field_statuses?: Partial<Record<'age' | 'unique_id' | 'club_name', FieldStatus>>;
+  identity_fields?: Partial<Record<'age' | 'unique_id' | 'club_name', FieldValueType>>;
 }
 
 function AttributeGroupCard({
@@ -100,16 +104,25 @@ function AttributeGroupCard({
         {fields.map((name) => {
           const field = detail.attributes[name];
           if (!field) return null;
+          const sourceText = provenanceText(field);
+          const showTag =
+            field.verification_source === 'user_override' ||
+            field.verification_source === 'inherited_build';
           return (
             <div
               key={name}
               className="flex items-center justify-between gap-2 border-b border-line-soft/60 py-[7px] last:border-0"
               data-testid={`attr-row-${name}`}
               data-status={field.status}
-              title={field.note ?? STATUS_META[field.status].description}
+              title={
+                [field.note ?? STATUS_META[field.status].description, sourceText]
+                  .filter(Boolean)
+                  .join('\n')
+              }
             >
               <span className="truncate text-11 text-muted">{attributeLabel(name)}</span>
-              <span className="flex shrink-0 items-center gap-1.5">
+              <span className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
+                {showTag ? <VerificationTag field={field} /> : null}
                 <span
                   className={`min-w-6 text-right font-mono text-12 ${
                     field.status === 'missing' || field.status === 'not_applicable'
@@ -141,14 +154,17 @@ function FieldRow({
   testId?: string;
 }) {
   if (!field) return null;
+  const sourceText = provenanceText(field);
   return (
     <div
       className="flex items-center justify-between gap-3 border-b border-line-soft/60 py-2 last:border-0"
       data-testid={testId}
       data-status={field.status}
+      title={[field.note, sourceText].filter(Boolean).join('\n') || undefined}
     >
       <span className="text-11 text-muted">{label}</span>
-      <span className="flex items-center gap-1.5">
+      <span className="flex flex-wrap items-center justify-end gap-1.5">
+        <VerificationTag field={field} />
         <span className="font-mono text-12 text-ink">{fieldText(field)}</span>
         <StatusBadge status={field.status} note={field.note} compact />
       </span>
@@ -192,12 +208,22 @@ export function PlayerProfilePage({
 
   const dataQuality = (detail?.data_quality ?? {}) as DataQualityView;
   const qualityCounts = dataQuality.counts ?? {};
+  const identityFields = dataQuality.identity_fields ?? {};
   const identityStatus = (
     key: 'age' | 'unique_id' | 'club_name',
     value: unknown,
   ): FieldStatus =>
     dataQuality.field_statuses?.[key] ??
     (value === null || value === undefined ? 'missing' : 'unconfirmed');
+  const identityField = (
+    key: 'age' | 'unique_id' | 'club_name',
+    value: unknown,
+  ): FieldValueType =>
+    identityFields[key] ?? {
+      value: value as FieldValueType['value'],
+      status: identityStatus(key, value),
+      note: null,
+    };
   const positionEntries = useMemo(() => {
     if (!detail) return [];
     return Object.entries(detail.positions);
@@ -320,7 +346,10 @@ export function PlayerProfilePage({
                     {fieldText(field)}
                   </div>
                   <div className="mt-1">
-                    <StatusBadge status={field.status} note={field.note} compact />
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <StatusBadge status={field.status} note={field.note} compact />
+                      <VerificationTag field={field} />
+                    </div>
                   </div>
                 </div>
               );
@@ -344,10 +373,22 @@ export function PlayerProfilePage({
             <div>
               <h2 className="text-15 font-semibold text-ink">属性</h2>
               <p className="text-11 text-muted">
-                5 组共 {Object.keys(detail.attributes).length} 项 · 每项独立三态徽章
+                5 组共 {Object.keys(detail.attributes).length} 项 · 每项独立四态徽章
               </p>
             </div>
-            <span className="chip">CA/PA build 27.1.1+2511875 已对拍</span>
+            <span
+              className="chip"
+              data-testid="ca-pa-source"
+              title={
+                [caField ? provenanceText(caField) : undefined, paField ? provenanceText(paField) : undefined]
+                  .filter(Boolean)
+                  .join('\n') || undefined
+              }
+            >
+              {caField?.verification_source
+                ? `CA/PA 来源：${VERIFICATION_SOURCE_SHORT[caField.verification_source] ?? caField.verification_label ?? caField.verification_source}`
+                : 'CA/PA build 27.1.1+2511875 已对拍'}
+            </span>
           </div>
 
           <div className="grid grid-cols-1 gap-4 2xl:grid-cols-2">
@@ -368,20 +409,29 @@ export function PlayerProfilePage({
         <div className="space-y-4">
           <section className="card p-4">
             <SectionHeader title="资料" subtitle="仅显示后端返回的字段" />
-            <FieldRow label="年龄" field={{ value: detail.age, status: identityStatus('age', detail.age), note: null }} />
+            <FieldRow label="年龄" field={identityField('age', detail.age)} testId="identity-age" />
             <FieldRow label="国籍" field={{ value: detail.nation.label, status: detail.nation.status, note: detail.nation.note }} />
-            <FieldRow
-              label="俱乐部"
-              field={{
-                value: detail.club.name,
-                status: identityStatus('club_name', detail.club.name),
-                note: detail.club.club_uid ? `club_uid ${detail.club.club_uid}` : null,
-              }}
-            />
+            {(() => {
+              const clubField = identityField('club_name', detail.club.name);
+              const clubNote = [
+                clubField.note,
+                detail.club.club_uid ? `club_uid ${detail.club.club_uid}` : null,
+              ]
+                .filter(Boolean)
+                .join('；');
+              return (
+                <FieldRow
+                  label="俱乐部"
+                  field={{ ...clubField, note: clubNote || null }}
+                  testId="identity-club_name"
+                />
+              );
+            })()}
             {detail.unique_id !== null ? (
               <FieldRow
                 label="Unique ID（球员唯一编号）"
-                field={{ value: detail.unique_id, status: identityStatus('unique_id', detail.unique_id), note: null }}
+                field={identityField('unique_id', detail.unique_id)}
+                testId="identity-unique_id"
               />
             ) : null}
           </section>
@@ -515,6 +565,7 @@ export function PlayerProfilePage({
           <div className="flex items-center gap-2 px-1 text-10 text-faint">
             <UserIcon size={12} />
             字段状态以每条 field_quality 为准；未返回计数的状态显示为 —，不按 0 处理。
+            来源标签只说明已验证字段的证据出处，不改变四态徽章与计数。
             <button
               type="button"
               className="btn btn-ghost ml-auto h-7 px-2 text-10"

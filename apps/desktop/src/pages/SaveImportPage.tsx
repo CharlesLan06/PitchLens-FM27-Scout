@@ -8,6 +8,7 @@ import type {
   QualityFieldsResult,
   QualitySummary,
   SaveImport,
+  VerificationSource,
 } from '@shared/types';
 import {
   formatBytes,
@@ -15,6 +16,8 @@ import {
   formatDecimal,
   formatDuration,
   formatNumber,
+  VERIFICATION_SOURCE_LABELS,
+  provenanceText,
 } from '@shared/labels';
 import { api, ApiError, errorMessage } from '../lib/api';
 import {
@@ -78,6 +81,13 @@ const QUALITY_KEYS: Array<{ key: FieldStatus; label: string }> = [
 ];
 
 const DETAIL_PAGE_SIZE = 8;
+
+const VERIFICATION_SOURCES: VerificationSource[] = [
+  'fmsave_verified',
+  'manual_spotcheck',
+  'inherited_build',
+  'user_override',
+];
 
 const ENTITY_LABELS: Record<string, string> = {
   player: '球员',
@@ -699,6 +709,58 @@ export function SaveImportPage({
               })}
             </div>
 
+            {activeSummary &&
+            Object.keys(activeSummary.verification_sources ?? {}).length > 0 ? (
+              <div
+                className="mt-3 rounded-control border border-line-subtle bg-surface-2 px-3 py-2.5"
+                data-testid="quality-source-distribution"
+              >
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <span className="text-11 font-semibold text-text-primary">来源分布（附加信息）</span>
+                  <span className="text-10 text-text-muted">
+                    只统计已验证字段行的证据来源，不改变上方四态计数
+                  </span>
+                </div>
+                <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-11 text-text-secondary">
+                  {VERIFICATION_SOURCES.map((source) => (
+                    <span
+                      key={source}
+                      className="inline-flex items-center gap-1.5"
+                      data-testid={`quality-source-${source}`}
+                    >
+                      <span aria-hidden="true" className="text-text-muted">◇</span>
+                      {activeSummary.verification_source_labels?.[source] ??
+                        VERIFICATION_SOURCE_LABELS[source]}
+                      <span className="font-mono tabular-nums text-text-primary">
+                        {formatNumber(activeSummary.verification_sources?.[source] ?? 0)}
+                      </span>
+                    </span>
+                  ))}
+                </div>
+                <p className="mt-1.5 text-10 leading-4 text-text-muted">
+                  user_override 表示用户明确指定验证、未人工对拍，不冒充 manual_spotcheck，也不作为后续 build 的继承锚点。
+                </p>
+              </div>
+            ) : null}
+
+            {activeSummary && (activeSummary.signature_changed_fields?.length ?? 0) > 0 ? (
+              <div
+                className="mt-3 rounded-control border border-warning/30 bg-warning/[0.04] px-3 py-2.5 text-11 leading-4 text-warning"
+                data-testid="quality-signature-changed"
+                role="status"
+              >
+                <div className="font-semibold">字段签名变化，需重新对拍</div>
+                <ul className="mt-1 space-y-0.5">
+                  {activeSummary.signature_changed_fields?.map((item) => (
+                    <li key={item.field_key} className="font-mono text-10">
+                      {item.field_key}
+                      {item.note ? ` — ${item.note}` : ''}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+
             {detailStatus ? (
               <div
                 id="quality-field-details"
@@ -787,6 +849,38 @@ export function SaveImportPage({
                               <StatusBadge status={field.status} />
                             </td>
                             <td className="break-words px-3 py-2 text-11 leading-4 text-text-secondary">
+                              {field.verification_source ? (
+                                <div className="mb-1" title={provenanceText(field)}>
+                                  <span
+                                    className="chip"
+                                    data-testid="quality-field-source"
+                                    data-source={field.verification_source}
+                                    title={provenanceText(field)}
+                                  >
+                                    <span aria-hidden="true">◇</span>
+                                    {field.verification_label ??
+                                      VERIFICATION_SOURCE_LABELS[field.verification_source] ??
+                                      field.verification_source}
+                                  </span>
+                                  {field.verification_source === 'inherited_build' &&
+                                  field.inherited_from_build ? (
+                                    <span
+                                      className="ml-1 text-10 text-text-muted"
+                                      data-testid="quality-field-inherited"
+                                    >
+                                      继承自 build {field.inherited_from_build}
+                                    </span>
+                                  ) : null}
+                                  {field.evidence_ref ? (
+                                    <div
+                                      className="mt-0.5 break-all text-10 text-text-muted"
+                                      data-testid="quality-field-evidence"
+                                    >
+                                      证据：{field.evidence_ref}
+                                    </div>
+                                  ) : null}
+                                </div>
+                              ) : null}
                               {field.note ?? '—'}
                             </td>
                           </tr>

@@ -39,7 +39,25 @@ export const POSITION_GROUPS: PositionGroup[] = [
   'unknown',
 ];
 
-export interface FieldValue<T = unknown> {
+/** Where a `verified` field's evidence comes from. Never a fifth status. */
+export type VerificationSource =
+  | 'fmsave_verified'
+  | 'manual_spotcheck'
+  | 'inherited_build'
+  | 'user_override';
+
+/**
+ * Optional provenance attached to a verified field (or quality row). It is
+ * additive information: `status` stays one of the four FieldStatus values.
+ */
+export interface FieldProvenance {
+  verification_source?: VerificationSource | null;
+  verification_label?: string | null;
+  evidence_ref?: string | null;
+  inherited_from_build?: string | null;
+}
+
+export interface FieldValue<T = unknown> extends FieldProvenance {
   value: T | null;
   status: FieldStatus;
   note: string | null;
@@ -84,11 +102,18 @@ export interface QualitySummary {
   not_applicable: number;
 }
 
-export interface QualityFieldRow {
+export interface QualityFieldRow extends FieldProvenance {
   entity_type: 'player' | 'club' | 'nation' | 'section';
   field_name: string;
   status: FieldStatus;
   note: string | null;
+  field_signature?: string | null;
+}
+
+export interface SignatureChangedField {
+  field_key: string;
+  note: string | null;
+  evidence_ref: string | null;
 }
 
 export interface QualityFieldsParams {
@@ -173,6 +198,10 @@ export interface DatasetSummary {
   counts: ImportCounts;
   quality: QualitySummary;
   quality_field_registry: QualitySummary;
+  /** Additional provenance distribution for verified registry rows. */
+  verification_sources?: Partial<Record<VerificationSource, number>>;
+  verification_source_labels?: Partial<Record<VerificationSource, string>>;
+  signature_changed_fields?: SignatureChangedField[];
   snapshot_quality: Record<string, number>;
   field_quality_by_entity: Record<string, Record<string, number>>;
   age: { min: number | null; avg: number | null; max: number | null };

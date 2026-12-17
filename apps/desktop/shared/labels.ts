@@ -1,4 +1,4 @@
-import type { FieldStatus, PositionGroup } from './types';
+import type { FieldProvenance, FieldStatus, PositionGroup, VerificationSource } from './types';
 
 export interface AttributeGroupDefinition {
   id: string;
@@ -185,7 +185,8 @@ export const STATUS_META: Record<
   verified: {
     label: '已验证',
     short: '已验证',
-    description: '该字段已通过真实存档 / fmsave 对拍验证。',
+    description:
+      '该字段已验证：来源可能是 fmsave 注册表验证、人工对拍、继承自已验证 build，或用户指定验证（未人工对拍）；具体来源见字段旁标签与说明。',
     tone: 'verified',
   },
   unconfirmed: {
@@ -207,6 +208,52 @@ export const STATUS_META: Record<
     tone: 'not-applicable',
   },
 };
+
+/**
+ * Provenance shown next to a verified field. These are source descriptions,
+ * not extra verification states: the badge itself stays one of the four.
+ */
+export const VERIFICATION_SOURCE_LABELS: Record<VerificationSource, string> = {
+  fmsave_verified: 'fmsave 注册表已验证',
+  manual_spotcheck: '人工对拍已验证',
+  inherited_build: '继承自已验证 build',
+  user_override: '用户指定验证，未人工对拍',
+};
+
+/** Short corner-label wording for source badges/tooltips. */
+export const VERIFICATION_SOURCE_SHORT: Record<VerificationSource, string> = {
+  fmsave_verified: 'fmsave 已验证',
+  manual_spotcheck: '人工对拍',
+  inherited_build: '继承自已验证 build',
+  user_override: '用户指定，未对拍',
+};
+
+export function verificationSourceLabel(
+  source: VerificationSource | null | undefined,
+): string | undefined {
+  return source ? VERIFICATION_SOURCE_LABELS[source] : undefined;
+}
+
+/**
+ * Human-readable provenance line for hover/details. Returns undefined for
+ * anything that is not a verified field carrying a source.
+ */
+export function provenanceText(field: FieldProvenance & { status: FieldStatus }): string | undefined {
+  if (field.status !== 'verified' || !field.verification_source) return undefined;
+  const label =
+    VERIFICATION_SOURCE_LABELS[field.verification_source] ??
+    field.verification_label ??
+    field.verification_source;
+  const parts = [label];
+  if (field.verification_source === 'inherited_build' && field.inherited_from_build) {
+    parts.push(`继承自 build ${field.inherited_from_build}`);
+  }
+  if (field.verification_source === 'user_override') {
+    parts.push('用户明确指定，无需人工对拍');
+  }
+  if (field.evidence_ref) parts.push(`证据：${field.evidence_ref}`);
+  return parts.join(' · ');
+}
 
 export const ABILITY_LABELS: Record<string, string> = {
   current: '当前能力 (CA)',
