@@ -64,7 +64,12 @@ from ..schemas.imports import (
 from ..schemas.nation import NationSchema
 from ..schemas.player import PlayerSchema
 from ..utils.memory import MemoryProbe, MemoryStats, elapsed_ms
-from .field_validation import apply_manual_verifications, apply_source_verifications
+from .field_verification import (
+    VerificationLedgerRow,
+    ensure_baseline_anchors,
+    resolve_field_verifications,
+    write_import_verifications,
+)
 from .nation_mapping import nation_name_quality_rows
 from .nation_name_resolver import NationNameResolver, load_default_nation_resolver
 
@@ -662,16 +667,19 @@ class ImportService:
     ) -> tuple[int, QualitySummarySchema]:
         adapter = self._require_adapter(state)
         evidence = adapter.aggregate_field_evidence() + adapter.section_evidence()
+        ledger: list[VerificationLedgerRow] = []
         if state.version is not None:
-            evidence = apply_manual_verifications(
+            # Build anchors (existing manual / fmsave evidence) are seeded
+            # idempotently; per-field statuses then come from the resolver,
+            # which applies exact-build evidence, user overrides and
+            # cross-build inheritance in that order.
+            anchors = ensure_baseline_anchors(session)
+            evidence, ledger = resolve_field_verifications(
                 evidence,
                 game=state.version.game,
                 build=state.version.build or "",
-            )
-            evidence = apply_source_verifications(
-                evidence,
-                game=state.version.game,
-                build=state.version.build or "",
+                build_number=state.version.build_number or 0,
+                anchors=anchors,
             )
         rows: list[dict[str, Any]] = []
         counts: Counter[str] = Counter()
@@ -707,6 +715,19 @@ class ImportService:
                 )
         if rows:
             session.execute(insert(FieldQuality), rows)
+        if state.version is not None and ledger:
+            if self._nation_names is not None:
+                # nation.name is replaced by external-map evidence rows below
+                # and is not part of the registry ledger for this import.
+                ledger = [row for row in ledger if row.field_key != "nation.name"]
+            write_import_verifications(
+                session,
+                save_import_id=state.import_id,
+                game=state.version.game,
+                build=state.version.build or "",
+                build_number=state.version.build_number or 0,
+                rows=ledger,
+            )
         quality = QualitySummarySchema(
             verified=counts.get(FieldStatus.VERIFIED.value, 0),
             unconfirmed=counts.get(FieldStatus.UNCONFIRMED.value, 0),

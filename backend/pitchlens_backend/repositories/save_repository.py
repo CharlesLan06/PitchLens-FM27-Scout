@@ -7,10 +7,12 @@ from pathlib import Path
 from typing import Any
 
 from sqlalchemy import delete, func, select
+from sqlalchemy import and_
 
 from ..database.models import (
     Club,
     FieldQuality,
+    FieldVerification,
     Nation,
     Player,
     SaveImport,
@@ -25,6 +27,7 @@ from ..services.import_service import (
     ProgressCallback,
 )
 from ..services.nation_name_resolver import NationNameResolver
+from ..services.field_verification import SIGNATURE_CHANGED_HINT, source_label
 from .base import Repository
 from .errors import ConflictError, RecordNotFoundError
 
@@ -249,6 +252,36 @@ class SaveRepository(Repository):
                 .group_by(FieldQuality.status)
             ):
                 registry_quality[str(status)] = int(count)
+            # Provenance is additional information: it never changes the
+            # four-state counts above.  Source distribution covers verified
+            # registry rows that carry a verification ledger entry.
+            verification_sources: dict[str, int] = {}
+            for source, count in session.execute(
+                select(FieldVerification.verification_source, func.count())
+                .where(
+                    FieldVerification.save_import_id == import_id,
+                    FieldVerification.verification_state == "verified",
+                    FieldVerification.verification_source.is_not(None),
+                )
+                .group_by(FieldVerification.verification_source)
+            ):
+                verification_sources[str(source)] = int(count)
+            signature_changed_fields = [
+                {
+                    "field_key": row.field_key,
+                    "note": row.note,
+                    "evidence_ref": row.evidence_ref,
+                }
+                for row in session.scalars(
+                    select(FieldVerification)
+                    .where(
+                        FieldVerification.save_import_id == import_id,
+                        FieldVerification.verification_state == "unconfirmed",
+                        FieldVerification.note.contains(SIGNATURE_CHANGED_HINT),
+                    )
+                    .order_by(FieldVerification.field_key)
+                ).all()
+            ]
             age_min, age_avg, age_max = session.execute(
                 select(
                     func.min(SavePlayerSnapshot.age),
@@ -275,6 +308,11 @@ class SaveRepository(Repository):
             "counts": summary.counts.model_dump(mode="json"),
             "quality": summary.quality.model_dump(mode="json"),
             "quality_field_registry": registry_quality,
+            "verification_sources": verification_sources,
+            "verification_source_labels": {
+                source: source_label(source) for source in verification_sources
+            },
+            "signature_changed_fields": signature_changed_fields,
             "snapshot_quality": snapshot_quality,
             "field_quality_by_entity": field_quality,
             "age": {
@@ -324,8 +362,14 @@ class SaveRepository(Repository):
                 )
                 or 0
             )
-            rows = session.scalars(
-                select(FieldQuality)
+            ledger = and_(
+                FieldVerification.save_import_id == FieldQuality.save_import_id,
+                FieldVerification.field_key
+                == (FieldQuality.entity_type + "." + FieldQuality.field_name),
+            )
+            rows = session.execute(
+                select(FieldQuality, FieldVerification)
+                .outerjoin(FieldVerification, ledger)
                 .where(*conditions)
                 .order_by(
                     FieldQuality.entity_type,
@@ -344,12 +388,27 @@ class SaveRepository(Repository):
             "offset": offset,
             "items": [
                 {
-                    "entity_type": row.entity_type,
-                    "field_name": row.field_name,
-                    "status": row.status,
-                    "note": row.note,
+                    "entity_type": quality.entity_type,
+                    "field_name": quality.field_name,
+                    "status": quality.status,
+                    "note": quality.note,
+                    "verification_source": (
+                        verification.verification_source if verification else None
+                    ),
+                    "verification_label": source_label(
+                        verification.verification_source if verification else None
+                    ),
+                    "evidence_ref": (
+                        verification.evidence_ref if verification else None
+                    ),
+                    "inherited_from_build": (
+                        verification.inherited_from_build if verification else None
+                    ),
+                    "field_signature": (
+                        verification.field_signature if verification else None
+                    ),
                 }
-                for row in rows
+                for quality, verification in rows
             ],
         }
 

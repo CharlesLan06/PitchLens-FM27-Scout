@@ -16,6 +16,7 @@ from ..schemas.player import (
 )
 from ..parser.mapping import NOT_APPLICABLE_FIELDS
 from ..engines.position_scoring import score_positions
+from .field_verification import source_label
 
 QualityMap = dict[str, tuple[str, str | None]]
 
@@ -144,6 +145,29 @@ def _field_value(
     return {"value": value, "status": status.value, "note": note}
 
 
+def apply_provenance(
+    entry: dict[str, Any], field_key: str, provenance: dict[str, dict[str, Any]] | None
+) -> dict[str, Any]:
+    """Attach verification provenance to a verified field entry.
+
+    Only ``verified`` entries carry a source; missing / unconfirmed / N/A keep
+    their four-state semantics and never gain a source label.
+    """
+    if not provenance or entry.get("status") != _VERIFIED.value:
+        return entry
+    info = provenance.get(field_key)
+    if not info:
+        return entry
+    source = info.get("verification_source")
+    if not source:
+        return entry
+    entry["verification_source"] = source
+    entry["verification_label"] = source_label(str(source))
+    entry["evidence_ref"] = info.get("evidence_ref")
+    entry["inherited_from_build"] = info.get("inherited_from_build")
+    return entry
+
+
 def attribute_quality(
     attributes: dict[str, Any],
     quality: QualityMap,
@@ -167,6 +191,7 @@ def build_detail(
     aggregate_quality: QualityMap,
     player_quality: QualityMap,
     nation_quality: QualityMap,
+    provenance: dict[str, dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Build a ``player.get`` payload with an explicit status per field."""
     quality: QualityMap = {**aggregate_quality, **player_quality}
@@ -179,6 +204,7 @@ def build_detail(
         attribute_fields[name] = _field_value(
             f"attributes.{name}", attributes.get(name), quality, default=_VERIFIED
         )
+        apply_provenance(attribute_fields[name], f"player.attributes.{name}", provenance)
     attribute_values, attribute_statuses = attribute_quality(attributes, quality)
     position_scores = score_positions(attribute_values, attribute_statuses)
 
@@ -193,6 +219,8 @@ def build_detail(
             "ability.potential_range_code", None, quality, default=_NOT_APPLICABLE
         ),
     }
+    for name in ("current", "potential", "potential_range_code"):
+        apply_provenance(ability_fields[name], f"player.ability.{name}", provenance)
 
     position_fields: dict[str, dict[str, Any]] = {
         "primary_position": _field_value(
@@ -213,6 +241,8 @@ def build_detail(
         position_fields[f"rating.{code}"] = _field_value(
             "positions", ratings.get(code), quality, default=_VERIFIED
         )
+    for entry in position_fields.values():
+        apply_provenance(entry, "player.positions", provenance)
 
     contract_fields: dict[str, dict[str, Any]] | None = None
     if contract_json:
@@ -228,6 +258,9 @@ def build_detail(
         ):
             contract_fields[key] = _field_value(
                 quality_key, contract_json.get(key), quality, default=_UNCONFIRMED
+            )
+            apply_provenance(
+                contract_fields[key], f"player.{quality_key}", provenance
             )
 
     contract_status = _NOT_APPLICABLE
@@ -246,16 +279,19 @@ def build_detail(
         else:
             contract_status = _VERIFIED
 
-    identity_statuses = {
-        key: _field_value(
-            key, value, quality, default=_UNCONFIRMED
-        )["status"]
+    identity_fields = {
+        key: apply_provenance(
+            _field_value(key, value, quality, default=_UNCONFIRMED),
+            f"player.{key}",
+            provenance,
+        )
         for key, value in (
             ("age", snapshot.get("age")),
             ("unique_id", snapshot.get("unique_id")),
             ("club_name", snapshot.get("club_name")),
         )
     }
+    identity_statuses = {key: entry["status"] for key, entry in identity_fields.items()}
 
     all_fields: dict[str, dict[str, Any]] = {
         **{f"attributes.{k}": v for k, v in attribute_fields.items()},
@@ -305,6 +341,7 @@ def build_detail(
             "counts": counts,
             "nation_name_status": nation_status.value,
             "field_statuses": identity_statuses,
+            "identity_fields": identity_fields,
         },
         "missing_fields": missing,
         "unverified_fields": unverified,

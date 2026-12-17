@@ -21,7 +21,7 @@ Design notes
 
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from typing import Any
 
 from sqlalchemy import (
@@ -286,6 +286,72 @@ class FieldQuality(Base):
     )
 
 
+_VERIFICATION_SOURCE_SQL = (
+    "'fmsave_verified', 'manual_spotcheck', 'inherited_build', 'user_override'"
+)
+
+
+class FieldVerification(Base):
+    """Field-level verification ledger with traceable provenance.
+
+    ``save_import_id IS NULL`` rows are build anchors: evidence gathered once
+    for a build (manual spot-check or a fmsave-registry verification).  Later
+    imports inherit only from those anchors when the field signature matches.
+    Per-import rows (``save_import_id`` set) record the resolved state/source
+    of every registry field, including ``user_override`` which never acts as
+    an inheritance anchor.
+    """
+
+    __tablename__ = "field_verifications"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    save_import_id: Mapped[str | None] = mapped_column(
+        String(36), ForeignKey("save_imports.id", ondelete="CASCADE"), nullable=True
+    )
+    game: Mapped[str] = mapped_column(String(16), nullable=False)
+    build: Mapped[str] = mapped_column(String(64), nullable=False)
+    build_number: Mapped[int] = mapped_column(Integer, nullable=False)
+    field_key: Mapped[str] = mapped_column(String(160), nullable=False)
+    verification_state: Mapped[str] = mapped_column(String(24), nullable=False)
+    verification_source: Mapped[str | None] = mapped_column(String(24))
+    evidence_ref: Mapped[str | None] = mapped_column(String(512))
+    inherited_from_build: Mapped[str | None] = mapped_column(String(64))
+    field_signature: Mapped[str | None] = mapped_column(String(64))
+    note: Mapped[str | None] = mapped_column(Text)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc)
+    )
+
+    __table_args__ = (
+        CheckConstraint(
+            f"verification_state IN ({_FIELD_STATUS_SQL})",
+            name="verification_state_valid",
+        ),
+        CheckConstraint(
+            "verification_source IS NULL OR verification_source IN ("
+            + _VERIFICATION_SOURCE_SQL
+            + ")",
+            name="verification_source_valid",
+        ),
+        Index(
+            "uq_field_verifications_anchor",
+            "game",
+            "build",
+            "field_key",
+            unique=True,
+            sqlite_where=text("save_import_id IS NULL"),
+        ),
+        Index(
+            "uq_field_verifications_import_field",
+            "save_import_id",
+            "field_key",
+            unique=True,
+            sqlite_where=text("save_import_id IS NOT NULL"),
+        ),
+        Index("ix_field_verifications_import_state", "save_import_id", "verification_state"),
+    )
+
+
 class Shortlist(Base):
     """A user shortlist; not part of the rebuildable cache."""
 
@@ -382,4 +448,5 @@ ALL_TABLES = (
     ComparisonPreset.__table__,
     RoleProfile.__table__,
     CustomWeights.__table__,
+    FieldVerification.__table__,
 )

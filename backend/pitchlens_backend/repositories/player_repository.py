@@ -11,7 +11,13 @@ from sqlalchemy import String
 from sqlalchemy.sql import Select
 from sqlalchemy.sql.elements import ColumnElement
 
-from ..database.models import FieldQuality, Nation, Player, SavePlayerSnapshot
+from ..database.models import (
+    FieldQuality,
+    FieldVerification,
+    Nation,
+    Player,
+    SavePlayerSnapshot,
+)
 from ..schemas.rpc import PlayerFilters, PlayerSearchParams
 from .base import Repository
 from .errors import RecordNotFoundError
@@ -399,6 +405,22 @@ class PlayerRepository(Repository):
             result[str(row["field_name"])] = (str(row["status"]), row["note"])
         return result
 
+    def field_provenance(self, import_id: str) -> dict[str, dict[str, Any]]:
+        """Verification ledger for one import, keyed by ``entity.field``."""
+        with self.read() as session:
+            rows = session.execute(
+                select(
+                    FieldVerification.field_key,
+                    FieldVerification.verification_state,
+                    FieldVerification.verification_source,
+                    FieldVerification.evidence_ref,
+                    FieldVerification.inherited_from_build,
+                    FieldVerification.field_signature,
+                    FieldVerification.note,
+                ).where(FieldVerification.save_import_id == import_id)
+            ).mappings()
+            return {str(row["field_key"]): dict(row) for row in rows}
+
     # -- export ------------------------------------------------------------
 
     def iter_export(
@@ -425,9 +447,11 @@ class PlayerRepository(Repository):
                 _SNAPSHOT.attributes_json,
                 _SNAPSHOT.contract_json,
                 _SNAPSHOT.contract_end_date,
+                Player.unique_id.label("unique_id"),
             )
             .select_from(_SNAPSHOT)
             .outerjoin(Nation, _SNAPSHOT.nation_id == Nation.nation_id)
+            .outerjoin(Player, _SNAPSHOT.player_uid == Player.player_uid)
             .where(_SNAPSHOT.save_import_id == import_id)
         )
         if filters is not None:

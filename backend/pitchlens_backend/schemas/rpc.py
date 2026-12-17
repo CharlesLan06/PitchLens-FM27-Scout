@@ -79,6 +79,12 @@ class FieldValue(StrictModel):
     value: Any = None
     status: FieldStatus
     note: str | None = None
+    # Provenance behind ``verified`` (absent for unverified fields / legacy
+    # rows that predate the verification ledger).  Does not add a fifth state.
+    verification_source: str | None = None
+    verification_label: str | None = None
+    evidence_ref: str | None = None
+    inherited_from_build: str | None = None
 
 
 class NationView(StrictModel):
@@ -143,6 +149,11 @@ class QualityFieldRow(StrictModel):
     field_name: str
     status: FieldStatus
     note: str | None = None
+    verification_source: str | None = None
+    verification_label: str | None = None
+    evidence_ref: str | None = None
+    inherited_from_build: str | None = None
+    field_signature: str | None = None
 
 
 class SaveQualityFieldsResult(StrictModel):

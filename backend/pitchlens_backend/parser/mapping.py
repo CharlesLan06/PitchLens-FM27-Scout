@@ -17,6 +17,10 @@ import fmsave
 from ..schemas.enums import EntityType, FieldStatus
 from ..schemas.player import ATTRIBUTE_NAMES, POSITION_CODES
 
+#: Identifier of this canonical field-mapping registry.  It is part of every
+#: field signature so a mapping change invalidates inherited verification.
+FIELD_MAPPING_ID = "pitchlens.field_mapping.v1"
+
 #: Fields that the format does not publish a meaningful value for.
 #: Status is ``not_applicable`` when the field has no observed values.
 NOT_APPLICABLE_FIELDS: dict[str, str] = {

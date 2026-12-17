@@ -9,7 +9,11 @@ from pathlib import Path
 from ...parser.errors import ImportCancelledError
 from ...repositories.errors import ConflictError
 from ...schemas.rpc import ExportParams, ExportResult
-from ...services.exporters import export_columns, write_players
+from ...services.exporters import (
+    attach_verification_sources,
+    export_columns,
+    write_players,
+)
 from ...services.import_service import CancelCheck, ProgressCallback
 from ..context import ApplicationContext
 from . import method
@@ -53,6 +57,7 @@ def _export(
     rows = app.players.iter_export(
         import_id, filters, player_uids=params.player_uids
     )
+    provenance = app.players.field_provenance(import_id)
 
     if progress is not None:
         progress("exporting", 0)
@@ -63,7 +68,7 @@ def _export(
                 raise ImportCancelledError("export cancelled by caller")
             if progress is not None and total and index % 2000 == 0:
                 progress("exporting", min(95, int(95 * index / total)))
-            yield row
+            yield attach_verification_sources(row, provenance)
 
     try:
         row_count = write_players(

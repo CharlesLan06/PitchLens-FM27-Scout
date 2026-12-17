@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import json
 from collections.abc import Iterable, Iterator
 from pathlib import Path
 from typing import Any
@@ -27,7 +28,90 @@ BASE_COLUMNS = (
     # "_raw" so a CSV/XLSX consumer cannot mistake them for game currency.
     "contract_wage_raw",
     "contract_transfer_value_raw",
+    # Added with the verification ledger so sources can be traced in exports.
+    "unique_id",
+    "contract_start_date",
+    "ca_verification_source",
+    "pa_verification_source",
+    "age_verification_source",
+    "club_name_verification_source",
+    "unique_id_verification_source",
+    "contract_start_verification_source",
+    "contract_wage_verification_source",
+    "contract_value_verification_source",
+    "field_verification_sources",
 )
+
+#: export column -> canonical field key in the verification ledger.
+FIELD_SOURCE_COLUMNS: tuple[tuple[str, str], ...] = (
+    ("ca_verification_source", "player.ability.current"),
+    ("pa_verification_source", "player.ability.potential"),
+    ("age_verification_source", "player.age"),
+    ("club_name_verification_source", "player.club_name"),
+    ("unique_id_verification_source", "player.unique_id"),
+    ("contract_start_verification_source", "player.contract.start"),
+    ("contract_wage_verification_source", "player.contract.wage"),
+    ("contract_value_verification_source", "player.contract.value"),
+)
+
+
+def _contract_field(contract: dict[str, Any], key: str) -> Any:
+    return contract.get(key)
+
+
+def attach_verification_sources(
+    row: dict[str, Any], provenance: dict[str, dict[str, Any]] | None
+) -> dict[str, Any]:
+    """Attach verification provenance columns to one export row.
+
+    Sources are only emitted for fields whose value is actually present and
+    whose ledger state is ``verified``.  Unverified fields never get a source.
+    """
+    row = dict(row)
+    if not provenance:
+        for column, _key in FIELD_SOURCE_COLUMNS:
+            row[column] = None
+        row["field_verification_sources"] = None
+        return row
+    contract = row.get("contract_json") or {}
+    attributes = flatten_attribute_mapping(row.get("attributes_json"))
+
+    def is_present(field_key: str) -> bool:
+        if field_key == "player.ability.current":
+            return row.get("ca") is not None
+        if field_key == "player.ability.potential":
+            return row.get("pa") is not None
+        if field_key == "player.age":
+            return row.get("age") is not None
+        if field_key == "player.club_name":
+            return bool(row.get("club_name"))
+        if field_key == "player.unique_id":
+            return row.get("unique_id") is not None
+        if field_key == "player.positions":
+            return row.get("primary_position") is not None
+        if field_key == "player.name":
+            return bool(row.get("name"))
+        if field_key.startswith("player.contract."):
+            return _contract_field(contract, field_key.rsplit(".", 1)[-1]) is not None
+        if field_key.startswith("player.attributes."):
+            return attributes.get(field_key.rsplit(".", 1)[-1]) is not None
+        return False
+
+    sources: dict[str, str] = {}
+    for field_key, info in provenance.items():
+        if info.get("verification_state") != "verified":
+            continue
+        source = info.get("verification_source")
+        if not source:
+            continue
+        if is_present(field_key):
+            sources[field_key] = str(source)
+    for column, field_key in FIELD_SOURCE_COLUMNS:
+        row[column] = sources.get(field_key)
+    row["field_verification_sources"] = (
+        json.dumps(sources, ensure_ascii=False, sort_keys=True) if sources else None
+    )
+    return row
 
 
 def export_columns(include_attributes: bool) -> list[str]:
@@ -40,6 +124,7 @@ def export_columns(include_attributes: bool) -> list[str]:
 def _expand(row: dict[str, Any], include_attributes: bool) -> list[Any]:
     contract = row.get("contract_json") or {}
     derived = {
+        "contract_start_date": contract.get("start"),
         "contract_end_date": contract.get("expiry"),
         "contract_wage_raw": contract.get("wage"),
         "contract_transfer_value_raw": contract.get("value"),
@@ -109,6 +194,8 @@ def write_players(
 
 __all__ = [
     "BASE_COLUMNS",
+    "FIELD_SOURCE_COLUMNS",
+    "attach_verification_sources",
     "export_columns",
     "write_csv",
     "write_players",

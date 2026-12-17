@@ -17,6 +17,7 @@ EXPECTED_TABLES = {
     "clubs",
     "nations",
     "field_quality",
+    "field_verifications",
     "shortlists",
     "shortlist_members",
     "comparison_presets",
@@ -38,7 +39,7 @@ def test_upgrade_builds_schema_and_indexes(tmp_path: Path, monkeypatch):
         }
         assert EXPECTED_TABLES <= tables
         assert connection.execute("select version_num from schema_migrations").fetchone() == (
-            "c4e8a1f2d6b0",
+            "d6a2f7c18e4b",
         )
 
         preset_columns = {
@@ -78,6 +79,45 @@ def test_upgrade_builds_schema_and_indexes(tmp_path: Path, monkeypatch):
             "select sql from sqlite_master where name='ux_save_imports_ready_hash'"
         ).fetchone()[0]
         assert "status = 'ready'" in partial_sql
+
+        verification_columns = {
+            row[1] for row in connection.execute("pragma table_info('field_verifications')")
+        }
+        assert {
+            "field_key",
+            "game",
+            "build",
+            "build_number",
+            "verification_state",
+            "verification_source",
+            "evidence_ref",
+            "inherited_from_build",
+            "field_signature",
+            "updated_at",
+        } <= verification_columns
+        verification_indexes = {
+            row[1] for row in connection.execute("pragma index_list('field_verifications')")
+        }
+        assert {
+            "uq_field_verifications_anchor",
+            "uq_field_verifications_import_field",
+            "ix_field_verifications_import_state",
+        } <= verification_indexes
+        anchor_sql = connection.execute(
+            "select sql from sqlite_master where name='uq_field_verifications_anchor'"
+        ).fetchone()[0]
+        assert "save_import_id IS NULL" in anchor_sql
+        # The baseline anchors seed the existing manual / fmsave evidence only.
+        sources = dict(
+            connection.execute(
+                "select verification_source, count(*) from field_verifications "
+                "where save_import_id is null group by verification_source"
+            ).fetchall()
+        )
+        assert sources == {"manual_spotcheck": 7, "fmsave_verified": 1}
+        assert connection.execute(
+            "select count(*) from field_verifications where build like '27.2.0%'"
+        ).fetchone()[0] == 0
 
 
 def test_upgrade_is_idempotent(tmp_path: Path, monkeypatch):

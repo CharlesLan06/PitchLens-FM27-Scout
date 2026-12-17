@@ -85,6 +85,7 @@ def player_get(
         aggregate_quality=app.players.aggregate_player_quality(import_id),
         player_quality=app.players.player_field_quality(import_id, params.player_uid),
         nation_quality=app.players.nation_name_quality(import_id),
+        provenance=app.players.field_provenance(import_id),
     )
     if detail["data_quality"]["nation_name_status"] == MISSING:
         detail["warnings"] = [
