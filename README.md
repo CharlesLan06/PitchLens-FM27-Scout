@@ -20,6 +20,9 @@ PitchLens 读取你的 Football Manager 2027 存档，在本机生成可检索�
   重复导入同一存档是幂等的。删除导入记录只删除 PitchLens 工作台数据集，**不会删除原 FM 存档**。
 - **数据诚实性**：每个字段都带有 `verified / unconfirmed / missing / not_applicable` 四态。
   `missing` 不显示为 0；`unconfirmed` 使用不依赖颜色的形状/文字标记；`N/A` 单独处理。
+  `verified` 现在包含四种可追溯来源：`fmsave_verified`（fmsave 注册表已验证）、
+  `manual_spotcheck`（人工对拍已验证）、`inherited_build`（继承自已验证 build）与
+  `user_override`（用户指定验证，未人工对拍）；来源只作说明，不新增第五态。
 - **本地优先**：解析、SQLite 数据库、查询与导出全部在本机完成，不上传存档或球员数据，
   不需要账号。
 - **Electron 安全隔离**：`contextIsolation=true`、`nodeIntegration=false`、`sandbox=true`；
@@ -40,6 +43,15 @@ PitchLens 读取你的 Football Manager 2027 存档，在本机生成可检索�
   与单位说明，不静默换算；2026-12-17 的 17 人对拍让合同开始日期、周薪、球员俱乐部名、
   Player Unique ID 与年龄仅在目标 build 上按 PitchLens 人工证据升级（年龄的 2 例时点差异
   经用户确认接受）；说明中保留 fmsave 原始状态与年龄原始 15/17 一致、2 例差 1 的记录。
+- **跨 build 验证继承与 27.2.0 指定字段**：新增字段级验证台账 `field_verifications`。
+  `manual_spotcheck` / `fmsave_verified` 的 build 锚点在后续 build 导入时按签名（解析路径、
+  值类型、单位、适配层版本、字段映射标识）比较：签名一致才继承为
+  `verified/inherited_build`，签名变化退回 `unconfirmed` 并提示“字段签名变化，需重新对拍”，
+  缺字段为 `missing`、不适用为 `not_applicable`。27.2.0+2531741 的 CA、PA、年龄、俱乐部
+  （`player.club_name`）、Unique ID、周薪、身价、合同开始日期 8 个字段按用户明确要求设为
+  `verified`，来源是 `user_override`，**未经人工对拍**；其他字段不升级，`user_override`
+  不参与后续继承。详见
+  [docs/v1.2.0_build_verification.md](docs/v1.2.0_build_verification.md)。
 - **位置评分补全**：后端补齐 15 个位置的透明权重评分（与官方评分、位置熟练度区分）；
   missing 必需属性不补 0、unconfirmed 保留标记。权重来源与覆盖见
   [docs/v1.2.0_task3_position_matrix.md](docs/v1.2.0_task3_position_matrix.md)。
@@ -138,15 +150,32 @@ backend\.venv\Scripts\python.exe -m pytest backend\tests -q
 
 ## 数据诚实性与已知边界
 
-- 仅对 FM27 build `27.1.1+2511875` 做过真实存档深度验证；其他 build 默认按实验性处理，
-  不继承针对目标 build 的字段结论。
+- 仅对 FM27 build `27.1.1+2511875` 做过真实存档人工对拍；其他 build 默认按实验性处理。
+  字段级验证按 build 记录在 `field_verifications` 台账：`manual_spotcheck` 或
+  `fmsave_verified` 的锚点在后续 build 导入时，只有 game 相同、来源 build 号更小且字段
+  签名（解析路径、值类型、单位、适配层版本、字段映射标识）一致，才自动继承为
+  `verified/inherited_build` 并记录 `inherited_from_build`；签名变化时该字段退回
+  `unconfirmed` 并提示“字段签名变化，需重新对拍”；字段缺失为 `missing`，不适用为
+  `not_applicable`。`user_override` **不参与**跨 build 继承。
+- `verified` 不再等同于“人工对拍”：来源可以是 `fmsave_verified`、`manual_spotcheck`、
+  `inherited_build` 或 `user_override`。球员详情/数据质量概览/导出/关于页均可见来源文字
+  与证据引用；`user_override` 显示“用户指定验证，未人工对拍”，`inherited_build` 显示
+  “继承自已验证 build”及来源 build。来源分布是附加信息，四态统计仍按原四态计数。
+- build `27.2.0+2531741`：CA、PA、年龄、球员俱乐部名（`player.club_name`）、Player
+  Unique ID、周薪、身价、合同开始日期共 8 个字段按用户明确要求设为 `verified`，来源是
+  `user_override`（用户指定验证，未人工对拍），**不是 `manual_spotcheck`，也不代表已完成
+  人工对拍**。其他字段保持原状态（含 `uid`、`name`、`nation_id`、`club_uid` 等
+  `unconfirmed`）；`club.*` 等未列字段不升级。周薪与身价沿用存档原始整数存储值与单位，
+  不做货币换算。27.2.0 的探测结果、元数据与迁移见
+  [docs/v1.2.0_build_verification.md](docs/v1.2.0_build_verification.md)。
 - CA/PA、`contract.end` 与 `transfer_value` 等字段的证据按字段、按 build 单独记录；详见
   [docs/v1.2.0_task2_fields.md](docs/v1.2.0_task2_fields.md)。`transfer_value` 以存档原始存储值
   展示并标明单位，不做静默换算。
 - 2026-12-17 的 17 人对拍结果：合同开始日期、周薪（原始存储单位）、球员俱乐部名与 Player
   Unique ID 各 17/17 一致；年龄 15/17 逐值一致（S01、S09 各差 1），用户确认差异来自测试
   存档与游戏存档的时间差并接受。五项仅在 FM27 `27.1.1+2511875` 上按 PitchLens 人工对拍
-  升级为 verified（fmsave 原始状态仍是 unconfirmed，UI/说明保留）；年龄的 CSV 仍如实记录
+  升级为 verified（`manual_spotcheck`；fmsave 原始状态仍是 unconfirmed，UI/说明保留）；
+  年龄的 CSV 仍如实记录
   2 条“不一致”，不改值、不写成 17/17 全等。完整证据见
   [docs/v1.2.0_manual_validation.md](docs/v1.2.0_manual_validation.md)，原始 85 行明细见
   [docs/audits/v1.2.0_manual_validation.csv](docs/audits/v1.2.0_manual_validation.csv)。
@@ -174,11 +203,13 @@ backend\.venv\Scripts\python.exe -m pytest backend\tests -q
 ## 测试与质量
 
 - `pnpm typecheck`、`pnpm build` 通过（v1.2.0 最终代码）。
-- Playwright `mock` 项目 **36 passed**，覆盖主题切换与跟随、筛选状态恢复、版本号、CA/PA 200、
-  年龄无固定限制、四态/missing 诚实性、比较与位置评分/差距矩阵、导入页 V2 质量下钻、导入
-  记录删除、渲染器安全隔离和最终主题一致性。
-- 后端 `pytest -q` **164 passed, 3 skipped**（含 2026-12-17 人工对拍升级后的字段验证测试）；
-  新增迁移、字段状态、位置评分、质量字段下钻与删除事务测试均在基线内。
+- Playwright `mock` 项目 **39 passed**（36 个既有用例 + 3 个来源追溯用例，2026-12-17），
+  覆盖主题切换与跟随、筛选状态恢复、版本号、CA/PA 200、年龄无固定限制、
+  四态/missing 诚实性、比较与位置评分/差距矩阵、导入页 V2 质量下钻、导入记录删除、
+  渲染器安全隔离、最终主题一致性，以及验证来源角标/tooltip、继承 build 与签名变化提示。
+- 后端 `pytest -q` **178 passed, 3 skipped**（2026-12-17，含 4 个性能用例与新增的 14 个
+  验证台账测试）；跳过项为需要本机真实 27.1.1 存档的可选夹具。新增迁移、字段状态、
+  位置评分、质量字段下钻与删除事务测试均在基线内。
 - 桌面端截图在 1280×800、1440×900、1600×900、1920×1080 四档尺寸的亮/暗主题下检查，
   无水平溢出；脚本见 `apps/desktop/tests/task6-screenshots.spec.ts`。
 
@@ -223,6 +254,7 @@ PitchLens 代码与文档采用 [MIT License](LICENSE)。第三方组件许可�
 | [docs/RELEASE_NOTES_v1.2.0.md](docs/RELEASE_NOTES_v1.2.0.md) | v1.2.0 发布说明草稿（未发布） |
 | [docs/v1.2.0_task2_fields.md](docs/v1.2.0_task2_fields.md) | 字段扩展与证据状态 |
 | [docs/v1.2.0_manual_validation.md](docs/v1.2.0_manual_validation.md) | 17 人人工对拍验收与升级边界（2026-12-17） |
+| [docs/v1.2.0_build_verification.md](docs/v1.2.0_build_verification.md) | 27.2.0 探测、字段验证台账、字段签名、跨 build 继承与 user_override 规则 |
 | [docs/v1.2.0_task3_position_matrix.md](docs/v1.2.0_task3_position_matrix.md) | 位置评分与属性差距矩阵 |
 | [docs/v1.2.0_task4_import_v2.md](docs/v1.2.0_task4_import_v2.md) | 导入页 V2 与质量下钻 |
 | [docs/v1.2.0_task5_import_delete.md](docs/v1.2.0_task5_import_delete.md) | 导入记录删除策略与验证 |

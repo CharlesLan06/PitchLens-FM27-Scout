@@ -5,6 +5,71 @@
 
 ## [Unreleased]
 
+### Added（2026-12-17：跨 build 验证继承 + 27.2.0 指定字段 verified）
+
+- 新增字段级验证台账表 `field_verifications`（模型 `FieldVerification`，Alembic 迁移
+  `d6a2f7c18e4b`）：记录 `field_key`、`build`、`verification_state`、
+  `verification_source`（`fmsave_verified` / `manual_spotcheck` / `inherited_build` /
+  `user_override`）、`evidence_ref`、`inherited_from_build`、`field_signature`、
+  `updated_at` 与说明；`save_import_id IS NULL` 的行是 build 锚点，其余是每次导入的
+  解析结论。迁移会幂等回填已存在的 ready 导入（写入台账行，仅按规则升级的
+  `field_quality` 行会追加说明），不删除既有 `field_quality` 行或 27.1.1 的 CA/PA
+  人工对拍证据。
+- 字段签名 `pitchlens.field_signature.v1`：对规范 JSON 取 SHA-256，包含字段键、
+  解析路径（带模型名）、值类型、单位、适配层版本（`ADAPTER_VERSION`，锚点固定在
+  采集时的 `2a.1`）与字段映射标识；类型/单位/适配层/映射变化都会使签名失配。
+- 跨 build 继承：同 game、来源 build 号更小的最新 `manual_spotcheck` 或
+  `fmsave_verified` 锚点，签名一致 → `verified` 且 `verification_source=inherited_build`、
+  记录 `inherited_from_build`；签名不一致 → 保持 `unconfirmed` 并写入“字段签名变化，
+  需重新对拍”；字段缺失 → `missing`；不适用 → `not_applicable`。`user_override`
+  **不参与**继承（待用户确认是否改为参与）。
+- build `27.2.0+2531741` 的 8 个用户指定字段设为 `verified`，来源 `user_override`：
+  CA（`player.ability.current`）、PA（`player.ability.potential`）、年龄
+  （`player.age`）、球员俱乐部名（`player.club_name`）、Player Unique ID
+  （`player.unique_id`）、周薪（`player.contract.wage`）、身价
+  （`player.contract.value`）、合同开始日期（`player.contract.start`）。说明为
+  “用户指定验证，未人工对拍：用户明确要求，无需人工对拍”，**不是** `manual_spotcheck`
+  或 `fmsave_verified`，也不代表已完成人工对拍。只对精确匹配的 game+build 生效；其他
+  字段（含 `uid`、`name`、`nation_id`、`club_uid` 等 `unconfirmed` 与
+  `ability.potential_range_code` 的 `not_applicable`）保持原状态。
+- 27.2.0 真实存档探测（只读）：存档 build `27.2.0+2531741`，42579 名球员；8 个目标字段
+  均按预期路径/类型可读（非空计数：CA 42579/42579、PA 42579/42579、年龄 42569/42579、
+  俱乐部 39738/42579、Unique ID 42573/42579、周薪 40658/42579、身价 32666/42579、
+  合同开始日期 41162/42579；null 仍为 missing 占位）。完整探测表、字段签名与回填结果见
+  [docs/v1.2.0_build_verification.md](docs/v1.2.0_build_verification.md)。
+
+### Changed
+
+- 球员详情、数据质量概览下钻、关于页与导出增加来源追溯（文字角标 + tooltip +
+  证据引用），不新增第五态；数据质量四态计数逻辑与百分比不变，来源分布
+  （`verification_sources`）仅作附加信息。导出在原有列之后追加 `unique_id`、
+  `contract_start_date`、8 个 `<字段>_verification_source` 列与
+  `field_verification_sources` 汇总列。
+- README、关于页说明 `verified` 的四种来源、27.2.0 用户覆盖性质与跨 build 继承规则。
+
+### Security
+
+- 未改动 Electron `webPreferences`（`contextIsolation=true`、`nodeIntegration=false`、
+  `sandbox=true`）或 preload 白名单；无新增联网请求；未改动存档只读复制与 SHA-256
+  校验流程；未改动解析器语义。
+
+### Tests
+
+- 后端新增 `backend/tests/test_field_verification.py`（14 个用例）；前端新增
+  `apps/desktop/tests/e2e/verification-provenance.spec.ts`（3 个用例，合成演示台账夹具，
+  非真实证据）。
+- 2026-12-17 实跑结果：后端 `pytest -q` **178 passed, 3 skipped**（含 4 个性能用例；
+  3 个跳过为需要本机真实 27.1.1 存档的可选夹具）；`pnpm typecheck`、`pnpm build` 通过；
+  Playwright `--project=mock` **39 passed**（36 个既有 + 3 个新增，既有测试未删除）。
+- 回填验证：在本机用户数据库的副本上运行迁移 `d6a2f7c18e4b`，两个 ready 导入的
+  `quality_json` 变为 `verified 297 / unconfirmed 17 / missing 0 / not_applicable 23`；
+  27.2.0 台账为 `fmsave_verified 60 / user_override 8 / unconfirmed 17 / not_applicable 1`，
+  `manual_spotcheck 0`；27.1.1 原有 7 条 `manual_spotcheck` 锚点与人工对拍说明保留。
+
+### 待确认
+
+- `user_override` 是否应参与后续 build 的跨 build 继承：当前按默认策略不参与。
+
 以下功能尚未实现，列入后续计划：
 
 - 自动检测存档变化与增量重导。
