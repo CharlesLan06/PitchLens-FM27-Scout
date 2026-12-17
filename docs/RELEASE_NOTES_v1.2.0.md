@@ -67,7 +67,7 @@
 | `pnpm typecheck` | 通过 |
 | `pnpm build` | 通过（Vite 构建成功；仅有既存的 >500kB chunk 体积提示） |
 | `pnpm exec playwright test --project=mock` | **36 passed** |
-| 后端 `pytest -q` | **163 passed, 3 skipped**（Task 2–5 后回归；未通过测试为需要本机真实存档 fixture 的用例） |
+| 后端 `pytest -q` | **164 passed, 3 skipped**（含 2026-12-17 人工对拍升级后的字段验证测试；跳过项为需要本机真实存档 fixture 的既有用例） |
 | 后端迁移/字段/删除专项 | 迁移升级与幂等、质量字段下钻、位置评分、导入事务删除均有自动化覆盖 |
 | 桌面截图 | 52 张，亮/暗 × 1280×800、1440×900、1600×900、1920×1080，断言无水平溢出 |
 
@@ -83,11 +83,11 @@
 | CA / PA | 目标 build 上 `verified` | 既有 17/20 人工对拍（`docs/ca_pa_validation.md`）；其他 build 不继承 |
 | `contract.end` → 合同终止日期 | 目标 build 上 `verified` | fmsave 字段状态为 verified；数据库列可空 |
 | `transfer_value` | 仅 FM27 `27.1.1+2511875` 上 `verified` | fmsave `field_status=verified`；原始存储单位，无货币换算 |
-| `contract.start` | `unconfirmed` | 待 17 人人工对拍 |
-| `contract.wage` | `unconfirmed` | 待 17 人人工对拍；展示原始存储单位 |
-| 俱乐部名称 | `unconfirmed` | fmsave 原始状态 unconfirmed，无对拍证据，不升级 |
-| Unique ID | `unconfirmed` | fmsave 原始状态 unconfirmed；与本地 `uid` 严格区分，待对拍 |
-| 年龄 | `unconfirmed` | fmsave 原始状态 unconfirmed，待对拍 |
+| `contract.start` | 目标 build 上 `verified`（PitchLens 人工对拍） | fmsave 原始状态 unconfirmed；2026-12-17 17/17 一致（游戏 `YYYY/M/D` 归一为同一日历日）；其他 build 不继承 |
+| `contract.wage` | 目标 build 上 `verified`（PitchLens 人工对拍） | fmsave 原始状态 unconfirmed；2026-12-17 17/17 一致；展示原始存储单位、不换算 |
+| 俱乐部名称（球员 `club_name`） | 目标 build 上 `verified`（PitchLens 人工对拍） | fmsave 原始状态 unconfirmed；2026-12-17 17/17 一致；不推广到俱乐部其他字段 |
+| Unique ID（球员 `unique_id`） | 目标 build 上 `verified`（PitchLens 人工对拍） | fmsave 原始状态 unconfirmed；2026-12-17 17/17 一致；与本地 `uid`/`player_uid` 严格区分 |
+| 年龄 | `unconfirmed` | fmsave 原始状态 unconfirmed；2026-12-17 对拍 15/17（S01、S09 各差 1），不升级 |
 | 位置评分 | 计算值（非官方评分） | PitchLens 公开的编辑权重；不等于官方评分或位置熟练度 |
 | 国籍名映射 | 229/251 已映射；22 个历史条目不适用 | 不参与国家完整率统计 |
 
@@ -96,10 +96,13 @@
 
 ## 已知限制与待人工确认项
 
-1. **人工对拍缺口（不阻塞源码交付，阻塞对应字段升级）**：`contract.wage`、`contract.start`、
-   俱乐部、Unique ID、年龄仍需目标 build 的 17 人抽样对拍。模板：
+1. **人工对拍后续项**：2026-12-17 的 17 人对拍已完成并记录在
+   [v1.2.0_manual_validation.md](v1.2.0_manual_validation.md)，其中 `contract.wage`、
+   `contract.start`、玩家 `club_name`、玩家 `unique_id` 仅目标 build 升级为人工 verified，
+   说明保留 fmsave 原始 `unconfirmed`。`age` 为 15/17 一致（S01、S09 各差 1），仍为
+   `unconfirmed`，待补充/解释证据；修正后的空白模板在
    [audits/v1.2.0_manual_validation_template.csv](audits/v1.2.0_manual_validation_template.csv)。
-   请填写球员 ID/姓名、字段、存档值、待填游戏值、结论；未完成前这些字段保持 `unconfirmed`。
+   样本随机性未记录，结论不宣称总体统计代表性。
 2. **单位**：`transfer_value` 与 `contract.wage` 是存档存储单位，未换算；UI 与导出列已明确标示。
    在取得可靠换算规则前不做货币显示。
 3. **位置评分**：仅为 PitchLens 15 个位置的透明属性权重评分，非 SI 官方评分；不覆盖位置

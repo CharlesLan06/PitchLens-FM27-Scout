@@ -37,7 +37,9 @@ PitchLens 读取你的 Football Manager 2027 存档，在本机生成可检索�
   替代项，最后一个不可删且有前后端双重保护）；二次确认明确展示将删除的球员/俱乐部/国家
   快照数量，并提示不删除原存档。Shortlist / 比较预设等用户数据不会被级联删除。
 - **字段证据扩展**：`contract_end_date` 可空字段与迁移；`transfer_value` 保留存档原始存储值
-  与单位说明，不静默换算；缺人工对拍证据的字段继续保持 `unconfirmed`，不包装成 verified。
+  与单位说明，不静默换算；2026-12-17 的 17 人对拍让合同开始日期、周薪、球员俱乐部名与
+  Player Unique ID 仅在目标 build 上按 PitchLens 人工证据升级，年龄因 15/17 不一致保持
+  `unconfirmed`；说明中保留 fmsave 原始状态。
 - **位置评分补全**：后端补齐 15 个位置的透明权重评分（与官方评分、位置熟练度区分）；
   missing 必需属性不补 0、unconfirmed 保留标记。权重来源与覆盖见
   [docs/v1.2.0_task3_position_matrix.md](docs/v1.2.0_task3_position_matrix.md)。
@@ -141,9 +143,12 @@ backend\.venv\Scripts\python.exe -m pytest backend\tests -q
 - CA/PA、`contract.end` 与 `transfer_value` 等字段的证据按字段、按 build 单独记录；详见
   [docs/v1.2.0_task2_fields.md](docs/v1.2.0_task2_fields.md)。`transfer_value` 以存档原始存储值
   展示并标明单位，不做静默换算。
-- 俱乐部、Unique ID、年龄、合同开始日期、周薪（`contract.wage`）目前仍为 `unconfirmed`
-  或受支持边界约束，必须等待 17 人人工对拍证据后才能升级；模板见
-  [docs/audits/v1.2.0_manual_validation_template.csv](docs/audits/v1.2.0_manual_validation_template.csv)。
+- 2026-12-17 的 17 人对拍结果：合同开始日期、周薪（原始存储单位）、球员俱乐部名与 Player
+  Unique ID 各 17/17 一致，仅在 FM27 `27.1.1+2511875` 上按 PitchLens 人工对拍升级为
+  verified（fmsave 原始状态仍是 unconfirmed，UI/说明保留）；年龄 15/17 一致（S01、S09
+  各差 1），继续 `unconfirmed`。完整证据见
+  [docs/v1.2.0_manual_validation.md](docs/v1.2.0_manual_validation.md)，原始 85 行明细见
+  [docs/audits/v1.2.0_manual_validation.csv](docs/audits/v1.2.0_manual_validation.csv)。
 - 位置评分是 PitchLens 的透明编辑权重计算，**不是官方评分**，也不等同于“位置熟练度”字段；
   缺失必需属性无法计算、不补 0，含未确认属性时保留未确认标记。
 - 国籍映射 229/251 验证通过；其余 22 个历史消亡国家条目标记为 `not_applicable`，不参与
@@ -171,7 +176,7 @@ backend\.venv\Scripts\python.exe -m pytest backend\tests -q
 - Playwright `mock` 项目 **36 passed**，覆盖主题切换与跟随、筛选状态恢复、版本号、CA/PA 200、
   年龄无固定限制、四态/missing 诚实性、比较与位置评分/差距矩阵、导入页 V2 质量下钻、导入
   记录删除、渲染器安全隔离和最终主题一致性。
-- 后端 `pytest -q` **163 passed, 3 skipped**（Task 2–5 后回归；Task 6 仅改前端与文档）；
+- 后端 `pytest -q` **164 passed, 3 skipped**（含 2026-12-17 人工对拍升级后的字段验证测试）；
   新增迁移、字段状态、位置评分、质量字段下钻与删除事务测试均在基线内。
 - 桌面端截图在 1280×800、1440×900、1600×900、1920×1080 四档尺寸的亮/暗主题下检查，
   无水平溢出；脚本见 `apps/desktop/tests/task6-screenshots.spec.ts`。
@@ -216,11 +221,13 @@ PitchLens 代码与文档采用 [MIT License](LICENSE)。第三方组件许可�
 | [docs/v1.2.0_task6_final.md](docs/v1.2.0_task6_final.md) | v1.2.0 最终验证、限制与待确认项 |
 | [docs/RELEASE_NOTES_v1.2.0.md](docs/RELEASE_NOTES_v1.2.0.md) | v1.2.0 发布说明草稿（未发布） |
 | [docs/v1.2.0_task2_fields.md](docs/v1.2.0_task2_fields.md) | 字段扩展与证据状态 |
+| [docs/v1.2.0_manual_validation.md](docs/v1.2.0_manual_validation.md) | 17 人人工对拍验收与升级边界（2026-12-17） |
 | [docs/v1.2.0_task3_position_matrix.md](docs/v1.2.0_task3_position_matrix.md) | 位置评分与属性差距矩阵 |
 | [docs/v1.2.0_task4_import_v2.md](docs/v1.2.0_task4_import_v2.md) | 导入页 V2 与质量下钻 |
 | [docs/v1.2.0_task5_import_delete.md](docs/v1.2.0_task5_import_delete.md) | 导入记录删除策略与验证 |
 | [docs/audits/v1.2.0_task0_audit.md](docs/audits/v1.2.0_task0_audit.md) | Task 0 基线审计与 fmsave 能力探测 |
-| [docs/audits/v1.2.0_manual_validation_template.csv](docs/audits/v1.2.0_manual_validation_template.csv) | 17 人人工对拍清单模板 |
+| [docs/audits/v1.2.0_manual_validation.csv](docs/audits/v1.2.0_manual_validation.csv) | 17 人人工对拍已完成证据（85 行） |
+| [docs/audits/v1.2.0_manual_validation_template.csv](docs/audits/v1.2.0_manual_validation_template.csv) | 已修正表头的 17 人空白对拍模板 |
 | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | 开发环境、启动、测试、打包 |
 | [docs/API.md](docs/API.md) | RPC 方法清单与调用约定 |
 | [docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md) | 表结构、字段语义、质量四态、国家聚合 |

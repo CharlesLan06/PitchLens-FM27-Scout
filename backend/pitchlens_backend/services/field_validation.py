@@ -7,6 +7,13 @@ compared against the same save inside the game: 17 players could be located and
 17/20 (below the original 20-player gate) and asked for CA/PA to be promoted to
 ``verified``.
 
+For v1.2.0 the user supplied in-game values for a second 17-player sample
+(2026-12-17).  Save values were read from the imported snapshot and compared;
+``contract.wage``, ``contract.start``, ``club_name`` and ``unique_id`` matched
+17/17, so they are promoted for the same exact FM27 build.  ``age`` matched
+15/17 and stays ``unconfirmed``.  The original fmsave status is kept in each
+promoted note; see ``docs/v1.2.0_manual_validation.md``.
+
 The promotion is scoped to the exact game/build that was validated: the sample
 proves how *fmsave decodes that build*, not that every future build is decoded
 identically.  A new build therefore falls back to ``unconfirmed`` until it is
@@ -21,12 +28,13 @@ from ..parser.fmsave_adapter import FieldEvidence
 from ..schemas.enums import EntityType, FieldStatus
 
 REFERENCE = "docs/ca_pa_validation.md"
+V120_REFERENCE = "docs/v1.2.0_manual_validation.md"
 
 #: Transfer value is a different fmsave field from the legacy
 #: ``contract.value`` path.  Its registry entry is verified, but we promote the
 #: adapter's evidence only for the exact game/build probed.  Other builds keep
-#: their original unconfirmed status, and no semantics are inferred for wage or
-#: contract start.
+#: their original unconfirmed status.  Wage and contract start are promoted only
+#: by their own manual sample in ``MANUAL_VERIFICATIONS`` below.
 SOURCE_VERIFICATIONS: tuple[tuple[str, str, str, str], ...] = (
     (
         "contract.value",
@@ -63,6 +71,39 @@ MANUAL_VERIFICATIONS: tuple[ManualVerification, ...] = (
         "27.1.1+2511875",
         "manual validation 17/17 exact against in-game PA (2026-12-05); "
         f"see {REFERENCE}",
+    ),
+    ManualVerification(
+        "contract.wage",
+        "FM27",
+        "27.1.1+2511875",
+        "PitchLens 人工对拍验证，fmsave 原始状态 unconfirmed；"
+        "17/17 与游戏内周薪一致，原始存储单位未转换（2026-12-17）；"
+        f"see {V120_REFERENCE}",
+    ),
+    ManualVerification(
+        "contract.start",
+        "FM27",
+        "27.1.1+2511875",
+        "PitchLens 人工对拍验证，fmsave 原始状态 unconfirmed；"
+        "17/17 与游戏内合同开始日期为同一日历日，游戏日期格式归一为 ISO"
+        "（2026-12-17）；"
+        f"see {V120_REFERENCE}",
+    ),
+    ManualVerification(
+        "club_name",
+        "FM27",
+        "27.1.1+2511875",
+        "PitchLens 人工对拍验证，fmsave 原始状态 unconfirmed；"
+        "17/17 与游戏内俱乐部名称一致（2026-12-17）；"
+        f"see {V120_REFERENCE}",
+    ),
+    ManualVerification(
+        "unique_id",
+        "FM27",
+        "27.1.1+2511875",
+        "PitchLens 人工对拍验证，fmsave 原始状态 unconfirmed；"
+        "17/17 与游戏内 Unique ID 一致；不替代内部 player_uid（2026-12-17）；"
+        f"see {V120_REFERENCE}",
     ),
 )
 
@@ -120,7 +161,8 @@ def apply_source_verifications(
     """Promote a source-registry field only for the exact probed build.
 
     Missing rows and already-verified rows are left as-is.  Unconfirmed
-    financial fields (wage, start) are never promoted here.
+    financial fields (wage, start) are not promoted by this function; they are
+    promoted only by their own manual evidence in ``MANUAL_VERIFICATIONS``.
     """
     promoted = {
         field: note
@@ -150,6 +192,7 @@ __all__ = [
     "SOURCE_VERIFICATIONS",
     "ManualVerification",
     "REFERENCE",
+    "V120_REFERENCE",
     "apply_manual_verifications",
     "apply_source_verifications",
     "manual_note",

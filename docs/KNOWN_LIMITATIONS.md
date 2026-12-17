@@ -17,8 +17,13 @@
   其他 build 保持实验性，字段仍按实际 `field_quality` 显示。
 - 目标 build 上：`contract.end`（`contract.expiry`）与 `Player.transfer_value` 的 fmsave
   状态为 verified，按来源注明；CA/PA 仍按既有人工对拍决策仅在目标 build 生效。
-- `contract.start`、`contract.wage`、`club_name`、`unique_id` 与 `age` 仍为 **unconfirmed**；
-  尚无 17 人游戏内人工对拍证据，不将它们包装成 verified。待填模板见
+- 2026-12-17 用户提供的 17 人游戏内对拍显示：`contract.start`、`contract.wage`、玩家
+  `club_name`、玩家 `unique_id` 各 **17/17 一致**，因此仅在该目标 build 上按 PitchLens
+  人工对拍升级为 verified，并在说明中保留“fmsave 原始状态 unconfirmed”；证据见
+  [`v1.2.0_manual_validation.md`](v1.2.0_manual_validation.md)。
+- `age` 对拍为 **15/17**（S01 存档 21 / 游戏 22；S09 存档 22 / 游戏 23），证据不足，
+  继续 **unconfirmed**；俱乐部自身的 `unique_id` 等其他字段也不随球员字段升级。
+  修正后的空白模板见
   [`audits/v1.2.0_manual_validation_template.csv`](audits/v1.2.0_manual_validation_template.csv)。
 - `uid` / `player_uid` 是本地行主键，用于快照、收藏夹和比较引用；`unique_id` 是独立的
   游戏世界编号，界面单列为“Unique ID（球员唯一编号）”，两者不互相替代。

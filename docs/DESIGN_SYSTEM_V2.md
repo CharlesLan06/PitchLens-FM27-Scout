@@ -101,7 +101,7 @@ Task 1 的提交为 `6225d96`；Task 6 在同一套令牌上完成了跨页面�
 - **Task 1 独立验证**：`pnpm typecheck`、`pnpm build` 通过；`theme.spec.ts`、`security.spec.ts`、
   `version.spec.ts` 共 5 个 mock 用例通过。
 - **Task 6 最终回归**：`pnpm typecheck`、`pnpm build` 通过；完整 `mock` 项目 **36 passed**；
-  后端 `pytest`（Task 5 后未再改后端）**163 passed, 3 skipped**。移动端不在本轮范围。
+  后端 `pytest`（含 2026-12-17 对拍升级后的字段验证）**164 passed, 3 skipped**。移动端不在本轮范围。
 - **截图**：`docs/screenshots/task-6-final/`，含 1280×800、1440×900、1600×900、1920×1080
   四档桌面尺寸的亮/暗截图（导入页、球员库、比较页、位置评分、属性差距矩阵，另有雷达图/
   角色图 1440 证据），共 52 张；截图同时断言无水平溢出。亮暗示例：
@@ -116,5 +116,5 @@ Task 1 的提交为 `6225d96`；Task 6 在同一套令牌上完成了跨页面�
 
 - 应用仍为桌面优先，不承诺手机布局；本轮只验证四档桌面分辨率。
 - 截图使用仓库内脚本生成的合成演示数据，不含真实存档或球员数据。
-- 人工对拍缺口与字段证据边界见 `docs/v1.2.0_task2_fields.md`、`docs/audits/v1.2.0_manual_validation_template.csv`
+- 人工对拍结果与字段证据边界见 `docs/v1.2.0_manual_validation.md`、`docs/v1.2.0_task2_fields.md`；年龄仍待补证
   与 `docs/v1.2.0_task6_final.md`；未把缺证据字段包装为 verified。

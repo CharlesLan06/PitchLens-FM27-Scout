@@ -8,6 +8,8 @@ from pitchlens_backend.parser.fmsave_adapter import FieldEvidence
 from pitchlens_backend.schemas.enums import EntityType, FieldStatus
 from pitchlens_backend.services.field_validation import (
     MANUAL_VERIFICATIONS,
+    REFERENCE,
+    V120_REFERENCE,
     apply_manual_verifications,
     apply_source_verifications,
     manual_note,
@@ -49,11 +51,38 @@ def test_registered_build_upgrades_ca_and_pa() -> None:
     assert "docs/ca_pa_validation.md" in by_field["ability.current"].note
 
 
+def test_v120_manual_sample_upgrades_only_the_matching_fields() -> None:
+    evidence = [
+        _evidence("contract.wage"),
+        _evidence("contract.start"),
+        _evidence("club_name"),
+        _evidence("unique_id"),
+        _evidence("age"),
+    ]
+    upgraded = apply_manual_verifications(evidence, game=GAME, build=BUILD)
+    by_field = {item.field_name: item for item in upgraded}
+
+    for field_name in ("contract.wage", "contract.start", "club_name", "unique_id"):
+        assert by_field[field_name].status is FieldStatus.VERIFIED
+        assert "PitchLens 人工对拍验证，fmsave 原始状态 unconfirmed" in by_field[field_name].note
+        assert V120_REFERENCE in by_field[field_name].note
+
+    # Age matched 15/17 in the user-supplied game values; it must not be promoted.
+    assert by_field["age"].status is FieldStatus.UNCONFIRMED
+    assert by_field["age"].note == "adapter"
+
+
 def test_other_build_is_untouched() -> None:
-    evidence = [_evidence("ability.current")]
+    evidence = [
+        _evidence("ability.current"),
+        _evidence("contract.wage"),
+        _evidence("contract.start"),
+        _evidence("club_name"),
+        _evidence("unique_id"),
+    ]
     result = apply_manual_verifications(evidence, game=GAME, build="27.2.0+999999")
-    assert result[0].status is FieldStatus.UNCONFIRMED
-    assert result[0].note == "adapter"
+    assert all(item.status is FieldStatus.UNCONFIRMED for item in result)
+    assert all(item.note == "adapter" for item in result)
 
 
 def test_other_game_is_untouched() -> None:
@@ -83,15 +112,27 @@ def test_manual_note_points_at_validation_document() -> None:
     assert note is not None
     assert "docs/ca_pa_validation.md" in note
     assert manual_note("ability.current", game=GAME, build="0") is None
+    for field_name in ("contract.wage", "contract.start", "club_name", "unique_id"):
+        field_note = manual_note(field_name, game=GAME, build=BUILD)
+        assert field_note is not None
+        assert V120_REFERENCE in field_note
+        assert manual_note(field_name, game=GAME, build="0") is None
+    assert manual_note("age", game=GAME, build=BUILD) is None
 
 
-def test_override_list_is_scoped_to_player_ability_fields() -> None:
+def test_override_list_is_scoped_to_the_validated_build() -> None:
     assert {item.field_name for item in MANUAL_VERIFICATIONS} == {
         "ability.current",
         "ability.potential",
+        "contract.wage",
+        "contract.start",
+        "club_name",
+        "unique_id",
     }
     assert {item.game for item in MANUAL_VERIFICATIONS} == {"FM27"}
     assert {item.build for item in MANUAL_VERIFICATIONS} == {"27.1.1+2511875"}
+    assert REFERENCE == "docs/ca_pa_validation.md"
+    assert V120_REFERENCE == "docs/v1.2.0_manual_validation.md"
 
 
 def test_source_promotion_is_scoped_to_probed_build() -> None:

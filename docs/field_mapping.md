@@ -4,6 +4,10 @@
 > （`field_status` / dataclass）；真实存档为 FM27 `27.1.1+2511875`（42,347 名球员、25,898 家俱乐部），
 > 覆盖率与三态统计见 `docs/data_quality_report.json` 与 `docs/benchmark.md`。
 > 本表同时定义 PitchLens 第一版的标准字段名，供 Task 2A 的 Adapter/DB schema 使用。
+>
+> **状态列是 fmsave 原始注册状态**。PitchLens 可在目标 build 上按单独证据覆盖部分字段：
+> 规则入口为 `backend/pitchlens_backend/services/field_validation.py`；2026-12-17 的 17 人
+> 对拍结果与 build 边界见 `docs/v1.2.0_manual_validation.md`（年龄仍未升级）。
 
 ## 0. 约定
 

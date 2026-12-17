@@ -44,7 +44,10 @@
   旧 `HeatmapPanel` / `heat.ts` 删除。
 - 导入页、质量卡、记录行、删除确认与基础 Button/Alert 等统一 hover / focus-visible /
   disabled / loading / empty / error 表现；危险按钮文字改用独立 `danger-ink` 令牌保证对比度。
-- 发布/使用文档更新为 v1.2.0 真实功能范围与证据边界，不将待人工对拍字段写作 verified。
+- 发布/使用文档更新为 v1.2.0 真实功能范围与证据边界；2026-12-17 用户回填的 17 人对拍
+  已登记为 build-scoped 证据：`contract.wage`、`contract.start`、玩家 `club_name`、玩家
+  `unique_id` 各 17/17 一致并在目标 build 升级；fmsave 原始状态继续注明 unconfirmed。
+- 年龄对拍 15/17 一致（S01、S09 各差 1），保持 `unconfirmed`，未伪造升级。
 
 ### Fixed
 
@@ -61,19 +64,21 @@
   版本/主题改动未增加 preload 权限。
 - 仍为本地优先、不上传、无新增联网请求；只读原存档与 SHA-256 校验语义不变；删除仅作用于
   PitchLens 数据集。
-- 不将缺人工证据的字段升级为 verified；仅目标 build `27.1.1+2511875` 的已确认字段沿用证据。
+- 不将缺人工证据的字段升级为 verified；仅目标 build `27.1.1+2511875` 的已确认字段沿用
+  证据，其他 build 不继承；年龄因证据不足继续 unconfirmed。
 
 ### Tests
 
 - `pnpm typecheck`、`pnpm build` 通过。
 - Playwright `--project=mock` **36 passed**（无删除既有测试；新增最终图表主题一致性用例）。
-- 后端 `pytest -q` **163 passed, 3 skipped**（Task 2–5 后回归；Task 6 未改后端）。
+- 后端 `pytest -q` **164 passed, 3 skipped**（含 2026-12-17 人工对拍升级后的字段验证）。
 - Task 6 截图脚本通过：52 张亮/暗与四分辨率截图，并断言页面无水平溢出。
 
 ### Known limitations
 
-- `contract.start`、`contract.wage`、俱乐部、Unique ID 与年龄的人工对拍证据仍待补齐，
-  对应字段维持 `unconfirmed`，不从 fmsave 原始状态或目标 build 推断升级；见 17 人模板。
+- 2026-12-17 的 17 人对拍仅升级 `contract.start`、`contract.wage`、玩家 `club_name` 与玩家
+  `unique_id`（限目标 build）；年龄 15/17 一致，仍为 `unconfirmed`，待补充或解释证据。
+  原始 85 行证据见 `docs/audits/v1.2.0_manual_validation.csv`。
 - `transfer_value` 展示存档原始存储单位（未转换），不是经过游戏内货币换算后的值。
 - 自动存档检测、Shortlist UI、Dashboard、AI 球探助手、移动端适配未实现；位置评分为
   PitchLens 编辑权重，不是官方评分。

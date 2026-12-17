@@ -1,8 +1,10 @@
-"""One-off maintenance: apply the manual CA/PA verification to an existing import.
+"""One-off maintenance: apply registered verifications to an existing import.
 
 The import service applies ``services/field_validation.py`` at import time.  This
 script repeats the same promotion in place for the already imported ``real.db``
-so the import id and the measured benchmark rows stay valid.
+so the import id and the measured benchmark rows stay valid.  It applies both
+the source-registry transfers (``SOURCE_VERIFICATIONS``) and the human-compared
+fields (``MANUAL_VERIFICATIONS``) for the latest ready import's exact build.
 
 Run from ``backend/``::
 
@@ -24,6 +26,8 @@ if str(BACKEND_ROOT) not in sys.path:
 from pitchlens_backend.services.field_validation import (  # noqa: E402
     MANUAL_VERIFICATIONS,
     REFERENCE,
+    SOURCE_VERIFICATIONS,
+    V120_REFERENCE,
     manual_note,
 )
 
@@ -58,12 +62,17 @@ def promote(db_path: Path) -> dict[str, int]:
             for item in MANUAL_VERIFICATIONS
             if item.game == game and item.build == build
         ]
-        if not targets:
+        source_targets = [
+            (field_name, note)
+            for field_name, target_game, target_build, note in SOURCE_VERIFICATIONS
+            if target_game == game and target_build == build
+        ]
+        if not targets and not source_targets:
             raise SystemExit(
-                f"no manual verification registered for game={game!r} build={build!r}"
+                f"no verification registered for game={game!r} build={build!r}"
             )
 
-        promoted = 0
+        manual_promoted = 0
         for item in targets:
             note = manual_note(item.field_name, game=game, build=build) or item.note
             cursor = connection.execute(
@@ -79,7 +88,24 @@ def promote(db_path: Path) -> dict[str, int]:
                 """,
                 (note, row["id"], item.field_name),
             )
-            promoted += cursor.rowcount
+            manual_promoted += cursor.rowcount
+
+        source_promoted = 0
+        for field_name, note in source_targets:
+            cursor = connection.execute(
+                """
+                UPDATE field_quality
+                SET status = 'verified',
+                    note = COALESCE(note || '; ', '') || ?
+                WHERE save_import_id = ?
+                  AND entity_type = 'player'
+                  AND entity_uid = '*'
+                  AND field_name = ?
+                  AND status = 'unconfirmed'
+                """,
+                (note, row["id"], field_name),
+            )
+            source_promoted += cursor.rowcount
 
         counts = {
             status: count
@@ -105,7 +131,12 @@ def promote(db_path: Path) -> dict[str, int]:
             (json.dumps(quality), row["id"]),
         )
         connection.commit()
-        result = {"promoted": promoted, "import_id": row["id"]}
+        result = {
+            "promoted": manual_promoted + source_promoted,
+            "manual_promoted": manual_promoted,
+            "source_promoted": source_promoted,
+            "import_id": row["id"],
+        }
         result.update(
             {name: counts.get(name, 0) for name in quality if isinstance(quality[name], int)}
         )
@@ -120,12 +151,15 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     result = promote(args.db)
     print(f"import {result['import_id']}")
-    print(f"promoted rows: {result['promoted']}")
+    print(
+        "promoted rows: {promoted} (manual={manual_promoted}, "
+        "source={source_promoted})".format(**result)
+    )
     print(
         "quality: verified={verified} unconfirmed={unconfirmed} "
         "missing={missing} not_applicable={not_applicable}".format(**result)
     )
-    print(f"reference: {REFERENCE}")
+    print(f"references: {REFERENCE}; {V120_REFERENCE}")
     return 0
 
 
