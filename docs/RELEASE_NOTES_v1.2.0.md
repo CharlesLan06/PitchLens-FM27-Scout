@@ -87,7 +87,7 @@
 | `contract.wage` | 目标 build 上 `verified`（PitchLens 人工对拍） | fmsave 原始状态 unconfirmed；2026-12-17 17/17 一致；展示原始存储单位、不换算 |
 | 俱乐部名称（球员 `club_name`） | 目标 build 上 `verified`（PitchLens 人工对拍） | fmsave 原始状态 unconfirmed；2026-12-17 17/17 一致；不推广到俱乐部其他字段 |
 | Unique ID（球员 `unique_id`） | 目标 build 上 `verified`（PitchLens 人工对拍） | fmsave 原始状态 unconfirmed；2026-12-17 17/17 一致；与本地 `uid`/`player_uid` 严格区分 |
-| 年龄 | `unconfirmed` | fmsave 原始状态 unconfirmed；2026-12-17 对拍 15/17（S01、S09 各差 1），不升级 |
+| 年龄（球员 `age`） | 目标 build 上 `verified`（PitchLens 人工对拍） | fmsave 原始状态 unconfirmed；2026-12-17 对拍 15/17 逐值一致（S01、S09 各差 1），用户确认差异源于测试存档与游戏存档的时间差并接受；CSV 保留 2 条“不一致”原始记录 |
 | 位置评分 | 计算值（非官方评分） | PitchLens 公开的编辑权重；不等于官方评分或位置熟练度 |
 | 国籍名映射 | 229/251 已映射；22 个历史条目不适用 | 不参与国家完整率统计 |
 
@@ -98,9 +98,9 @@
 
 1. **人工对拍后续项**：2026-12-17 的 17 人对拍已完成并记录在
    [v1.2.0_manual_validation.md](v1.2.0_manual_validation.md)，其中 `contract.wage`、
-   `contract.start`、玩家 `club_name`、玩家 `unique_id` 仅目标 build 升级为人工 verified，
-   说明保留 fmsave 原始 `unconfirmed`。`age` 为 15/17 一致（S01、S09 各差 1），仍为
-   `unconfirmed`，待补充/解释证据；修正后的空白模板在
+   `contract.start`、玩家 `club_name`、玩家 `unique_id` 与 `age` 仅目标 build 升级为
+   人工 verified，说明保留 fmsave 原始 `unconfirmed`。`age` 为 15/17 逐值一致，另 2 例
+   经用户确认源于存档时间差并接受；证据不宣称 17/17 数值全等。修正后的空白模板在
    [audits/v1.2.0_manual_validation_template.csv](audits/v1.2.0_manual_validation_template.csv)。
    样本随机性未记录，结论不宣称总体统计代表性。
 2. **单位**：`transfer_value` 与 `contract.wage` 是存档存储单位，未换算；UI 与导出列已明确标示。

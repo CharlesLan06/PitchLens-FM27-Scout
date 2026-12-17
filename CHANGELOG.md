@@ -47,7 +47,8 @@
 - 发布/使用文档更新为 v1.2.0 真实功能范围与证据边界；2026-12-17 用户回填的 17 人对拍
   已登记为 build-scoped 证据：`contract.wage`、`contract.start`、玩家 `club_name`、玩家
   `unique_id` 各 17/17 一致并在目标 build 升级；fmsave 原始状态继续注明 unconfirmed。
-- 年龄对拍 15/17 一致（S01、S09 各差 1），保持 `unconfirmed`，未伪造升级。
+- 年龄对拍 15/17 逐值一致（S01、S09 各差 1）；用户确认差异源于测试存档与游戏存档的
+  时间差并接受，同日在目标 build 升级为人工 verified。CSV 保留 2 条“不一致”原始记录。
 
 ### Fixed
 
@@ -65,7 +66,7 @@
 - 仍为本地优先、不上传、无新增联网请求；只读原存档与 SHA-256 校验语义不变；删除仅作用于
   PitchLens 数据集。
 - 不将缺人工证据的字段升级为 verified；仅目标 build `27.1.1+2511875` 的已确认字段沿用
-  证据，其他 build 不继承；年龄因证据不足继续 unconfirmed。
+  证据，其他 build 不继承；年龄按用户审核接受的时间差口径升级，不宣称数值 17/17 全等。
 
 ### Tests
 
@@ -76,9 +77,10 @@
 
 ### Known limitations
 
-- 2026-12-17 的 17 人对拍仅升级 `contract.start`、`contract.wage`、玩家 `club_name` 与玩家
-  `unique_id`（限目标 build）；年龄 15/17 一致，仍为 `unconfirmed`，待补充或解释证据。
-  原始 85 行证据见 `docs/audits/v1.2.0_manual_validation.csv`。
+- 2026-12-17 的 17 人对拍升级 `contract.start`、`contract.wage`、玩家 `club_name`、玩家
+  `unique_id` 与 `age`（限目标 build）。年龄为 15/17 逐值一致，另 2 例经用户确认为存档
+  时间差并接受；结论不宣称年龄在所有存档时点都相同。原始 85 行证据见
+  `docs/audits/v1.2.0_manual_validation.csv`。
 - `transfer_value` 展示存档原始存储单位（未转换），不是经过游戏内货币换算后的值。
 - 自动存档检测、Shortlist UI、Dashboard、AI 球探助手、移动端适配未实现；位置评分为
   PitchLens 编辑权重，不是官方评分。

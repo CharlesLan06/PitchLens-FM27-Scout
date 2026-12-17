@@ -21,9 +21,10 @@
   `club_name`、玩家 `unique_id` 各 **17/17 一致**，因此仅在该目标 build 上按 PitchLens
   人工对拍升级为 verified，并在说明中保留“fmsave 原始状态 unconfirmed”；证据见
   [`v1.2.0_manual_validation.md`](v1.2.0_manual_validation.md)。
-- `age` 对拍为 **15/17**（S01 存档 21 / 游戏 22；S09 存档 22 / 游戏 23），证据不足，
-  继续 **unconfirmed**；俱乐部自身的 `unique_id` 等其他字段也不随球员字段升级。
-  修正后的空白模板见
+- `age` 对拍为 **15/17 逐值一致**（S01 存档 21 / 游戏 22；S09 存档 22 / 游戏 23），
+  用户确认两例差 1 源于测试存档与游戏存档的时间差并接受，因此同样仅在目标 build 上按
+  PitchLens 人工对拍升级为 verified；证据 CSV 保留 2 条“不一致”原始记录，结论不宣称
+  不同存档时点的年龄全等。俱乐部自身的 `unique_id` 等其他字段不随球员字段升级。空白模板见
   [`audits/v1.2.0_manual_validation_template.csv`](audits/v1.2.0_manual_validation_template.csv)。
 - `uid` / `player_uid` 是本地行主键，用于快照、收藏夹和比较引用；`unique_id` 是独立的
   游戏世界编号，界面单列为“Unique ID（球员唯一编号）”，两者不互相替代。

@@ -7,7 +7,8 @@
 >
 > **状态列是 fmsave 原始注册状态**。PitchLens 可在目标 build 上按单独证据覆盖部分字段：
 > 规则入口为 `backend/pitchlens_backend/services/field_validation.py`；2026-12-17 的 17 人
-> 对拍结果与 build 边界见 `docs/v1.2.0_manual_validation.md`（年龄仍未升级）。
+> 对拍结果与 build 边界见 `docs/v1.2.0_manual_validation.md`（五项均已按人工对拍升级；
+> 年龄的 2 例存档时点差异经用户确认接受）。
 
 ## 0. 约定
 
@@ -46,7 +47,7 @@
 | `player.full_name` | `Player.full_name` | str \| None | unconfirmed | 任一缺失则为 None |
 | `player.legal_name` | `Player.legal_name` | str \| None | unconfirmed | |
 | `player.birth_date` | `Player.birth_date` | date \| None | unconfirmed | |
-| `player.age` | `Player.age` | int \| None | unconfirmed | 存档时点年龄 |
+| `player.age` | `Player.age` | int \| None | unconfirmed（fmsave）；目标 build 按 PitchLens 人工对拍 verified | 存档时点年龄；2 例时点差异经用户确认接受 |
 | `player.nation_id` | `Player.nation_id` | int \| None | unconfirmed | 存档内国家 ID，无名称 |
 | `player.second_nation_ids` | `Player.second_nation_ids` | tuple[int] | verified | 第二国籍 ID 列表 |
 | `player.home_grown_nation_ids` | `Player.home_grown_nation_ids` | tuple[int] | verified | 青训国籍 |

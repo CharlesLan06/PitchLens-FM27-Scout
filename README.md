@@ -37,9 +37,9 @@ PitchLens 读取你的 Football Manager 2027 存档，在本机生成可检索�
   替代项，最后一个不可删且有前后端双重保护）；二次确认明确展示将删除的球员/俱乐部/国家
   快照数量，并提示不删除原存档。Shortlist / 比较预设等用户数据不会被级联删除。
 - **字段证据扩展**：`contract_end_date` 可空字段与迁移；`transfer_value` 保留存档原始存储值
-  与单位说明，不静默换算；2026-12-17 的 17 人对拍让合同开始日期、周薪、球员俱乐部名与
-  Player Unique ID 仅在目标 build 上按 PitchLens 人工证据升级，年龄因 15/17 不一致保持
-  `unconfirmed`；说明中保留 fmsave 原始状态。
+  与单位说明，不静默换算；2026-12-17 的 17 人对拍让合同开始日期、周薪、球员俱乐部名、
+  Player Unique ID 与年龄仅在目标 build 上按 PitchLens 人工证据升级（年龄的 2 例时点差异
+  经用户确认接受）；说明中保留 fmsave 原始状态与年龄原始 15/17 一致、2 例差 1 的记录。
 - **位置评分补全**：后端补齐 15 个位置的透明权重评分（与官方评分、位置熟练度区分）；
   missing 必需属性不补 0、unconfirmed 保留标记。权重来源与覆盖见
   [docs/v1.2.0_task3_position_matrix.md](docs/v1.2.0_task3_position_matrix.md)。
@@ -144,9 +144,10 @@ backend\.venv\Scripts\python.exe -m pytest backend\tests -q
   [docs/v1.2.0_task2_fields.md](docs/v1.2.0_task2_fields.md)。`transfer_value` 以存档原始存储值
   展示并标明单位，不做静默换算。
 - 2026-12-17 的 17 人对拍结果：合同开始日期、周薪（原始存储单位）、球员俱乐部名与 Player
-  Unique ID 各 17/17 一致，仅在 FM27 `27.1.1+2511875` 上按 PitchLens 人工对拍升级为
-  verified（fmsave 原始状态仍是 unconfirmed，UI/说明保留）；年龄 15/17 一致（S01、S09
-  各差 1），继续 `unconfirmed`。完整证据见
+  Unique ID 各 17/17 一致；年龄 15/17 逐值一致（S01、S09 各差 1），用户确认差异来自测试
+  存档与游戏存档的时间差并接受。五项仅在 FM27 `27.1.1+2511875` 上按 PitchLens 人工对拍
+  升级为 verified（fmsave 原始状态仍是 unconfirmed，UI/说明保留）；年龄的 CSV 仍如实记录
+  2 条“不一致”，不改值、不写成 17/17 全等。完整证据见
   [docs/v1.2.0_manual_validation.md](docs/v1.2.0_manual_validation.md)，原始 85 行明细见
   [docs/audits/v1.2.0_manual_validation.csv](docs/audits/v1.2.0_manual_validation.csv)。
 - 位置评分是 PitchLens 的透明编辑权重计算，**不是官方评分**，也不等同于“位置熟练度”字段；

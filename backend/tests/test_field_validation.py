@@ -62,14 +62,17 @@ def test_v120_manual_sample_upgrades_only_the_matching_fields() -> None:
     upgraded = apply_manual_verifications(evidence, game=GAME, build=BUILD)
     by_field = {item.field_name: item for item in upgraded}
 
-    for field_name in ("contract.wage", "contract.start", "club_name", "unique_id"):
+    for field_name in ("contract.wage", "contract.start", "club_name", "unique_id", "age"):
         assert by_field[field_name].status is FieldStatus.VERIFIED
         assert "PitchLens 人工对拍验证，fmsave 原始状态 unconfirmed" in by_field[field_name].note
         assert V120_REFERENCE in by_field[field_name].note
 
-    # Age matched 15/17 in the user-supplied game values; it must not be promoted.
-    assert by_field["age"].status is FieldStatus.UNCONFIRMED
-    assert by_field["age"].note == "adapter"
+    # Age matched 15/17 exactly; the two +1 differences were reviewed and
+    # accepted by the user as the time gap between the two saves.  Keep that
+    # rationale in the promoted note so the evidence is not overstated.
+    assert "15/17" in by_field["age"].note
+    assert "时间差" in by_field["age"].note
+    assert "用户确认" in by_field["age"].note
 
 
 def test_other_build_is_untouched() -> None:
@@ -79,6 +82,7 @@ def test_other_build_is_untouched() -> None:
         _evidence("contract.start"),
         _evidence("club_name"),
         _evidence("unique_id"),
+        _evidence("age"),
     ]
     result = apply_manual_verifications(evidence, game=GAME, build="27.2.0+999999")
     assert all(item.status is FieldStatus.UNCONFIRMED for item in result)
@@ -117,7 +121,10 @@ def test_manual_note_points_at_validation_document() -> None:
         assert field_note is not None
         assert V120_REFERENCE in field_note
         assert manual_note(field_name, game=GAME, build="0") is None
-    assert manual_note("age", game=GAME, build=BUILD) is None
+    age_note = manual_note("age", game=GAME, build=BUILD)
+    assert age_note is not None
+    assert "时间差" in age_note
+    assert manual_note("age", game=GAME, build="0") is None
 
 
 def test_override_list_is_scoped_to_the_validated_build() -> None:
@@ -128,6 +135,7 @@ def test_override_list_is_scoped_to_the_validated_build() -> None:
         "contract.start",
         "club_name",
         "unique_id",
+        "age",
     }
     assert {item.game for item in MANUAL_VERIFICATIONS} == {"FM27"}
     assert {item.build for item in MANUAL_VERIFICATIONS} == {"27.1.1+2511875"}

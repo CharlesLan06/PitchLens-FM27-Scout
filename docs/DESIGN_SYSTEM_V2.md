@@ -116,5 +116,5 @@ Task 1 的提交为 `6225d96`；Task 6 在同一套令牌上完成了跨页面�
 
 - 应用仍为桌面优先，不承诺手机布局；本轮只验证四档桌面分辨率。
 - 截图使用仓库内脚本生成的合成演示数据，不含真实存档或球员数据。
-- 人工对拍结果与字段证据边界见 `docs/v1.2.0_manual_validation.md`、`docs/v1.2.0_task2_fields.md`；年龄仍待补证
+- 人工对拍结果与字段证据边界见 `docs/v1.2.0_manual_validation.md`、`docs/v1.2.0_task2_fields.md`；五项均已按人工对拍升级（年龄的时点差异经用户审核接受）
   与 `docs/v1.2.0_task6_final.md`；未把缺证据字段包装为 verified。

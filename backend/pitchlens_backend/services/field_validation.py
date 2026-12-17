@@ -11,8 +11,12 @@ For v1.2.0 the user supplied in-game values for a second 17-player sample
 (2026-12-17).  Save values were read from the imported snapshot and compared;
 ``contract.wage``, ``contract.start``, ``club_name`` and ``unique_id`` matched
 17/17, so they are promoted for the same exact FM27 build.  ``age`` matched
-15/17 and stays ``unconfirmed``.  The original fmsave status is kept in each
-promoted note; see ``docs/v1.2.0_manual_validation.md``.
+15/17 exactly; for S01 and S09 the game value was one year higher.  The user
+confirmed that the difference comes from the time gap between the test save
+and the save used for the in-game check and accepted it, so ``age`` is promoted
+for the same exact build as well.  The original fmsave status and the two
+non-identical sample values are kept in the notes/evidence; see
+``docs/v1.2.0_manual_validation.md``.
 
 The promotion is scoped to the exact game/build that was validated: the sample
 proves how *fmsave decodes that build*, not that every future build is decoded
@@ -103,6 +107,15 @@ MANUAL_VERIFICATIONS: tuple[ManualVerification, ...] = (
         "27.1.1+2511875",
         "PitchLens 人工对拍验证，fmsave 原始状态 unconfirmed；"
         "17/17 与游戏内 Unique ID 一致；不替代内部 player_uid（2026-12-17）；"
+        f"see {V120_REFERENCE}",
+    ),
+    ManualVerification(
+        "age",
+        "FM27",
+        "27.1.1+2511875",
+        "PitchLens 人工对拍验证，fmsave 原始状态 unconfirmed；"
+        "17 人样本中 15/17 与存档值一致，2 例差 1 经用户确认为测试存档与"
+        "游戏存档的时间差并接受（2026-12-17）；"
         f"see {V120_REFERENCE}",
     ),
 )

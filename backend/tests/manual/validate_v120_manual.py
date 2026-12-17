@@ -133,6 +133,14 @@ def _compare(field_name: str, save_value: str, game_value: str) -> tuple[str, st
         game_date = _parse_date(game_value)
         if saved_date is not None and game_date == saved_date:
             return "一致", "日期格式不同，归一为同一日历日（YYYY-MM-DD）"
+    if field_name == "age":
+        # The raw values stay recorded as a mismatch.  Promotion is based on
+        # the user's review of the time gap between the test save and the save
+        # used for the in-game check, not on pretending the values were equal.
+        return "不一致", (
+            f"游戏值 {game_value} 与存档值 {save_value} 不同；用户确认是测试存档与"
+            "游戏存档的时间差所致，接受该差异并批准按人工对拍升级（2026-12-17）"
+        )
     return "不一致", f"游戏值 {game_value} 与存档值 {save_value} 不同；未升级该字段"
 
 
@@ -246,7 +254,9 @@ def validate(
         row.conclusion = conclusion
         row.reviewer = reviewer
         row.reviewed_at = reviewed_at
-        row.notes = auto_note if not row.notes else f"{row.notes}; {auto_note}".strip("; ")
+        # Notes are generated output, not user input, so regenerate them each
+        # run instead of appending the same sentence again.
+        row.notes = auto_note
         per_field[row.field][conclusion] += 1
         if conclusion != "一致":
             anomalies.append(
