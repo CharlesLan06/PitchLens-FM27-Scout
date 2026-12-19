@@ -14,12 +14,17 @@ const SERIES_TOKENS = [
   'var(--color-series-5)',
   'var(--color-series-6)',
 ];
+type MarkerShapeIndex = 0 | 1 | 2 | 3 | 4 | 5;
+const LABEL_WIDTH = 112;
+const VALUE_WIDTH = 52;
+const VALUE_GAP = 6;
+
 function seriesToken(index: number): string {
   return SERIES_TOKENS[index % SERIES_TOKENS.length] ?? SERIES_TOKENS[0] ?? 'currentColor';
 }
 
 /** One marker geometry per player slot, so identity never depends on colour alone. */
-function MarkerShape({
+export function MarkerShape({
   index,
   hollow = false,
   size = 14,
@@ -28,7 +33,7 @@ function MarkerShape({
   hollow?: boolean;
   size?: number;
 }) {
-  const shape = index % 6;
+  const shape = (index % 6) as MarkerShapeIndex;
   const common = {
     fill: hollow ? 'var(--color-surface-1)' : 'currentColor',
     stroke: 'currentColor',
@@ -59,6 +64,10 @@ function MarkerShape({
       ) : null}
     </svg>
   );
+}
+
+export function seriesColor(index: number): string {
+  return seriesToken(index);
 }
 
 const STATUS_SHORT: Record<FieldStatus, string> = {
@@ -128,22 +137,29 @@ export function AttributeGapMatrix({ result }: { result: ComparisonResult }) {
     setCollapsed((current) => ({ ...current, [id]: !current[id] }));
   };
 
+  const valueColumnWidth =
+    players.length * VALUE_WIDTH + Math.max(0, players.length - 1) * VALUE_GAP;
+
   return (
-    <section className="card p-5" data-testid="compare-gap-matrix" aria-labelledby="gap-matrix-title">
+    <section className="card p-5 lg:p-6" data-testid="compare-gap-matrix" aria-labelledby="gap-matrix-title">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
         <div className="min-w-0">
-          <h2 id="gap-matrix-title" className="text-[15px] font-semibold text-text-primary">
+          <h2 id="gap-matrix-title" className="text-16 font-semibold tracking-tight text-text-primary">
             属性差距矩阵
           </h2>
-          <p className="mt-1 max-w-2xl text-11 leading-5 text-text-muted">
-            每行一项原始属性（0–20）；区段连接该行最小值与最大值，标记是各球员的值。悬停或键盘聚焦某行查看完整读数。
+          <p className="mt-1.5 max-w-2xl text-12 leading-5 text-text-muted">
+            每行是一项原始属性（0–20 分）。横条连接参与比较的最低与最高值，标记是各球员的读数；
+            悬停或键盘聚焦某一行查看完整读数与统计。
           </p>
         </div>
         <ul className="flex flex-wrap items-center gap-x-4 gap-y-1.5" aria-label="球员图例">
           {players.map((player, index) => (
-            <li key={player.player_uid} className="inline-flex items-center gap-1.5 text-11 text-text-secondary">
-              <MarkerShape index={index} size={13} />
-              <span className="max-w-[112px] truncate" title={player.name ?? '未命名球员'}>
+            <li
+              key={player.player_uid}
+              className="inline-flex items-center gap-1.5 text-12 font-medium text-text-secondary"
+            >
+              <MarkerShape index={index} size={14} />
+              <span className="max-w-[120px] truncate" title={player.name ?? '未命名球员'}>
                 {player.name ?? '未命名球员'}
               </span>
             </li>
@@ -152,14 +168,17 @@ export function AttributeGapMatrix({ result }: { result: ComparisonResult }) {
       </div>
 
       <div
-        className="mt-3 flex min-h-[48px] flex-wrap items-center gap-x-4 gap-y-1 rounded-control border border-line-subtle bg-surface-2 px-3 py-2"
+        className="mt-4 flex min-h-[52px] flex-wrap items-center gap-x-4 gap-y-1.5 rounded-panel border border-line-subtle bg-surface-2/70 px-4 py-2.5"
         data-testid="gap-inspect"
         aria-live="polite"
       >
         {inspected ? (
           <>
-            <span className="text-11 text-text-muted">
-              当前检查 <strong className="ml-1 text-12 font-semibold text-text-primary">{attributeLabel(inspected.key)}</strong>
+            <span className="text-12 text-text-muted">
+              当前检查{' '}
+              <strong className="text-13 font-semibold text-text-primary">
+                {attributeLabel(inspected.key)}
+              </strong>
             </span>
             {players.map((player) => {
               const uid = player.player_uid;
@@ -169,7 +188,7 @@ export function AttributeGapMatrix({ result }: { result: ComparisonResult }) {
               return (
                 <span
                   key={uid}
-                  className="inline-flex items-center gap-1 text-11 text-text-secondary"
+                  className="inline-flex items-center gap-1 text-12 text-text-secondary"
                   data-testid={`gap-inspect-${uid}`}
                   data-status={status}
                 >
@@ -186,18 +205,23 @@ export function AttributeGapMatrix({ result }: { result: ComparisonResult }) {
                 </span>
               );
             })}
-            <span className="text-11 tabular-nums text-text-muted">
+            <span className="text-12 tabular-nums text-text-muted">
               最小 {inspected.min_value ?? '—'} · 最大 {inspected.max_value ?? '—'} · 均值{' '}
-              {inspected.mean === null || inspected.mean === undefined ? '—' : inspected.mean.toFixed(2)} · 差距{' '}
-              {inspected.spread ?? '—'}（后端计算）
+              {inspected.mean === null || inspected.mean === undefined
+                ? '—'
+                : inspected.mean.toFixed(2)}{' '}
+              · 差距 {inspected.spread ?? '—'}（后端计算）
             </span>
           </>
         ) : (
-          <span className="text-11 text-text-muted">暂无可检查的属性。</span>
+          <span className="text-12 text-text-muted">暂无可检查的属性。</span>
         )}
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-11 text-text-muted" aria-label="标记图例">
+      <div
+        className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-11 text-text-muted"
+        aria-label="标记图例"
+      >
         <span className="inline-flex items-center gap-1.5">
           <MarkerShape index={0} /> 实心标记 = 已验证
         </span>
@@ -207,32 +231,44 @@ export function AttributeGapMatrix({ result }: { result: ComparisonResult }) {
         <span>— 缺失或 N/A：不画在轴上，也不参与最小/最大/均值/差距/排名</span>
       </div>
 
-      <div className="mt-2 flex items-center gap-3 border-b border-line-subtle pb-1 text-10 text-text-muted" aria-hidden="true">
-        <span className="w-[100px] shrink-0">属性</span>
-        <span className="flex min-w-[112px] flex-1 justify-between px-1">
+      <div
+        className="mt-4 flex items-center gap-4 border-b border-line-subtle pb-2 text-11 text-text-muted"
+        aria-hidden="true"
+      >
+        <span className="shrink-0" style={{ width: LABEL_WIDTH }}>
+          属性
+        </span>
+        <span className="flex min-w-[120px] flex-1 justify-between px-1">
           {AXIS_TICKS.map((tick) => (
             <span key={tick} className="tabular-nums">
               {tick}
             </span>
           ))}
         </span>
-        <span className="flex shrink-0 justify-end gap-1" style={{ width: `${players.length * 48 + Math.max(0, players.length - 1) * 4}px` }}>
+        <span className="flex shrink-0 justify-end" style={{ width: valueColumnWidth, gap: VALUE_GAP }}>
           {players.map((player) => (
-            <span key={player.player_uid} className="block w-12 truncate text-right">
+            <span
+              key={player.player_uid}
+              className="block truncate text-right font-medium"
+              style={{ width: VALUE_WIDTH }}
+            >
               {player.name ?? '—'}
             </span>
           ))}
         </span>
       </div>
 
-      <div className="max-h-[560px] overflow-y-auto overscroll-contain pr-1" data-testid="gap-scroll-area">
+      <div
+        className="scrollbar-thin max-h-[600px] overflow-y-auto overscroll-contain pr-1"
+        data-testid="gap-scroll-area"
+      >
         {grouped.map((group) => {
           const open = !collapsed[group.id];
           return (
             <div key={group.id} className="border-b border-line-subtle last:border-b-0">
               <button
                 type="button"
-                className="group flex w-full items-center gap-2 rounded-control px-1 py-2 text-left transition-colors duration-150 hover:bg-row-hover focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
+                className="group flex w-full items-center gap-2 rounded-control px-1.5 py-2.5 text-left transition-colors duration-150 hover:bg-row-hover focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
                 aria-expanded={open}
                 aria-controls={`gap-group-${group.id}`}
                 aria-label={`${group.label}属性，${group.metrics.length} 项`}
@@ -240,12 +276,12 @@ export function AttributeGapMatrix({ result }: { result: ComparisonResult }) {
                 onClick={() => toggle(group.id)}
               >
                 <span
-                  className={`inline-block w-3 text-11 text-text-muted transition-transform duration-150 ${open ? 'rotate-90' : ''}`}
+                  className={`inline-block w-3 text-13 text-text-muted transition-transform duration-150 ${open ? 'rotate-90' : ''}`}
                   aria-hidden="true"
                 >
                   ›
                 </span>
-                <span className="text-13 font-semibold text-text-primary">{group.label}</span>
+                <span className="text-14 font-semibold text-text-primary">{group.label}</span>
                 <span className="text-11 tabular-nums text-text-muted">{group.metrics.length} 项</span>
                 <span className="hidden text-11 text-text-muted sm:inline">{group.description}</span>
               </button>
@@ -262,7 +298,11 @@ export function AttributeGapMatrix({ result }: { result: ComparisonResult }) {
                     const min = metric.min_value;
                     const max = metric.max_value;
                     const span =
-                      min !== null && min !== undefined && max !== null && max !== undefined && max > min
+                      min !== null &&
+                      min !== undefined &&
+                      max !== null &&
+                      max !== undefined &&
+                      max > min
                         ? `${((max - min) / (AXIS_MAX - AXIS_MIN)) * 100}%`
                         : null;
                     return (
@@ -271,26 +311,40 @@ export function AttributeGapMatrix({ result }: { result: ComparisonResult }) {
                         tabIndex={0}
                         role="group"
                         aria-label={`${attributeLabel(metric.key)}，${players
-                          .map((player) => `${player.name ?? '球员'} ${valueLabel(metric, player.player_uid)} ${STATUS_META[metric.statuses[String(player.player_uid)] ?? 'missing'].short}`)
+                          .map(
+                            (player) =>
+                              `${player.name ?? '球员'} ${valueLabel(metric, player.player_uid)} ${
+                                STATUS_META[metric.statuses[String(player.player_uid)] ?? 'missing'].short
+                              }`,
+                          )
                           .join('；')}`}
-                        className={`grid cursor-default grid-cols-[100px_minmax(112px,1fr)_auto] items-center gap-3 rounded-control px-1 py-1.5 transition-colors duration-150 hover:bg-row-hover focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent ${
+                        className={`grid cursor-default items-center gap-4 rounded-control px-1.5 py-2 transition-colors duration-150 hover:bg-row-hover focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent ${
                           inspected?.key === metric.key ? 'bg-surface-2' : ''
                         }`}
+                        style={{
+                          gridTemplateColumns: `${LABEL_WIDTH}px minmax(120px, 1fr) ${valueColumnWidth}px`,
+                        }}
                         data-testid={`gap-row-${metric.key}`}
                         data-gap-row={metric.key}
                         onMouseEnter={() => setHoveredKey(metric.key)}
                         onFocus={() => setFocusedKey(metric.key)}
                         onBlur={() => setFocusedKey((current) => (current === metric.key ? null : current))}
                       >
-                        <span className="truncate text-12 text-text-secondary" title={attributeLabel(metric.key)}>
+                        <span
+                          className="truncate text-12 font-medium text-text-secondary"
+                          title={attributeLabel(metric.key)}
+                        >
                           {attributeLabel(metric.key)}
                         </span>
-                        <span className="relative block h-6" data-testid={`gap-plot-${metric.key}`}>
-                          <span className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-line-strong" aria-hidden="true" />
+                        <span className="relative block h-7" data-testid={`gap-plot-${metric.key}`}>
+                          <span
+                            className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-line-strong"
+                            aria-hidden="true"
+                          />
                           {AXIS_TICKS.slice(1, -1).map((tick) => (
                             <span
                               key={tick}
-                              className="absolute inset-y-1 w-px bg-line-subtle"
+                              className="absolute inset-y-1.5 w-px bg-line-subtle"
                               style={{ left: positionOnAxis(tick) }}
                               aria-hidden="true"
                             />
@@ -312,7 +366,12 @@ export function AttributeGapMatrix({ result }: { result: ComparisonResult }) {
                             const uid = player.player_uid;
                             const value = metric.values[String(uid)];
                             const status = metric.statuses[String(uid)] ?? 'missing';
-                            if (value === null || value === undefined || status === 'missing' || status === 'not_applicable') {
+                            if (
+                              value === null ||
+                              value === undefined ||
+                              status === 'missing' ||
+                              status === 'not_applicable'
+                            ) {
                               return null;
                             }
                             const hollow = status === 'unconfirmed';
@@ -326,31 +385,36 @@ export function AttributeGapMatrix({ result }: { result: ComparisonResult }) {
                                 data-value={value}
                                 title={`${player.name ?? '球员'} · ${attributeLabel(metric.key)} ${value} · ${STATUS_META[status].label}`}
                               >
-                                <MarkerShape index={index} hollow={hollow} />
+                                <MarkerShape index={index} hollow={hollow} size={15} />
                               </span>
                             );
                           })}
                           {validValues.length === 0 ? (
-                            <span className="absolute inset-0 flex items-center justify-center text-10 text-text-muted">无可用读数</span>
+                            <span className="absolute inset-0 flex items-center justify-center text-11 text-text-muted">
+                              无可用读数
+                            </span>
                           ) : null}
                         </span>
-                        <span className="flex shrink-0 justify-end gap-1">
+                        <span className="flex shrink-0 justify-end" style={{ gap: VALUE_GAP }}>
                           {players.map((player) => {
                             const uid = player.player_uid;
                             const status = metric.statuses[String(uid)] ?? 'missing';
                             return (
                               <span
                                 key={uid}
-                                className="flex w-12 flex-col items-end leading-tight"
+                                className="flex flex-col items-end leading-tight"
+                                style={{ width: VALUE_WIDTH }}
                                 data-testid={`gap-value-${metric.key}-${uid}`}
                                 data-status={status}
                               >
-                                <span className={`text-12 font-medium tabular-nums ${statusAccent(status)}`}>
+                                <span
+                                  className={`text-12 font-semibold tabular-nums ${statusAccent(status)}`}
+                                >
                                   {status === 'not_applicable' ? 'N/A' : valueLabel(metric, uid)}
                                 </span>
                                 {status !== 'verified' ? (
                                   <span
-                                    className={`text-9 ${
+                                    className={`text-10 ${
                                       status === 'unconfirmed'
                                         ? 'text-status-unconfirmed underline decoration-dotted underline-offset-2'
                                         : 'text-text-muted'

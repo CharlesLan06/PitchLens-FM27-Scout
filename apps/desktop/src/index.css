@@ -2,377 +2,484 @@
 @import './styles/tokens.css';
 
 /*
- * All raw values live in `styles/tokens.css`. This file only maps them onto
- * element defaults and the shared component utilities (card / btn / input /
- * chip / skeleton) so pages never repeat a colour or a radius.
+ * All raw values live in `styles/tokens.css`. This file maps them onto
+ * element defaults and shared component classes. Component classes live in
+ * `@layer components` so Tailwind utilities (h-8, px-3, text-11 …) can still
+ * override them in individual call sites.
  */
 
-:root {
-  color-scheme: dark;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-}
+@layer base {
+  :root {
+    color-scheme: dark;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+  }
 
-/* Native controls (scrollbars, select popups) follow the applied theme. */
-html[data-theme='dark'] {
-  color-scheme: dark;
-}
-html[data-theme='light'] {
-  color-scheme: light;
-}
+  html[data-theme='dark'] {
+    color-scheme: dark;
+  }
 
-* {
-  box-sizing: border-box;
-}
+  html[data-theme='light'] {
+    color-scheme: light;
+  }
 
-html,
-body,
-#root {
-  height: 100%;
-}
+  * {
+    box-sizing: border-box;
+  }
 
-body {
-  margin: 0;
-  background: var(--color-canvas);
-  color: var(--color-text-primary);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
-  overflow: hidden;
-}
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
 
-::selection {
-  background: var(--color-accent-subtle);
-}
+  body {
+    margin: 0;
+    background: var(--color-canvas);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
 
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
+  ::selection {
+    background: var(--color-accent-subtle);
+  }
 
-::-webkit-scrollbar-track {
-  background: transparent;
-}
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
 
-::-webkit-scrollbar-thumb {
-  background: var(--color-scrollbar);
-  border-radius: var(--radius-pill);
-  border: 3px solid var(--color-canvas);
-}
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
 
-::-webkit-scrollbar-thumb:hover {
-  background: var(--color-scrollbar-hover);
-}
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-scrollbar);
+    border-radius: var(--radius-pill);
+    border: 3px solid transparent;
+    background-clip: padding-box;
+  }
 
-input[type='number']::-webkit-outer-spin-button,
-input[type='number']::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-scrollbar-hover);
+    background-clip: padding-box;
+  }
 
-input[type='number'] {
-  appearance: textfield;
-  -moz-appearance: textfield;
-}
+  input[type='number']::-webkit-outer-spin-button,
+  input[type='number']::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
 
-button,
-input,
-select {
-  font: inherit;
-}
+  input[type='number'] {
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
 
-button {
-  cursor: pointer;
-}
+  input[type='checkbox'] {
+    accent-color: var(--color-accent);
+  }
 
-button:disabled {
-  cursor: not-allowed;
-}
+  button,
+  input,
+  select {
+    font: inherit;
+  }
 
-/* Focus ring — visible, theme-aware, never a neon glow. */
-:focus-visible {
-  outline: none;
-  box-shadow: var(--color-focus-ring);
-}
+  button {
+    cursor: pointer;
+  }
 
-/* ---- shared surface utilities ---- */
+  button:disabled {
+    cursor: not-allowed;
+  }
 
-.card {
-  background: var(--color-surface-1);
-  border: 1px solid var(--color-line-subtle);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-}
-
-.card-flat {
-  background: var(--color-panel);
-  border: 1px solid var(--color-line-subtle);
-  border-radius: var(--radius-panel);
-}
-
-/* ---- buttons ---- */
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 38px;
-  padding: 0 14px;
-  border-radius: var(--radius-control);
-  border: 1px solid var(--color-line-strong);
-  background: var(--color-btn);
-  color: var(--color-btn-ink);
-  font-size: var(--text-13);
-  font-weight: 600;
-  white-space: nowrap;
-  transition:
-    background 180ms ease,
-    border-color 180ms ease,
-    color 180ms ease;
-}
-
-.btn:hover:not(:disabled) {
-  background: var(--color-btn-hover);
-  border-color: var(--color-line-strong);
-}
-
-.btn:active:not(:disabled) {
-  transform: translateY(1px);
-}
-
-.btn:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-.btn-primary {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: var(--color-text-inverse);
-}
-
-.btn-primary:hover:not(:disabled) {
-  background: var(--color-accent-hover);
-  border-color: var(--color-accent-hover);
-}
-
-.btn-secondary {
-  background: var(--color-surface-2);
-  border-color: var(--color-line-subtle);
-  color: var(--color-text-primary);
-}
-
-.btn-secondary:hover:not(:disabled) {
-  background: var(--color-row-hover);
-  border-color: var(--color-line-strong);
-}
-
-.btn-ghost {
-  background: transparent;
-  border-color: transparent;
-  color: var(--color-text-secondary);
-}
-
-.btn-ghost:hover:not(:disabled) {
-  background: var(--color-surface-2);
-  color: var(--color-text-primary);
-}
-
-.btn-danger {
-  background: var(--color-danger);
-  border-color: var(--color-danger);
-  color: var(--color-danger-ink);
-}
-
-.btn-danger:hover:not(:disabled) {
-  opacity: 0.9;
-}
-
-/* ---- inputs / selects ---- */
-
-.input {
-  height: 38px;
-  width: 100%;
-  border-radius: var(--radius-control);
-  border: 1px solid var(--color-line-control);
-  background: var(--color-surface-1);
-  color: var(--color-text-primary);
-  padding: 0 11px;
-  font-size: var(--text-13);
-  outline: none;
-  transition:
-    border-color 180ms ease,
-    box-shadow 180ms ease;
-}
-
-.input::placeholder {
-  color: var(--color-placeholder);
-}
-
-.input:focus {
-  border-color: var(--color-accent);
-  box-shadow: var(--color-focus-ring);
-}
-
-.select {
-  appearance: none;
-  height: 38px;
-  border-radius: var(--radius-control);
-  border: 1px solid var(--color-line-control);
-  background:
-    linear-gradient(45deg, transparent 50%, var(--color-chevron) 50%) calc(100% - 15px) 16px / 5px 5px no-repeat,
-    linear-gradient(135deg, var(--color-chevron) 50%, transparent 50%) calc(100% - 10px) 16px / 5px 5px no-repeat,
-    var(--color-surface-1);
-  color: var(--color-text-primary);
-  padding: 0 30px 0 11px;
-  font-size: var(--text-13);
-  outline: none;
-}
-
-.select:focus {
-  border-color: var(--color-accent);
-  box-shadow: var(--color-focus-ring);
-}
-
-.label {
-  display: block;
-  margin-bottom: 6px;
-  color: var(--color-text-muted);
-  font-size: var(--text-11);
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-/* ---- chips ---- */
-
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  border-radius: var(--radius-chip);
-  border: 1px solid var(--color-chip-border);
-  background: var(--color-chip-bg);
-  color: var(--color-chip-ink);
-  padding: 3px 9px;
-  font-size: var(--text-11);
-  font-weight: 600;
-}
-
-.chip-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-chip);
-  border: 1px solid var(--color-line-control);
-  background: var(--color-surface-1);
-  color: var(--color-text-secondary);
-  padding: 6px 9px;
-  font-size: var(--text-12);
-  font-weight: 600;
-  transition: all 180ms ease;
-}
-
-.chip-button:hover {
-  border-color: var(--color-line-strong);
-  color: var(--color-text-primary);
-}
-
-.chip-button[data-active='true'] {
-  border-color: var(--color-accent);
-  background: var(--color-accent-subtle);
-  color: var(--color-accent);
-}
-
-/* ---- import quality distribution bar ----
- * Four states share the badge shapes (solid dot / dashed dot / hollow ring /
- * slash) and also carry distinct fill textures, so the bar never depends on
- * colour alone. Widths come from the real registry counts. */
-
-.quality-bar {
-  display: flex;
-  width: 100%;
-  min-height: 10px;
-  overflow: hidden;
-  border: 1px solid var(--color-line-subtle);
-  border-radius: var(--radius-pill);
-  background: var(--color-well);
-}
-
-.quality-bar__segment {
-  min-width: 2px;
-  height: 10px;
-}
-
-.quality-bar__segment[data-status='verified'] {
-  background-color: var(--color-status-verified);
-}
-
-.quality-bar__segment[data-status='unconfirmed'] {
-  background-color: color-mix(in srgb, var(--color-status-unconfirmed) 20%, transparent);
-  background-image: repeating-linear-gradient(
-    135deg,
-    var(--color-status-unconfirmed) 0 2px,
-    transparent 2px 6px
-  );
-}
-
-.quality-bar__segment[data-status='missing'] {
-  background-color: transparent;
-  background-image: radial-gradient(var(--color-status-missing) 1px, transparent 1.2px);
-  background-size: 5px 5px;
-  box-shadow: inset 0 0 0 1px var(--color-status-missing);
-}
-
-.quality-bar__segment[data-status='not_applicable'] {
-  background-color: transparent;
-  background-image: repeating-linear-gradient(
-    45deg,
-    var(--color-status-not_applicable) 0 1px,
-    transparent 1px 4px
-  );
-  box-shadow: inset 0 0 0 1px var(--color-status-not_applicable);
-}
-
-/* ---- skeleton ---- */
-
-.skeleton {
-  position: relative;
-  overflow: hidden;
-  background: var(--color-skeleton);
-  border-radius: var(--radius-chip);
-}
-
-.skeleton::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  transform: translateX(-100%);
-  background: linear-gradient(90deg, transparent, var(--color-skeleton-shimmer), transparent);
-  animation: shimmer 1.4s infinite;
-}
-
-@keyframes shimmer {
-  100% {
-    transform: translateX(100%);
+  /* Focus ring — visible, theme-aware, never a neon glow. */
+  :focus-visible {
+    outline: none;
+    box-shadow: var(--color-focus-ring);
   }
 }
 
-.fade-in {
-  animation: fade-in 180ms ease both;
-}
+@layer components {
+  /* ---- shared surface utilities ---- */
 
-@keyframes fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(3px);
+  .card {
+    background: var(--color-surface-1);
+    border: 1px solid var(--color-line-subtle);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
 
-.scrollbar-thin {
-  scrollbar-width: thin;
+  .card-flat {
+    background: var(--color-panel);
+    border: 1px solid var(--color-line-subtle);
+    border-radius: var(--radius-panel);
+  }
+
+  .eyebrow {
+    font-size: var(--text-10);
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  /* ---- buttons ---- */
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 16px;
+    border-radius: var(--radius-control);
+    border: 1px solid var(--color-line-strong);
+    background: var(--color-btn);
+    color: var(--color-btn-ink);
+    font-size: var(--text-12);
+    font-weight: 650;
+    white-space: nowrap;
+    transition:
+      background 160ms ease,
+      border-color 160ms ease,
+      color 160ms ease,
+      transform 120ms ease;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: var(--color-btn-hover);
+    border-color: var(--color-line-strong);
+  }
+
+  .btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-text-inverse);
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.08);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-accent-hover);
+    border-color: var(--color-accent-hover);
+  }
+
+  .btn-secondary {
+    background: var(--color-surface-2);
+    border-color: var(--color-line-subtle);
+    color: var(--color-text-primary);
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    background: var(--color-row-hover);
+    border-color: var(--color-line-strong);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    border-color: transparent;
+    color: var(--color-text-secondary);
+  }
+
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--color-surface-2);
+    color: var(--color-text-primary);
+  }
+
+  .btn-danger {
+    background: var(--color-danger);
+    border-color: var(--color-danger);
+    color: var(--color-danger-ink);
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    opacity: 0.9;
+  }
+
+  /* ---- inputs / selects ---- */
+
+  .input {
+    height: 40px;
+    width: 100%;
+    border-radius: var(--radius-control);
+    border: 1px solid var(--color-line-strong);
+    background: var(--color-surface-1);
+    color: var(--color-text-primary);
+    padding: 0 12px;
+    font-size: var(--text-12);
+    outline: none;
+    transition:
+      border-color 160ms ease,
+      box-shadow 160ms ease,
+      background 160ms ease;
+  }
+
+  .input::placeholder {
+    color: var(--color-placeholder);
+  }
+
+  .input:hover:not(:disabled):not(:focus) {
+    border-color: var(--color-text-muted);
+  }
+
+  .input:focus {
+    border-color: var(--color-accent);
+    box-shadow: var(--color-focus-ring);
+  }
+
+  .input:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .select {
+    appearance: none;
+    height: 40px;
+    border-radius: var(--radius-control);
+    border: 1px solid var(--color-line-strong);
+    background:
+      linear-gradient(45deg, transparent 50%, var(--color-chevron) 50%) calc(100% - 16px) 17px / 5px 5px
+        no-repeat,
+      linear-gradient(135deg, var(--color-chevron) 50%, transparent 50%) calc(100% - 11px) 17px / 5px 5px
+        no-repeat,
+      var(--color-surface-1);
+    color: var(--color-text-primary);
+    padding: 0 32px 0 12px;
+    font-size: var(--text-12);
+    outline: none;
+    transition:
+      border-color 160ms ease,
+      box-shadow 160ms ease;
+  }
+
+  .select:hover {
+    border-color: var(--color-text-muted);
+  }
+
+  .select:focus {
+    border-color: var(--color-accent);
+    box-shadow: var(--color-focus-ring);
+  }
+
+  .label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--color-text-secondary);
+    font-size: var(--text-11);
+    font-weight: 650;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  /* ---- chips ---- */
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border-radius: var(--radius-chip);
+    border: 1px solid var(--color-chip-border);
+    background: var(--color-chip-bg);
+    color: var(--color-chip-ink);
+    padding: 3px 9px;
+    font-size: var(--text-10);
+    font-weight: 650;
+    line-height: 1.35;
+  }
+
+  .chip-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-radius: var(--radius-chip);
+    border: 1px solid var(--color-line-strong);
+    background: var(--color-surface-1);
+    color: var(--color-text-secondary);
+    padding: 7px 10px;
+    font-size: var(--text-11);
+    font-weight: 650;
+    line-height: 1.2;
+    transition:
+      background 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .chip-button:hover {
+    border-color: var(--color-text-muted);
+    color: var(--color-text-primary);
+    background: var(--color-surface-2);
+  }
+
+  .chip-button[data-active='true'] {
+    border-color: var(--color-accent);
+    background: var(--color-accent-subtle);
+    color: var(--color-accent);
+  }
+
+  /* ---- shell navigation ---- */
+
+  .nav-item {
+    position: relative;
+    display: flex;
+    width: 100%;
+    height: 44px;
+    align-items: center;
+    gap: 12px;
+    border-radius: 10px;
+    padding: 0 12px;
+    text-align: left;
+    font-size: var(--text-12);
+    font-weight: 620;
+    color: var(--color-nav-muted);
+    transition:
+      background 150ms ease,
+      color 150ms ease;
+  }
+
+  .nav-item:hover:not(:disabled) {
+    background: var(--color-nav-hover);
+    color: var(--color-nav-ink);
+  }
+
+  .nav-item[data-active='true'] {
+    background: var(--color-nav-active-bg);
+    color: var(--color-nav-active-ink);
+    font-weight: 700;
+  }
+
+  .nav-item[data-active='true']::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 10px;
+    bottom: 10px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--color-nav-active-bar);
+  }
+
+  .nav-item:disabled {
+    opacity: 0.38;
+  }
+
+  .nav-item:focus-visible {
+    box-shadow: 0 0 0 2px var(--color-nav-active-bar);
+  }
+
+  /* ---- import quality distribution bar ----
+   * Four states share the badge shapes (solid dot / dashed dot / hollow ring /
+   * slash) and also carry distinct fill textures, so the bar never depends on
+   * colour alone. Widths come from the real registry counts. */
+
+  .quality-bar {
+    display: flex;
+    width: 100%;
+    min-height: 12px;
+    overflow: hidden;
+    border: 1px solid var(--color-line-subtle);
+    border-radius: var(--radius-pill);
+    background: var(--color-well);
+  }
+
+  .quality-bar__segment {
+    min-width: 2px;
+    height: 12px;
+  }
+
+  .quality-bar__segment[data-status='verified'] {
+    background-color: var(--color-status-verified);
+  }
+
+  .quality-bar__segment[data-status='unconfirmed'] {
+    background-color: color-mix(in srgb, var(--color-status-unconfirmed) 20%, transparent);
+    background-image: repeating-linear-gradient(
+      135deg,
+      var(--color-status-unconfirmed) 0 2px,
+      transparent 2px 6px
+    );
+  }
+
+  .quality-bar__segment[data-status='missing'] {
+    background-color: transparent;
+    background-image: radial-gradient(var(--color-status-missing) 1px, transparent 1.2px);
+    background-size: 5px 5px;
+    box-shadow: inset 0 0 0 1px var(--color-status-missing);
+  }
+
+  .quality-bar__segment[data-status='not_applicable'] {
+    background-color: transparent;
+    background-image: repeating-linear-gradient(
+      45deg,
+      var(--color-status-not_applicable) 0 1px,
+      transparent 1px 4px
+    );
+    box-shadow: inset 0 0 0 1px var(--color-status-not_applicable);
+  }
+
+  /* ---- responsive position-score grid ---- */
+
+  .position-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+    gap: 10px;
+  }
+
+  /* ---- skeleton ---- */
+
+  .skeleton {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-skeleton);
+    border-radius: var(--radius-chip);
+  }
+
+  .skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, var(--color-skeleton-shimmer), transparent);
+    animation: shimmer 1.4s infinite;
+  }
+
+  @keyframes shimmer {
+    100% {
+      transform: translateX(100%);
+    }
+  }
+
+  .fade-in {
+    animation: fade-in 180ms ease both;
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(3px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .scrollbar-thin {
+    scrollbar-width: thin;
+  }
 }

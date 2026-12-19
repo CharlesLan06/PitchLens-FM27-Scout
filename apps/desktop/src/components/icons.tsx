@@ -91,6 +91,15 @@ export function ChevronDownIcon(props: IconProps) {
   );
 }
 
+export function ArrowRightIcon(props: IconProps) {
+  return (
+    <Base {...props}>
+      <path d="M5 12h14" />
+      <path d="m13 6 6 6-6 6" />
+    </Base>
+  );
+}
+
 export function DownloadIcon(props: IconProps) {
   return (
     <Base {...props}>
@@ -187,11 +196,20 @@ export function FolderIcon(props: IconProps) {
   );
 }
 
+export function ShieldIcon(props: IconProps) {
+  return (
+    <Base {...props}>
+      <path d="M12 3.2 19 6v5.4c0 4.2-2.8 7.5-7 9.4-4.2-1.9-7-5.2-7-9.4V6l7-2.8Z" />
+      <path d="m8.8 12.1 2.2 2.2 4.2-4.6" />
+    </Base>
+  );
+}
+
 export function SunIcon(props: IconProps) {
   return (
     <Base {...props}>
-      <circle cx="12" cy="12" r="5" />
-      <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+      <circle cx="12" cy="12" r="4.6" />
+      <path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
     </Base>
   );
 }
@@ -207,8 +225,9 @@ export function MoonIcon(props: IconProps) {
 export function MonitorIcon(props: IconProps) {
   return (
     <Base {...props}>
-      <rect x="2" y="3" width="20" height="14" rx="2" />
+      <rect x="2" y="3.5" width="20" height="13.5" rx="2" />
       <line x1="12" y1="17" x2="12" y2="21" />
+      <line x1="8" y1="21" x2="16" y2="21" />
     </Base>
   );
 }

@@ -17,12 +17,9 @@ import type {
   SortField,
 } from '@shared/types';
 import {
-  ATTRIBUTE_GROUPS,
   POSITION_LABELS,
-  STATUS_META,
   formatNumber,
   positionGroupLabel,
-  positionLabel,
 } from '@shared/labels';
 import { api, errorMessage } from '../lib/api';
 import {
@@ -43,14 +40,13 @@ import {
   RefreshIcon,
   SearchIcon,
   SlidersIcon,
-  UserIcon,
 } from '../components/icons';
 import {
   EmptyState,
   ErrorPanel,
   Notice,
+  PageHeader,
   PageLoading,
-  SectionHeader,
   Spinner,
   StatusBadge,
   StatusDot,
@@ -86,28 +82,43 @@ const COLUMN_LABELS: Record<string, string> = {
   quality_status: '快照质量',
 };
 
+const SORT_LABELS: Record<string, string> = {
+  name: '姓名',
+  age: '年龄',
+  ca: 'CA',
+  pa: 'PA',
+  club_name: '俱乐部',
+  primary_position: '位置',
+};
+
 const SORTABLE = new Set(['name', 'age', 'ca', 'pa', 'club_name', 'primary_position']);
 
 const columnHelper = createColumnHelper<PlayerListItem>();
+
+function abilityTone(status: PlayerListItem['ability']['status'], kind: 'ca' | 'pa'): string {
+  if (status === 'verified') return kind === 'ca' ? 'text-status-verified' : 'text-info';
+  if (status === 'unconfirmed') return 'text-warning';
+  return 'text-text-muted';
+}
 
 const columns: ColumnDef<PlayerListItem, never>[] = [
   columnHelper.accessor('name', {
     id: 'name',
     header: '球员',
-    size: 230,
+    size: 210,
     enableSorting: true,
     cell: (info) => {
       const player = info.row.original;
       return (
-        <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line bg-surface-2 text-10 font-semibold text-muted">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line-subtle bg-accent-subtle text-11 font-bold text-accent">
             {(player.name ?? '?').slice(0, 1).toUpperCase()}
           </div>
           <div className="min-w-0">
-            <div className="truncate text-12 font-semibold text-ink">
+            <div className="truncate text-13 font-semibold text-text-primary">
               {player.name ?? '未知球员'}
             </div>
-            <div className="font-mono text-9 text-faint">#{player.player_uid}</div>
+            <div className="font-mono text-10 text-text-muted">#{player.player_uid}</div>
           </div>
         </div>
       );
@@ -116,10 +127,10 @@ const columns: ColumnDef<PlayerListItem, never>[] = [
   columnHelper.accessor('age', {
     id: 'age',
     header: '年龄',
-    size: 70,
+    size: 64,
     enableSorting: true,
     cell: (info) => (
-      <span className="font-mono text-12 text-text-primary">
+      <span className="font-mono text-12 tabular-nums text-text-primary">
         {info.getValue() ?? '—'}
       </span>
     ),
@@ -127,7 +138,7 @@ const columns: ColumnDef<PlayerListItem, never>[] = [
   columnHelper.accessor((row) => row.nation.label, {
     id: 'nation',
     header: '国籍',
-    size: 126,
+    size: 112,
     enableSorting: false,
     cell: (info) => {
       const nation = info.row.original.nation;
@@ -151,7 +162,7 @@ const columns: ColumnDef<PlayerListItem, never>[] = [
   columnHelper.accessor((row) => row.club.name, {
     id: 'club_name',
     header: '俱乐部',
-    size: 200,
+    size: 172,
     enableSorting: true,
     cell: (info) => (
       <span className="truncate text-12 text-text-primary" title={info.getValue() ?? ''}>
@@ -162,16 +173,16 @@ const columns: ColumnDef<PlayerListItem, never>[] = [
   columnHelper.accessor((row) => row.position.primary, {
     id: 'primary_position',
     header: '位置',
-    size: 108,
+    size: 116,
     enableSorting: true,
     cell: (info) => {
       const position = info.row.original.position;
       return (
         <div className="flex min-w-0 items-center gap-1.5">
-          <span className="truncate text-12 text-text-primary">
-            {positionLabel(position.primary)}
+          <span className="shrink-0 rounded-chip border border-line-subtle bg-surface-2 px-1.5 py-0.5 font-mono text-10 font-bold text-text-secondary">
+            {position.primary ?? '—'}
           </span>
-          <span className="truncate text-9 text-faint">
+          <span className="truncate text-11 text-text-muted">
             {positionGroupLabel(position.group)}
           </span>
         </div>
@@ -181,13 +192,15 @@ const columns: ColumnDef<PlayerListItem, never>[] = [
   columnHelper.accessor((row) => row.ability.ca, {
     id: 'ca',
     header: 'CA',
-    size: 82,
+    size: 72,
     enableSorting: true,
     cell: (info) => {
       const { ca, status } = info.row.original.ability;
       return (
         <div className="flex items-center gap-1.5">
-          <span className="font-mono text-12 text-status-verified">{ca ?? '—'}</span>
+          <span className={`font-mono text-13 font-semibold tabular-nums ${abilityTone(status, 'ca')}`}>
+            {ca ?? '—'}
+          </span>
           {status !== 'verified' ? <StatusDot status={status} /> : null}
         </div>
       );
@@ -196,13 +209,15 @@ const columns: ColumnDef<PlayerListItem, never>[] = [
   columnHelper.accessor((row) => row.ability.pa, {
     id: 'pa',
     header: 'PA',
-    size: 82,
+    size: 72,
     enableSorting: true,
     cell: (info) => {
       const { pa, status } = info.row.original.ability;
       return (
         <div className="flex items-center gap-1.5">
-          <span className="font-mono text-12 text-info">{pa ?? '—'}</span>
+          <span className={`font-mono text-13 font-semibold tabular-nums ${abilityTone(status, 'pa')}`}>
+            {pa ?? '—'}
+          </span>
           {status !== 'verified' ? <StatusDot status={status} /> : null}
         </div>
       );
@@ -438,12 +453,16 @@ export function PlayerDatabasePage({
   const virtualizer = useVirtualizer({
     count: tableRows.length,
     getScrollElement: () => scrollRef.current,
-    estimateSize: () => 44,
+    estimateSize: () => 54,
     overscan: 12,
   });
 
   const pageCount = result?.page_count ?? 0;
   const total = result?.total ?? 0;
+  const sortFirst = sorting[0];
+  const sortSummary = sortFirst
+    ? `按${SORT_LABELS[sortFirst.id] ?? sortFirst.id}${sortFirst.desc ? '从高到低' : '从低到高'}`
+    : '按姓名排序';
 
   const applyFilters = () => {
     const { filters, error: validationError } = buildDraftFilters(draft);
@@ -499,308 +518,317 @@ export function PlayerDatabasePage({
     !nationRaw || !nationRaw.startsWith('#') || /^#\d+$/.test(nationRaw);
 
   return (
-    <div className="space-y-4">
-      <section className="card p-5">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <div className="mb-1.5 flex items-center gap-2 text-11 font-semibold uppercase tracking-[0.14em] text-info">
-              <UserIcon size={14} />
-              Player database
+    <div className="space-y-5">
+      <PageHeader
+        eyebrow="球员库 · Squad list"
+        title="球员库"
+        description="从当前存档中检索球员。点击任意一行查看完整档案；返回时会保留筛选、排序、分页与列设置。"
+        actions={
+          <>
+            <div className="flex items-center gap-1 rounded-control border border-line-subtle bg-surface-1 p-1">
+              <span className="pl-2 pr-1 text-11 text-text-muted">导出</span>
+              <button
+                type="button"
+                className="btn btn-ghost h-8 px-2.5 text-11"
+                onClick={() => handleExport('csv')}
+                disabled={exporting !== null || importStatus !== 'ready'}
+                data-testid="export-csv"
+              >
+                {exporting === 'csv' ? <Spinner size={14} /> : <DownloadIcon size={14} />}
+                CSV
+              </button>
+              <button
+                type="button"
+                className="btn btn-ghost h-8 px-2.5 text-11"
+                onClick={() => handleExport('xlsx')}
+                disabled={exporting !== null || importStatus !== 'ready'}
+                data-testid="export-xlsx"
+              >
+                {exporting === 'xlsx' ? <Spinner size={14} /> : <DownloadIcon size={14} />}
+                XLSX
+              </button>
             </div>
-            <h1 className="text-22 font-semibold tracking-tight text-ink">球员库</h1>
-            <p className="mt-1 text-12 text-muted">
-              服务端分页与排序 · 当前导入{' '}
-              <span className="font-mono text-11 text-text-primary">{importId.slice(0, 8)}</span>{' '}
-              · 表格只加载列表字段，完整属性在球员详情中查询。
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              className="btn"
-              onClick={() => handleExport('csv')}
-              disabled={exporting !== null || importStatus !== 'ready'}
-              data-testid="export-csv"
-            >
-              {exporting === 'csv' ? <Spinner size={14} /> : <DownloadIcon size={14} />}
-              CSV
-            </button>
-            <button
-              type="button"
-              className="btn"
-              onClick={() => handleExport('xlsx')}
-              disabled={exporting !== null || importStatus !== 'ready'}
-              data-testid="export-xlsx"
-            >
-              {exporting === 'xlsx' ? <Spinner size={14} /> : <DownloadIcon size={14} />}
-              XLSX
-            </button>
-            <button
-              type="button"
-              className="btn btn-ghost"
+              className={`btn h-10 px-3.5 ${filtersOpen ? 'btn-secondary' : 'btn-primary'}`}
               onClick={() => setFiltersOpen((open) => !open)}
               aria-expanded={filtersOpen}
             >
-              <SlidersIcon size={14} />
-              筛选{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
+              <SlidersIcon size={15} />
+              筛选{activeFilterCount > 0 ? ` · ${activeFilterCount}` : ''}
               <ChevronDownIcon
-                size={13}
-                className={`transition ${filtersOpen ? 'rotate-180' : ''}`}
+                size={14}
+                className={`transition-transform ${filtersOpen ? 'rotate-180' : ''}`}
               />
             </button>
-          </div>
-        </div>
+          </>
+        }
+      />
 
-        {importStatus === 'running' ? (
-          <div className="mt-4">
-            <Notice tone="warn" title="导入尚未完成">
-              当前导入仍在运行，球员库可能暂时为空。完成后刷新即可查询。
-            </Notice>
-          </div>
-        ) : importStatus === 'failed' ? (
-          <div className="mt-4">
-            <Notice tone="danger" title="该导入失败">
-              请切换到 ready 的导入，或在“导入存档”页面重新导入。
-            </Notice>
-          </div>
-        ) : null}
+      {importStatus === 'running' ? (
+        <Notice tone="warn" title="导入尚未完成">
+          当前导入仍在运行，球员库可能暂时为空。完成后刷新即可查询。
+        </Notice>
+      ) : importStatus === 'failed' ? (
+        <Notice tone="danger" title="该导入失败">
+          请切换到就绪的导入，或在“导入存档”页面重新导入。
+        </Notice>
+      ) : null}
 
-        {filtersOpen ? (
-          <div className="mt-4 rounded-panel border border-line-soft bg-surface-2 p-3.5" data-testid="filter-panel">
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
-              <div className="xl:col-span-2">
-                <label className="label" htmlFor="player-query">
-                  关键词
-                </label>
-                <div className="relative">
-                  <SearchIcon
-                    size={15}
-                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint"
-                  />
-                  <input
-                    id="player-query"
-                    className="input pl-9"
-                    placeholder="姓名 / 俱乐部 / UID 子串"
-                    value={draft.query}
-                    onChange={(event) => updateDraft('query', event.target.value)}
-                    onKeyDown={(event) => {
-                      if (event.key === 'Enter') applyFilters();
-                    }}
-                    data-testid="player-search-input"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="label" htmlFor="club-filter">
-                  俱乐部
-                </label>
+      {filtersOpen ? (
+        <section className="card p-5" data-testid="filter-panel" aria-label="筛选条件">
+          <div className="grid gap-4 lg:grid-cols-12">
+            <div className="lg:col-span-5">
+              <label className="label" htmlFor="player-query">
+                关键词
+              </label>
+              <div className="relative">
+                <SearchIcon
+                  size={16}
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted"
+                />
                 <input
-                  id="club-filter"
-                  className="input"
-                  placeholder="俱乐部名称子串"
-                  value={draft.club}
-                  onChange={(event) => updateDraft('club', event.target.value)}
+                  id="player-query"
+                  className="input pl-9"
+                  placeholder="姓名 / 俱乐部 / UID 子串"
+                  value={draft.query}
+                  onChange={(event) => updateDraft('query', event.target.value)}
                   onKeyDown={(event) => {
                     if (event.key === 'Enter') applyFilters();
                   }}
-                  data-testid="club-filter"
+                  data-testid="player-search-input"
                 />
-              </div>
-              <div>
-                <label className="label" htmlFor="nation-filter">
-                  国籍
-                </label>
-                <input
-                  id="nation-filter"
-                  className={`input ${nationPlaceholderValid ? '' : 'border-danger/60'}`}
-                  placeholder="英格兰 或 #170"
-                  value={draft.nation}
-                  onChange={(event) => updateDraft('nation', event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter') applyFilters();
-                  }}
-                  data-testid="nation-filter"
-                />
-                <div className="mt-1 text-9 leading-3 text-faint">
-                  {nationRaw.startsWith('#') ? (
-                    nationPlaceholderValid ? (
-                      <>按 nation_id 精确匹配（占位回退）</>
-                    ) : (
-                      <span className="text-danger">格式：#&lt;nation_id&gt;</span>
-                    )
-                  ) : (
-                    <>名称优先；未映射国家会显示 #id 占位</>
-                  )}
-                </div>
               </div>
             </div>
+            <div className="lg:col-span-4">
+              <label className="label" htmlFor="club-filter">
+                俱乐部
+              </label>
+              <input
+                id="club-filter"
+                className="input"
+                placeholder="俱乐部名称子串"
+                value={draft.club}
+                onChange={(event) => updateDraft('club', event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') applyFilters();
+                }}
+                data-testid="club-filter"
+              />
+            </div>
+            <div className="lg:col-span-3">
+              <label className="label" htmlFor="nation-filter">
+                国籍
+              </label>
+              <input
+                id="nation-filter"
+                className={`input ${nationPlaceholderValid ? '' : 'border-danger'}`}
+                placeholder="英格兰 或 #170"
+                value={draft.nation}
+                onChange={(event) => updateDraft('nation', event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') applyFilters();
+                }}
+                data-testid="nation-filter"
+              />
+              <div className="mt-1.5 text-10 leading-4 text-text-muted">
+                {nationRaw.startsWith('#') ? (
+                  nationPlaceholderValid ? (
+                    <>按 nation_id 精确匹配（占位回退）</>
+                  ) : (
+                    <span className="text-danger">格式：#&lt;nation_id&gt;</span>
+                  )
+                ) : (
+                  <>名称优先；未映射国家会显示 #id 占位</>
+                )}
+              </div>
+            </div>
+          </div>
 
-            <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-              <div>
-                <label className="label" htmlFor="age-min">
-                  年龄 ≥
-                </label>
+          <div className="mt-4 grid gap-4 md:grid-cols-3">
+            <div>
+              <label className="label" htmlFor="age-min">
+                年龄范围
+              </label>
+              <div className="flex items-center gap-2">
                 <input
                   id="age-min"
                   className="input"
                   inputMode="numeric"
                   placeholder="不限"
+                  aria-label="年龄最小值"
                   value={draft.ageMin}
                   onChange={(event) => updateDraft('ageMin', event.target.value)}
                   data-testid="age-min"
                 />
-              </div>
-              <div>
-                <label className="label" htmlFor="age-max">
-                  年龄 ≤
-                </label>
+                <span className="shrink-0 text-text-muted">–</span>
                 <input
                   id="age-max"
                   className="input"
                   inputMode="numeric"
                   placeholder="不限"
+                  aria-label="年龄最大值"
                   value={draft.ageMax}
                   onChange={(event) => updateDraft('ageMax', event.target.value)}
                   data-testid="age-max"
                 />
               </div>
-              <div>
-                <label className="label" htmlFor="ca-min">
-                  CA ≥
-                </label>
+            </div>
+            <div>
+              <label className="label" htmlFor="ca-min">
+                CA 范围（0–200）
+              </label>
+              <div className="flex items-center gap-2">
                 <input
                   id="ca-min"
                   className="input"
                   inputMode="numeric"
-                  placeholder="1"
+                  placeholder="最低"
+                  aria-label="CA 最小值"
                   value={draft.caMin}
                   onChange={(event) => updateDraft('caMin', event.target.value)}
                   data-testid="ca-min"
                 />
-              </div>
-              <div>
-                <label className="label" htmlFor="ca-max">
-                  CA ≤
-                </label>
+                <span className="shrink-0 text-text-muted">–</span>
                 <input
                   id="ca-max"
                   className="input"
                   inputMode="numeric"
-                  placeholder="200"
+                  placeholder="最高"
+                  aria-label="CA 最大值"
                   value={draft.caMax}
                   onChange={(event) => updateDraft('caMax', event.target.value)}
                   data-testid="ca-max"
                 />
               </div>
-              <div>
-                <label className="label" htmlFor="pa-min">
-                  PA ≥
-                </label>
+            </div>
+            <div>
+              <label className="label" htmlFor="pa-min">
+                PA 范围（0–200）
+              </label>
+              <div className="flex items-center gap-2">
                 <input
                   id="pa-min"
                   className="input"
                   inputMode="numeric"
-                  placeholder="1"
+                  placeholder="最低"
+                  aria-label="PA 最小值"
                   value={draft.paMin}
                   onChange={(event) => updateDraft('paMin', event.target.value)}
                   data-testid="pa-min"
                 />
-              </div>
-              <div>
-                <label className="label" htmlFor="pa-max">
-                  PA ≤
-                </label>
+                <span className="shrink-0 text-text-muted">–</span>
                 <input
                   id="pa-max"
                   className="input"
                   inputMode="numeric"
-                  placeholder="200"
+                  placeholder="最高"
+                  aria-label="PA 最大值"
                   value={draft.paMax}
                   onChange={(event) => updateDraft('paMax', event.target.value)}
                   data-testid="pa-max"
                 />
               </div>
             </div>
+          </div>
 
-            <div className="mt-3">
-              <div className="label">位置（可多选）</div>
-              <div className="flex flex-wrap gap-1.5">
-                {POSITION_CODES.map((code) => {
-                  const active = draft.positions.includes(code);
-                  return (
-                    <button
-                      key={code}
-                      type="button"
-                      className="chip-button"
-                      data-active={active}
-                      onClick={() => togglePosition(code)}
-                      title={POSITION_LABELS[code]}
-                      data-testid={`position-${code}`}
-                    >
-                      {code}
-                    </button>
-                  );
-                })}
-              </div>
+          <div className="mt-4">
+            <div className="mb-2 flex flex-wrap items-baseline gap-2">
+              <span className="text-11 font-semibold text-text-secondary">位置（可多选）</span>
+              <span className="text-10 text-text-muted">选中多个位置时，匹配其中任意一个即可</span>
             </div>
-
-            {formError ? (
-              <div className="mt-2 text-11 text-danger">{formError}</div>
-            ) : null}
-
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-              <div className="text-10 text-faint">
-                当前条件：
-                {activeFilterCount === 0 ? (
-                  '全部球员'
-                ) : (
-                  <>
-                    {applied.query ? `关键词「${applied.query}」 ` : ''}
-                    {applied.positions?.length ? `位置 ${applied.positions.join('/')} ` : ''}
-                    {applied.nationLabel ? `国籍「${applied.nationLabel}」 ` : ''}
-                    {applied.clubName ? `俱乐部「${applied.clubName}」 ` : ''}
-                  </>
-                )}
-              </div>
-              <div className="flex gap-2">
-                <button type="button" className="btn btn-ghost" onClick={resetFilters} data-testid="reset-filters">
-                  重置
-                </button>
-                <button type="button" className="btn btn-primary" onClick={applyFilters} data-testid="apply-filters">
-                  应用筛选
-                </button>
-              </div>
+            <div className="flex flex-wrap gap-1.5">
+              {POSITION_CODES.map((code) => {
+                const active = draft.positions.includes(code);
+                return (
+                  <button
+                    key={code}
+                    type="button"
+                    className="chip-button"
+                    data-active={active}
+                    onClick={() => togglePosition(code)}
+                    title={POSITION_LABELS[code]}
+                    data-testid={`position-${code}`}
+                  >
+                    <span className="font-mono font-bold">{code}</span>
+                    <span className="text-10 font-medium opacity-80">{POSITION_LABELS[code]}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
-        ) : null}
-      </section>
+
+          {formError ? (
+            <div className="mt-3 rounded-control border border-danger/30 bg-danger/[0.07] px-3 py-2 text-12 text-danger" role="alert">
+              {formError}
+            </div>
+          ) : null}
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line-subtle pt-4">
+            <div className="text-11 leading-5 text-text-muted">
+              已应用条件：
+              {activeFilterCount === 0 ? (
+                <span className="font-medium text-text-secondary">全部球员</span>
+              ) : (
+                <span className="font-medium text-text-secondary">
+                  {[
+                    applied.query ? `关键词「${applied.query}」` : '',
+                    applied.positions?.length ? `位置 ${applied.positions.join('/')}` : '',
+                    applied.nationLabel ? `国籍「${applied.nationLabel}」` : '',
+                    applied.clubName ? `俱乐部「${applied.clubName}」` : '',
+                    applied.ageMin !== undefined || applied.ageMax !== undefined ? '年龄范围' : '',
+                    applied.caMin !== undefined || applied.caMax !== undefined ? 'CA 范围' : '',
+                    applied.paMin !== undefined || applied.paMax !== undefined ? 'PA 范围' : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </span>
+              )}
+            </div>
+            <div className="flex gap-2">
+              <button type="button" className="btn btn-ghost" onClick={resetFilters} data-testid="reset-filters">
+                重置
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary min-w-[104px]"
+                onClick={applyFilters}
+                data-testid="apply-filters"
+              >
+                应用筛选
+              </button>
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       <section className="card overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line-soft px-5 py-3.5">
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-14 font-semibold text-ink">球员列表</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line-subtle px-5 py-4">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h2 className="text-15 font-semibold text-text-primary">球员列表</h2>
               <span className="chip font-mono">{formatNumber(total)} 人</span>
-              {loading ? <Spinner size={13} className="text-status-verified" /> : null}
+              <span className="text-11 text-text-muted">{sortSummary}</span>
+              {loading ? <Spinner size={14} className="text-accent" /> : null}
             </div>
-            <div className="mt-0.5 text-10 text-faint" data-testid="pager-label">
+            <div className="mt-1 text-11 text-text-muted" data-testid="pager-label">
               {result
                 ? `第 ${result.page} / ${Math.max(result.page_count, 1)} 页 · 每页 ${result.page_size} · 查询 ${result.elapsed_ms.toFixed(1)} ms`
                 : '等待查询'}
               {result?.warnings.length ? ` · ${result.warnings.join('；')}` : ''}
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <details className="relative">
-              <summary className="btn btn-ghost list-none [&::-webkit-details-marker]:hidden">
+              <summary className="btn btn-ghost h-9 list-none px-3 text-11 [&::-webkit-details-marker]:hidden">
                 <ColumnsIcon size={14} />
                 列
               </summary>
-              <div className="card absolute right-0 z-30 mt-2 w-44 p-2">
+              <div className="card absolute right-0 z-30 mt-2 w-48 p-2 shadow-pop">
                 {table.getAllLeafColumns().map((column) => (
                   <label
                     key={column.id}
-                    className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-11 text-text-primary hover:bg-surface-2"
+                    className="flex cursor-pointer items-center gap-2 rounded-control px-2.5 py-2 text-12 text-text-primary hover:bg-surface-2"
                   >
                     <input
                       type="checkbox"
@@ -816,15 +844,16 @@ export function PlayerDatabasePage({
             </details>
             <button
               type="button"
-              className="btn btn-ghost"
+              className="btn btn-ghost h-9 w-9 px-0"
               onClick={() => setReloadKey((key) => key + 1)}
               disabled={loading}
-              title="刷新"
+              title="刷新球员列表"
+              aria-label="刷新球员列表"
             >
-              <RefreshIcon size={14} />
+              <RefreshIcon size={15} />
             </button>
             <select
-              className="select h-9 w-[104px]"
+              className="select h-9 w-[116px] text-11"
               value={pageSize}
               onChange={(event) => {
                 setPageSize(Number(event.target.value));
@@ -843,7 +872,7 @@ export function PlayerDatabasePage({
         </div>
 
         {error ? (
-          <div className="p-4">
+          <div className="p-5">
             <ErrorPanel
               title="球员库加载失败"
               message={error}
@@ -855,13 +884,18 @@ export function PlayerDatabasePage({
             <div
               ref={scrollRef}
               className="relative overflow-auto"
-              style={{ height: 'min(58vh, 560px)' }}
+              style={{
+                height:
+                  tableRows.length > 0
+                    ? Math.min(600, Math.max(240, headerHeight + tableRows.length * 54 + 4))
+                    : 'min(55vh, 520px)',
+              }}
               data-testid="player-table"
             >
               <div style={{ minWidth }}>
                 <div
                   ref={headerRef}
-                  className="sticky top-0 z-20 grid border-b border-line bg-sticky/97 backdrop-blur"
+                  className="sticky top-0 z-20 grid border-b border-line-subtle bg-sticky/95 backdrop-blur"
                   style={{ gridTemplateColumns: gridTemplate }}
                 >
                   {table.getHeaderGroups().map((headerGroup) =>
@@ -871,19 +905,19 @@ export function PlayerDatabasePage({
                       return (
                         <div
                           key={header.id}
-                          className={`flex items-center gap-1 px-3 py-2.5 text-10 font-semibold uppercase tracking-wider ${
-                            sorted ? 'text-status-verified' : 'text-faint'
+                          className={`flex items-center gap-1 px-3 py-3 text-10 font-semibold uppercase tracking-[0.08em] ${
+                            sorted ? 'text-accent' : 'text-text-muted'
                           }`}
                         >
                           {canSort ? (
                             <button
                               type="button"
-                              className="flex items-center gap-1 hover:text-ink"
+                              className="flex items-center gap-1 transition-colors hover:text-text-primary"
                               onClick={header.column.getToggleSortingHandler()}
                               data-testid={`sort-${header.column.id}`}
                             >
                               {flexRender(header.column.columnDef.header, header.getContext())}
-                              <span className="text-9">
+                              <span className="text-10">
                                 {sorted === 'asc' ? '▲' : sorted === 'desc' ? '▼' : '↕'}
                               </span>
                             </button>
@@ -914,7 +948,7 @@ export function PlayerDatabasePage({
                           }
                         }}
                         data-testid={`player-row-${player.player_uid}`}
-                        className="absolute left-0 top-0 grid w-full cursor-pointer items-center border-b border-line-soft/70 text-text-primary transition hover:bg-accent/[0.045] focus:bg-accent/[0.06] focus:outline-none"
+                        className="absolute left-0 top-0 grid w-full cursor-pointer items-center border-b border-line-subtle/70 text-text-primary transition-colors hover:bg-accent/[0.055] focus:bg-accent/[0.07] focus:outline-none"
                         style={{
                           height: virtualRow.size,
                           transform: `translateY(${headerHeight + virtualRow.start}px)`,
@@ -922,7 +956,7 @@ export function PlayerDatabasePage({
                         }}
                       >
                         {row.getVisibleCells().map((cell) => (
-                          <div key={cell.id} className="min-w-0 overflow-hidden px-3 py-2">
+                          <div key={cell.id} className="min-w-0 overflow-hidden px-3 py-2.5">
                             {flexRender(cell.column.columnDef.cell, cell.getContext())}
                           </div>
                         ))}
@@ -933,10 +967,10 @@ export function PlayerDatabasePage({
               </div>
 
               {!loading && tableRows.length === 0 ? (
-                <div className="absolute inset-0 flex items-center justify-center bg-sticky/85">
+                <div className="absolute inset-0 flex items-center justify-center bg-sticky/90 p-5">
                   <EmptyState
                     testId="database-empty"
-                    icon={<SearchIcon size={20} />}
+                    icon={<SearchIcon size={22} />}
                     title={activeFilterCount > 0 ? '没有匹配的球员' : '这个导入还没有球员'}
                     description={
                       activeFilterCount > 0
@@ -959,57 +993,61 @@ export function PlayerDatabasePage({
               {loading && tableRows.length === 0 ? (
                 <PageLoading
                   variant="table"
-                  rows={9}
+                  rows={8}
                   label="正在查询球员…"
                   testId="database-loading"
-                  className="absolute inset-0 bg-sticky/85 p-3"
+                  className="absolute inset-0 bg-sticky/90 p-4"
                 />
               ) : null}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-soft px-4 py-3">
-              <div className="flex items-center gap-1.5 text-10 text-faint">
-                <InfoIcon size={12} />
-                点击行打开球员详情 · 快照质量不整体视为 verified
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-subtle px-5 py-3.5">
+              <div className="flex items-center gap-1.5 text-11 text-text-muted">
+                <InfoIcon size={13} />
+                点击任意一行打开球员档案 · 每项数据独立标记质量状态
               </div>
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-11 text-muted">
-                  {page} / {Math.max(pageCount, 1)}
+              <div className="flex items-center gap-2.5">
+                <span className="font-mono text-11 tabular-nums text-text-secondary">
+                  第 {page} / {Math.max(pageCount, 1)} 页
                 </span>
-                <button
-                  type="button"
-                  className="btn h-8 w-8 px-0"
-                  disabled={page <= 1 || loading}
-                  onClick={() => setPage((current) => Math.max(1, current - 1))}
-                  aria-label="上一页"
-                  data-testid="pager-prev"
-                >
-                  <ChevronLeftIcon size={14} />
-                </button>
-                <button
-                  type="button"
-                  className="btn h-8 w-8 px-0"
-                  disabled={page >= pageCount || loading || pageCount === 0}
-                  onClick={() => setPage((current) => current + 1)}
-                  aria-label="下一页"
-                  data-testid="pager-next"
-                >
-                  <ChevronRightIcon size={14} />
-                </button>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    className="btn btn-secondary h-9 w-9 px-0"
+                    disabled={page <= 1 || loading}
+                    onClick={() => setPage((current) => Math.max(1, current - 1))}
+                    aria-label="上一页"
+                    data-testid="pager-prev"
+                  >
+                    <ChevronLeftIcon size={15} />
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary h-9 w-9 px-0"
+                    disabled={page >= pageCount || loading || pageCount === 0}
+                    onClick={() => setPage((current) => current + 1)}
+                    aria-label="下一页"
+                    data-testid="pager-next"
+                  >
+                    <ChevronRightIcon size={15} />
+                  </button>
+                </div>
               </div>
             </div>
           </div>
         )}
       </section>
 
-      <div className="flex flex-wrap items-center gap-3 px-1 text-10 text-faint">
-        <span>
-          <span className="text-status-verified">已验证</span> {STATUS_META.verified.description}
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 px-1 text-11 text-text-muted">
+        <span className="inline-flex items-center gap-1.5">
+          <StatusBadge status="verified" compact /> 有验证来源，可放心参考
         </span>
-        <span>
-          <span className="text-warning">未确认</span> {STATUS_META.unconfirmed.description}
+        <span className="inline-flex items-center gap-1.5">
+          <StatusBadge status="unconfirmed" compact /> 值已解析，但尚未核实
         </span>
-        <span>属性分组：{ATTRIBUTE_GROUPS.map((group) => group.label).join(' / ')}</span>
+        <span className="inline-flex items-center gap-1.5">
+          <StatusBadge status="missing" compact /> 无可用值，不显示为 0
+        </span>
       </div>
     </div>
   );

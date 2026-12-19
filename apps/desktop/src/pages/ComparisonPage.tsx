@@ -7,7 +7,15 @@ import type {
 } from '@shared/types';
 import { api, errorMessage } from '../lib/api';
 import { AlertIcon, InfoIcon, TrophyIcon, UserIcon } from '../components/icons';
-import { EmptyState, ErrorPanel, Notice, PageLoading, SectionHeader, Spinner, useToast } from '../components/ui';
+import {
+  EmptyState,
+  ErrorPanel,
+  Notice,
+  PageHeader,
+  PageLoading,
+  Spinner,
+  useToast,
+} from '../components/ui';
 import { AttributeMatrix } from '../components/comparison/AttributeMatrix';
 import { AttributeGapMatrix } from '../components/comparison/AttributeGapMatrix';
 import { PlayerPicker } from '../components/comparison/PlayerPicker';
@@ -17,6 +25,7 @@ import { RadarPanel } from '../components/comparison/RadarPanel';
 import { RolePanel } from '../components/comparison/RolePanel';
 import { SelectedPlayers } from '../components/comparison/SelectedPlayers';
 import { WeightEditor } from '../components/comparison/WeightEditor';
+import { WeightedScores } from '../components/comparison/WeightedScores';
 import {
   defaultWeights,
   honestyRows,
@@ -198,25 +207,29 @@ export function ComparisonPage({
   }
 
   return (
-    <div className="flex flex-col gap-4" data-testid="comparison-page">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <SectionHeader
-          title="球员比较"
-          subtitle={`${MIN_PLAYERS}–${MAX_PLAYERS} 名球员 · 属性差异、雷达图与角色评分全部由后端计算`}
-        />
-        <div className="flex items-center gap-2 text-11 text-faint">
-          <UserIcon size={13} />
-          已选 <span className="font-mono text-ink">{players.length}</span> / {MAX_PLAYERS}
-          {comparing ? (
-            <span className="inline-flex items-center gap-1 text-muted">
-              <Spinner size={11} /> 计算中
+    <div className="flex flex-col gap-5" data-testid="comparison-page">
+      <PageHeader
+        eyebrow="球员对比 · Head to head"
+        title="球员比较"
+        description="并排比较 2–6 名球员：先看整体差异与加权评分，再逐项拆解属性、位置与角色适配。所有数值由后端计算。"
+        actions={
+          <div className="flex items-center gap-2 rounded-panel border border-line-subtle bg-surface-1 px-3.5 py-2 text-12 text-text-secondary">
+            <UserIcon size={15} className="text-text-muted" />
+            <span>
+              已选 <span className="font-mono font-semibold text-text-primary">{players.length}</span> /{' '}
+              {MAX_PLAYERS}
             </span>
-          ) : null}
-        </div>
-      </div>
+            {comparing ? (
+              <span className="inline-flex items-center gap-1.5 border-l border-line-subtle pl-2.5 text-11 text-text-muted">
+                <Spinner size={12} className="text-accent" /> 计算中
+              </span>
+            ) : null}
+          </div>
+        }
+      />
 
-      <div className="grid gap-4 xl:grid-cols-[320px_minmax(0,1fr)]">
-        <aside className="flex flex-col gap-3">
+      <div className="grid items-start gap-5 xl:grid-cols-[304px_minmax(0,1fr)]">
+        <aside className="flex min-w-0 flex-col gap-4">
           <PlayerPicker
             importId={importId}
             selectedUids={playerUids}
@@ -248,9 +261,9 @@ export function ComparisonPage({
 
           {players.length === 0 ? (
             <EmptyState
-              icon={<TrophyIcon size={20} />}
+              icon={<TrophyIcon size={24} />}
               title="选择至少两名球员开始比较"
-              description="在左侧搜索球员并添加；少于 2 人时不会发起比较请求。"
+              description="在左侧搜索球员并添加；少于 2 人时不会发起比较请求。添加后这里会显示加权评分、属性差距矩阵、雷达图与位置/角色评分。"
             />
           ) : (
             <>
@@ -263,56 +276,18 @@ export function ComparisonPage({
               />
 
               {players.length < MIN_PLAYERS ? (
-                <Notice tone="info" title="还需要一名球员" action={<InfoIcon size={14} />}>
-                  当前只有 {players.length} 名球员。添加第 2 名球员后才会生成属性差异、雷达图与角色评分。
+                <Notice tone="info" title="还需要一名球员" action={<InfoIcon size={16} />}>
+                  当前只有 {players.length} 名球员。添加第 2 名球员后才会生成加权评分、属性差异、雷达图与角色评分。
                 </Notice>
               ) : null}
 
               {cardIncomplete.length > 0 ? (
-                <Notice
-                  tone="warn"
-                  title="球员资料不完整"
-                  action={<AlertIcon size={14} />}
-                >
+                <Notice tone="warn" title="球员资料不完整" action={<AlertIcon size={16} />}>
                   <p data-testid="compare-detail-missing">
                     {cardIncomplete.map(playerLabel).join('、')} 的 CA/PA 或国籍缺失。卡片与比较结果中会显示为
                     missing / unconfirmed，不会用 0 代替。
                   </p>
                 </Notice>
-              ) : null}
-
-              {result && (missingPlayers.length > 0 || unconfirmedPlayers.length > 0 || abilityIssues.length > 0) ? (
-                <div data-testid="compare-honesty">
-                  <Notice tone="warn" title="数据完整性提示" action={<AlertIcon size={14} />}>
-                    <ul className="list-disc space-y-0.5 pl-4">
-                      {missingPlayers.length > 0 ? (
-                        <li>
-                          属性缺失：{missingPlayers
-                            .map((row) => `${row.name}（缺 ${row.missingAttributes} 项）`)
-                            .join('、')}
-                          。缺失维度不会出现在雷达图中，在新差距矩阵中留空，也不参与区间统计、角色评分与位置评分。
-                        </li>
-                      ) : null}
-                      {unconfirmedPlayers.length > 0 ? (
-                        <li>
-                          未确认属性：{unconfirmedPlayers
-                            .map((row) => `${row.name}（${row.unconfirmedAttributes} 项）`)
-                            .join('、')}
-                           。图表、属性值和新差距矩阵中均以文字与虚线/空心标记标明未确认。
-                        </li>
-                      ) : null}
-                      {abilityIssues.length > 0 ? (
-                        <li>
-                          CA/PA 未全部 verified：
-                          {abilityIssues
-                            .map((row) => `${row.name}（CA ${row.caStatus} / PA ${row.paStatus}）`)
-                            .join('、')}
-                          。
-                        </li>
-                      ) : null}
-                    </ul>
-                  </Notice>
-                </div>
               ) : null}
 
               {compareError ? (
@@ -333,8 +308,43 @@ export function ComparisonPage({
                 />
               ) : null}
 
+              {result && (missingPlayers.length > 0 || unconfirmedPlayers.length > 0 || abilityIssues.length > 0) ? (
+                <div data-testid="compare-honesty">
+                  <Notice tone="warn" title="数据完整性提示" action={<AlertIcon size={16} />}>
+                    <ul className="list-disc space-y-1 pl-4">
+                      {missingPlayers.length > 0 ? (
+                        <li>
+                          属性缺失：{missingPlayers
+                            .map((row) => `${row.name}（缺 ${row.missingAttributes} 项）`)
+                            .join('、')}
+                          。缺失维度不会出现在雷达图中，在差距矩阵中留空，也不参与区间统计、角色评分与位置评分。
+                        </li>
+                      ) : null}
+                      {unconfirmedPlayers.length > 0 ? (
+                        <li>
+                          未确认属性：{unconfirmedPlayers
+                            .map((row) => `${row.name}（${row.unconfirmedAttributes} 项）`)
+                            .join('、')}
+                           。图表、属性值和差距矩阵中均以文字与虚线/空心标记标明未确认。
+                        </li>
+                      ) : null}
+                      {abilityIssues.length > 0 ? (
+                        <li>
+                          CA/PA 未全部 verified：
+                          {abilityIssues
+                            .map((row) => `${row.name}（CA ${row.caStatus} / PA ${row.paStatus}）`)
+                            .join('、')}
+                          。
+                        </li>
+                      ) : null}
+                    </ul>
+                  </Notice>
+                </div>
+              ) : null}
+
               {result ? (
                 <>
+                  <WeightedScores result={result} />
                   <RadarPanel result={result} />
                   <AttributeGapMatrix result={result} />
                   <div className="grid gap-4 2xl:grid-cols-2">

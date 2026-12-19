@@ -1,63 +1,56 @@
 /**
- * PitchLens design tokens — single source of truth for colour, type, spacing,
- * radius, elevation and layering.
+ * PitchLens design tokens — "Scout's Desk" refresh.
  *
- * Theme modes (set via `data-theme="light|dark"` on <html>, plus "system" which
- * resolves to the OS preference through `window.matchMedia`):
- *   - light: clean paper / light-gray workbench, never dazzling.
- *   - dark: low-contrast charcoal tool UI, never neon.
- *   - system: follows `prefers-color-scheme`, re-evaluated live on OS change.
+ * Single source of truth for colour, type, spacing, radius and elevation.
+ * Light  = warm paper, forest ink, pitch green accents.
+ * Dark   = deep forest charcoal, soft sage text, mint accents.
+ * Both share one dark "dugout" navigation rail so the shell has a stable
+ * identity while the work surface follows the chosen theme.
  *
- * Every value here is consumed either by a utility class in `index.css`, by a
- * Tailwind utility in a component (`bg-sticky`, `text-11`, `rounded-control`),
- * or by an inline `var(--…)` reference. ECharts canvas reads the computed
- * semantic values through `readChartTokens(theme)` in `echartsSetup.ts`, so
- * charts repaint from the same tokens when the theme changes.
- *
- * Rules for this file:
+ * Rules kept from Design System V2:
  *  - a colour that appears in more than one place belongs here;
- *  - no component may hardcode a hex value or an arbitrary `text-[10px]` size;
- *  - the accent colour is reserved for focus, selection and positive status.
- *  - status colours are paired with shape/line/label rules so they never rely
- *    on colour alone (verified / unconfirmed / missing / not_applicable).
+ *  - components never hardcode hex values or arbitrary pixel font sizes;
+ *  - status colours are always paired with a shape, texture and a text label.
  */
 
 @theme {
   /* ---- radius scale --------------------------------------------------- */
-  --radius-cell: 2px;
-  --radius-chip: 6px;
-  --radius-control: 6px;
-  --radius-panel: 10px;
-  --radius-card: 10px;
+  --radius-cell: 4px;
+  --radius-chip: 7px;
+  --radius-control: 9px;
+  --radius-panel: 14px;
+  --radius-card: 14px;
   --radius-pill: 999px;
 
-  /* ---- type scale (px: Electron windows have a fixed DPR) ------------- */
-  --text-8: 8px;
-  --text-9: 9px;
-  --text-10: 10px;
-  --text-11: 11px;
-  --text-12: 12px;
-  --text-13: 13px;
-  --text-14: 14px;
-  --text-15: 15px;
-  --text-16: 16px;
-  --text-17: 17px;
-  --text-18: 18px;
-  --text-20: 20px;
-  --text-22: 22px;
-  --text-24: 24px;
-  --text-28: 28px;
+  /* ---- type scale (px: Electron windows have a fixed DPR) -------------
+   * The whole scale was lifted one to four pixels compared with v1.2 so the
+   * working copy never drops below 11px and body text sits at 13–14px. */
+  --text-9: 10px;
+  --text-10: 11px;
+  --text-11: 12px;
+  --text-12: 13px;
+  --text-13: 14px;
+  --text-14: 15px;
+  --text-15: 16px;
+  --text-16: 17px;
+  --text-17: 18px;
+  --text-18: 19px;
+  --text-20: 22px;
+  --text-22: 25px;
+  --text-24: 28px;
+  --text-28: 34px;
+  --text-32: 40px;
 
   /* ---- spacing rhythm ------------------------------------------------- */
   --spacing-hairline: 4px;
   --spacing-seam: 6px;
   --spacing-control: 10px;
-  --spacing-card: 18px;
+  --spacing-card: 20px;
   --spacing-gutter: 24px;
 
-  /* ---- elevation (flat, 1px borders only) ----------------------------- */
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.12);
-  --shadow-pop: 0 6px 18px rgba(0, 0, 0, 0.18);
+  /* ---- elevation (flat surfaces, 1px borders, soft ambient lift) ------ */
+  --shadow-card: 0 1px 2px rgba(18, 32, 25, 0.05), 0 10px 26px -20px rgba(18, 32, 25, 0.28);
+  --shadow-pop: 0 18px 44px -18px rgba(6, 16, 11, 0.45);
 
   /* ---- layering ------------------------------------------------------- */
   --z-base: 0;
@@ -66,128 +59,154 @@
   --z-toast: 60;
 
   /* =====================================================================
-   *  DARK THEME (default, low-contrast charcoal workbench)
+   *  DARK THEME (default) — deep forest charcoal
    * ===================================================================== */
-  --color-canvas: #0b1018;
-  --color-surface-0: #0b1018;
-  --color-surface-1: #121c2a;
-  --color-surface-2: #1c2939;
-  --color-line-subtle: #26364a;
-  --color-line-strong: #3a4e66;
-  --color-text-primary: #e6edf5;
-  --color-text-secondary: #a0aec0;
-  --color-text-muted: #7f91a6;
-  --color-text-inverse: #052117;
-  --color-accent: #18c58b;
-  --color-accent-hover: #35d7a2;
-  --color-accent-subtle: rgba(24, 197, 139, 0.12);
-  --color-focus-ring: 0 0 0 2px #18c58b;
-  --color-warning: #e6aa48;
-  --color-danger: #e16b70;
-  --color-danger-ink: #26090c;
-  --color-info: #6ca6e8;
+  --color-canvas: #0b1310;
+  --color-surface-0: #0b1310;
+  --color-surface-1: #111c17;
+  --color-surface-2: #19271f;
+  --color-line-subtle: #25372e;
+  --color-line-strong: #3b5246;
+  --color-text-primary: #eaf1ec;
+  --color-text-secondary: #a8b9af;
+  --color-text-muted: #81958a;
+  --color-text-inverse: #06241a;
+  --color-accent: #3ad696;
+  --color-accent-hover: #58e3aa;
+  --color-accent-subtle: rgba(58, 214, 150, 0.12);
+  --color-focus-ring: 0 0 0 2px #58e3aa;
+  --color-warning: #e9b45d;
+  --color-danger: #f18079;
+  --color-danger-ink: #2b0c0a;
+  --color-info: #7fb4f0;
 
   /* status semantics — colour + shape/line rules */
-  --color-status-verified: #18c58b;
-  --color-status-unconfirmed: #e6aa48;
-  --color-status-missing: #e16b70;
-  --color-status-not_applicable: #94a3b8;
-  /* Player-coding series for the comparison gap matrix. Always paired with a
+  --color-status-verified: #3ad696;
+  --color-status-unconfirmed: #e9b45d;
+  --color-status-missing: #f18079;
+  --color-status-not_applicable: #8a9b91;
+  /* Player-coding series for comparison visuals. Always paired with a
      distinct marker shape and the player's name; colour is never the only cue. */
-  --color-series-1: #56b4e9;
-  --color-series-2: #e69f00;
-  --color-series-3: #cc79a7;
-  --color-series-4: #2fd3a2;
-  --color-series-5: #f28e62;
-  --color-series-6: #d8c35a;
+  --color-series-1: #5bb8e8;
+  --color-series-2: #e9a33d;
+  --color-series-3: #d98bc0;
+  --color-series-4: #4ad9a8;
+  --color-series-5: #f08d64;
+  --color-series-6: #d8c76a;
 
-  --color-sidebar: #0d141f;
-  --color-header: #0d141f;
-  --color-sticky: #121c2a;
-  --color-block: #121c2a;
-  --color-panel: #121c2a;
-  --color-note: #0f1723;
-  --color-well: #0b1018;
-  --color-code: #0b1018;
-  --color-row: #0f1825;
-  --color-row-hover: #172334;
+  --color-sidebar: #09120e;
+  --color-header: #0f1915;
+  --color-sticky: #111c17;
+  --color-block: #111c17;
+  --color-panel: #0f1a15;
+  --color-note: #0e1813;
+  --color-well: #0b1310;
+  --color-code: #0b1310;
+  --color-row: #111c17;
+  --color-row-hover: #17261f;
 
-  --color-placeholder: #53667d;
-  --color-chevron: #7b8fa7;
-  --color-btn: #182333;
-  --color-btn-hover: #223247;
-  --color-btn-ink: #e0e9f3;
-  --color-chip-border: #30435a;
-  --color-chip-bg: #182333;
-  --color-chip-ink: #b3c1d1;
-  --color-skeleton: #1c2939;
+  /* dugout navigation rail (dark in both themes) */
+  --color-nav-bg: #09120e;
+  --color-nav-border: #1b2c24;
+  --color-nav-ink: #f2f6f3;
+  --color-nav-muted: #84998d;
+  --color-nav-hover: rgba(255, 255, 255, 0.06);
+  --color-nav-active-bg: rgba(58, 214, 150, 0.13);
+  --color-nav-active-ink: #6be3b0;
+  --color-nav-active-bar: #3ad696;
+  --color-nav-mark-ink: #06241a;
+
+  --color-placeholder: #5d7266;
+  --color-chevron: #8a9e92;
+  --color-btn: #18251f;
+  --color-btn-hover: #21342b;
+  --color-btn-ink: #e4eee8;
+  --color-chip-border: #2d4237;
+  --color-chip-bg: #17251e;
+  --color-chip-ink: #bccbc2;
+  --color-skeleton: #19271f;
   --color-skeleton-shimmer: rgba(255, 255, 255, 0.06);
-  --color-scrollbar: #26364a;
-  --color-scrollbar-hover: #334963;
-  --color-overlay: rgba(2, 6, 12, 0.64);
+  --color-scrollbar: #25372e;
+  --color-scrollbar-hover: #344d41;
+  --color-overlay: rgba(3, 8, 6, 0.68);
 
-  --font-sans: 'Inter', 'Segoe UI Variable', 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  --font-sans: 'Inter', 'Segoe UI Variable Text', 'Segoe UI', 'Microsoft YaHei', sans-serif;
   --font-mono: 'Cascadia Code', 'JetBrains Mono', 'Consolas', monospace;
 }
 
 /* =====================================================================
- *  LIGHT THEME (clean paper / light-gray workbench)
+ *  LIGHT THEME — warm paper, forest ink
  * ===================================================================== */
 html[data-theme='light'] {
-  --color-canvas: #f5f7fa;
-  --color-surface-0: #f5f7fa;
-  --color-surface-1: #ffffff;
-  --color-surface-2: #f0f3f6;
-  --color-line-subtle: #e2e8f0;
-  --color-line-strong: #c4cfdb;
-  --color-text-primary: #17212f;
-  --color-text-secondary: #64748b;
-  --color-text-muted: #78869a;
+  --color-canvas: #f2efe7;
+  --color-surface-0: #f2efe7;
+  --color-surface-1: #fffdf8;
+  --color-surface-2: #f0ece2;
+  --color-line-subtle: #e1dacb;
+  --color-line-strong: #c2b8a4;
+  --color-text-primary: #1a2620;
+  --color-text-secondary: #4c5b52;
+  --color-text-muted: #5f6d64;
   --color-text-inverse: #ffffff;
-  --color-accent: #14875a;
-  --color-accent-hover: #0f6d49;
-  --color-accent-subtle: rgba(20, 135, 90, 0.10);
-  --color-focus-ring: 0 0 0 2px #14875a;
-  --color-warning: #a96e1d;
-  --color-danger: #d9535b;
-  --color-danger-ink: #26090c;
-  --color-info: #3579c2;
+  --color-accent: #0c7550;
+  --color-accent-hover: #095f41;
+  --color-accent-subtle: rgba(12, 117, 80, 0.1);
+  --color-focus-ring: 0 0 0 2px #0c7550;
+  --color-warning: #8f5208;
+  --color-danger: #b93a35;
+  --color-danger-ink: #ffffff;
+  --color-info: #245e9e;
 
-  --color-status-verified: #14875a;
-  --color-status-unconfirmed: #a96e1d;
-  --color-status-missing: #d9535b;
-  --color-status-not_applicable: #6b7788;
-  --color-series-1: #0072b2;
-  --color-series-2: #b76e00;
-  --color-series-3: #9b4f8a;
-  --color-series-4: #007a5a;
-  --color-series-5: #b84700;
+  --color-status-verified: #0c7550;
+  --color-status-unconfirmed: #8f5208;
+  --color-status-missing: #b93a35;
+  --color-status-not_applicable: #66736b;
+
+  --color-series-1: #0b6fa4;
+  --color-series-2: #b5670a;
+  --color-series-3: #9b3f84;
+  --color-series-4: #0a7a58;
+  --color-series-5: #c2410c;
   --color-series-6: #6b6b00;
 
-  --color-sidebar: #ffffff;
-  --color-header: #ffffff;
-  --color-sticky: #ffffff;
-  --color-block: #ffffff;
-  --color-panel: #f9fafb;
-  --color-note: #f3f4f6;
-  --color-well: #ffffff;
-  --color-code: #f3f4f6;
-  --color-row: #ffffff;
-  --color-row-hover: #eef2f5;
+  --color-sidebar: #142720;
+  --color-header: #fffdf8;
+  --color-sticky: #fffdf8;
+  --color-block: #fffdf8;
+  --color-panel: #faf7f0;
+  --color-note: #f5f1e7;
+  --color-well: #fffdf8;
+  --color-code: #f5f1e7;
+  --color-row: #fffdf8;
+  --color-row-hover: #f5f1e7;
 
-  --color-placeholder: #9ca3af;
-  --color-chevron: #6b7280;
-  --color-btn: #f3f4f6;
-  --color-btn-hover: #e5e7eb;
-  --color-btn-ink: #111827;
-  --color-chip-border: #d5dde5;
-  --color-chip-bg: #f3f4f6;
-  --color-chip-ink: #374151;
-  --color-skeleton: #e5e7eb;
-  --color-skeleton-shimmer: rgba(23, 33, 47, 0.06);
-  --color-scrollbar: #cbd5e1;
-  --color-scrollbar-hover: #94a3b8;
-  --color-overlay: rgba(23, 33, 47, 0.36);
+  --color-nav-bg: #142720;
+  --color-nav-border: rgba(255, 255, 255, 0.09);
+  --color-nav-ink: #f5f1e7;
+  --color-nav-muted: #9fb3a7;
+  --color-nav-hover: rgba(255, 255, 255, 0.07);
+  --color-nav-active-bg: rgba(76, 219, 157, 0.16);
+  --color-nav-active-ink: #93efc2;
+  --color-nav-active-bar: #4cdb9d;
+  --color-nav-mark-ink: #06241a;
+
+  --color-placeholder: #8a948b;
+  --color-chevron: #6c786f;
+  --color-btn: #f1ede3;
+  --color-btn-hover: #e8e2d4;
+  --color-btn-ink: #1a2620;
+  --color-chip-border: #d6cebd;
+  --color-chip-bg: #f1ede3;
+  --color-chip-ink: #35433b;
+
+  --shadow-card: 0 1px 2px rgba(18, 32, 25, 0.05), 0 10px 26px -20px rgba(18, 32, 25, 0.28);
+  --shadow-pop: 0 18px 44px -18px rgba(18, 32, 25, 0.35);
+
+  --color-skeleton: #e7e2d5;
+  --color-skeleton-shimmer: rgba(26, 38, 32, 0.06);
+  --color-scrollbar: #cfc7b6;
+  --color-scrollbar-hover: #a99f8c;
+  --color-overlay: rgba(18, 32, 25, 0.42);
 }
 
 /* =====================================================================
@@ -246,5 +265,5 @@ html[data-theme='light'] {
   --color-accent-chip-ink: var(--color-text-inverse);
   --color-toast-info: var(--color-surface-1);
   --color-toast-success: var(--color-accent-subtle);
-  --color-toast-danger: rgba(240, 115, 115, 0.10);
+  --color-toast-danger: rgba(240, 115, 115, 0.1);
 }

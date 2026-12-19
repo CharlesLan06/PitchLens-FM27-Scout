@@ -48,7 +48,7 @@ export function RadarPanel({ result }: { result: ComparisonResult }) {
         trigger: 'item',
         backgroundColor: tokens.tooltipBg,
         borderColor: tokens.tooltipBorder,
-        textStyle: { color: tokens.ink, fontSize: 11 },
+        textStyle: { color: tokens.ink, fontSize: 12 },
         formatter: (params: { seriesName?: string; dataIndex?: number; value?: number[] }) => {
           const name = params.seriesName ?? '';
           const values = params.value ?? [];
@@ -67,26 +67,28 @@ export function RadarPanel({ result }: { result: ComparisonResult }) {
       },
       legend: {
         bottom: 0,
-        textStyle: { color: tokens.muted, fontSize: 10 },
+        icon: 'circle',
+        textStyle: { color: tokens.muted, fontSize: 11 },
         itemWidth: 10,
         itemHeight: 8,
+        itemGap: 16,
         data: result.players.map((player) => player.name ?? `#${player.player_uid}`),
       },
       radar: {
-        center: ['50%', '46%'],
-        radius: '60%',
+        center: ['50%', '47%'],
+        radius: '62%',
         indicator,
         splitLine: { lineStyle: { color: tokens.line } },
         splitArea: { areaStyle: { color: [...tokens.splitArea] } },
         axisLine: { lineStyle: { color: tokens.line } },
-        axisName: { color: tokens.muted, fontSize: 10 },
+        axisName: { color: tokens.muted, fontSize: 11 },
       },
       series: [
         {
           type: 'radar',
-          symbolSize: 3,
-          lineStyle: { width: 1.5 },
-          areaStyle: { opacity: 0.06 },
+          symbolSize: 4,
+          lineStyle: { width: 1.8 },
+          areaStyle: { opacity: 0.08 },
           data: result.players.map((player) => {
             const uid = player.player_uid;
             return {
@@ -109,9 +111,7 @@ export function RadarPanel({ result }: { result: ComparisonResult }) {
     setDimensions((current) => {
       const withoutGroup = current.filter((attribute) => !group.fields.includes(attribute));
       if (!checked) return withoutGroup;
-      const additions = group.fields.filter(
-        (attribute) => !withoutGroup.includes(attribute),
-      );
+      const additions = group.fields.filter((attribute) => !withoutGroup.includes(attribute));
       return [...withoutGroup, ...additions].slice(0, MAX_DIMENSIONS);
     });
   };
@@ -119,17 +119,17 @@ export function RadarPanel({ result }: { result: ComparisonResult }) {
   const canDraw = drawn.length >= 3;
 
   return (
-    <section className="card" data-testid="compare-radar-panel">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2.5">
+    <section className="card overflow-hidden" data-testid="compare-radar-panel">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-subtle px-5 py-3.5">
         <div>
-          <h2 className="text-12 font-semibold text-ink">雷达图</h2>
-          <p className="mt-0.5 text-10 text-muted">
-            维度使用原始属性值（1–20），不使用加权分；missing 维度直接跳过。
+          <h2 className="text-16 font-semibold tracking-tight text-text-primary">雷达图</h2>
+          <p className="mt-1 text-11 leading-5 text-text-muted">
+            维度使用原始属性值（1–20），不使用加权分；缺失的维度直接跳过，不按 0 绘制。
           </p>
         </div>
         <button
           type="button"
-          className="btn btn-ghost h-7 px-2 text-11"
+          className={`btn h-8 px-3 text-11 ${pickerOpen ? 'btn-secondary' : 'btn-ghost'}`}
           onClick={() => setPickerOpen((value) => !value)}
           aria-expanded={pickerOpen}
           data-testid="compare-radar-pick"
@@ -139,10 +139,10 @@ export function RadarPanel({ result }: { result: ComparisonResult }) {
       </div>
 
       {pickerOpen ? (
-        <div className="grid gap-3 border-b border-line px-4 py-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 border-b border-line-subtle bg-surface-2/40 px-5 py-4 sm:grid-cols-2 lg:grid-cols-3">
           {ATTRIBUTE_GROUPS.map((group) => (
             <div key={group.id}>
-              <label className="mb-1 flex items-center gap-1.5 text-10 font-semibold text-ink">
+              <label className="mb-2 flex items-center gap-1.5 text-11 font-semibold text-text-primary">
                 <input
                   type="checkbox"
                   className="accent-accent"
@@ -152,15 +152,15 @@ export function RadarPanel({ result }: { result: ComparisonResult }) {
                 />
                 {group.label}
               </label>
-              <div className="grid grid-cols-2 gap-x-2">
+              <div className="grid grid-cols-2 gap-x-2 gap-y-1">
                 {group.fields.map((field) => {
                   const checked = dimensions.includes(field);
                   const disabled = !checked && dimensions.length >= MAX_DIMENSIONS;
                   return (
                     <label
                       key={field}
-                      className={`flex items-center gap-1 text-10 ${
-                        disabled ? 'text-faint/50' : 'text-muted'
+                      className={`flex items-center gap-1.5 text-11 ${
+                        disabled ? 'text-text-muted/45' : 'text-text-secondary'
                       }`}
                     >
                       <input
@@ -188,22 +188,22 @@ export function RadarPanel({ result }: { result: ComparisonResult }) {
       ) : null}
 
       {skipped.length > 0 ? (
-        <div className="px-4 pt-3">
+        <div className="px-5 pt-4">
           <Notice tone="warn" title={`已跳过 ${skipped.length} 个维度（并非 0 值）`}>
             <span data-testid="compare-radar-skipped">
               {skipped.map((attribute) => attributeLabel(attribute)).join('、')}
             </span>
-            <span className="text-faint">　—　这些维度至少有一名球员缺数据，绘成 0 会误导，因此直接省略。</span>
+            <span className="text-text-muted">　—　这些维度至少有一名球员缺数据，绘成 0 会误导，因此直接省略。</span>
           </Notice>
         </div>
       ) : null}
 
       {canDraw ? (
-        <div className="px-2 py-2">
-          <EChart option={option} height={360} testId="compare-radar" ariaLabel="球员属性雷达图" />
+        <div className="px-3 py-2">
+          <EChart option={option} height={380} testId="compare-radar" ariaLabel="球员属性雷达图" />
         </div>
       ) : (
-        <div className="px-4 py-8 text-center text-11 text-muted" data-testid="compare-radar-empty">
+        <div className="px-4 py-10 text-center text-12 text-text-muted" data-testid="compare-radar-empty">
           可用维度不足 3 个，暂时无法绘制雷达图。请增加维度或更换球员。
         </div>
       )}

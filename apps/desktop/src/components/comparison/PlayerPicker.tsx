@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { api, errorMessage } from '../../lib/api';
 import { useDebouncedValue } from '../ui';
 import { CloseIcon, SearchIcon } from '../icons';
+import { positionLabel } from '@shared/labels';
 import type { PlayerListItem } from '@shared/types';
 
 /**
@@ -68,23 +69,29 @@ export function PlayerPicker({
   const selected = useMemo(() => new Set(selectedUids), [selectedUids]);
 
   return (
-    <section className="card flex h-full min-h-0 flex-col" data-testid="compare-picker">
-      <div className="border-b border-line px-4 py-3">
+    <section className="card flex min-h-0 flex-col overflow-hidden" data-testid="compare-picker">
+      <div className="border-b border-line-subtle px-4 py-4">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-12 font-semibold text-ink">添加球员</h2>
-          <span className="chip font-mono text-10 text-muted" data-testid="compare-picker-count">
+          <h2 className="text-15 font-semibold text-text-primary">添加球员</h2>
+          <span
+            className="rounded-chip border border-line-subtle bg-surface-2 px-2 py-0.5 font-mono text-10 font-semibold tabular-nums text-text-secondary"
+            data-testid="compare-picker-count"
+          >
             {selectedUids.length}/{maxPlayers} 已选
           </span>
         </div>
-        <p className="mt-1 text-11 leading-5 text-muted">
+        <p className="mt-1.5 text-11 leading-5 text-text-secondary">
           {replacingLabel
             ? `正在替换「${replacingLabel}」：选择一名新球员完成替换。`
             : `搜索球员库后加入对比，最多 ${maxPlayers} 名。`}
         </p>
-        <div className="relative mt-2">
-          <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-faint" />
+        <div className="relative mt-3">
+          <SearchIcon
+            size={15}
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted"
+          />
           <input
-            className="input h-9 w-full pl-8 pr-8"
+            className="input h-10 w-full pl-9 pr-9 text-12"
             placeholder="搜索姓名 / 俱乐部 / 国籍"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
@@ -95,52 +102,57 @@ export function PlayerPicker({
           {query ? (
             <button
               type="button"
-              className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-1 text-faint hover:text-ink"
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-control p-1 text-text-muted hover:text-text-primary"
               onClick={() => setQuery('')}
               aria-label="清空搜索"
             >
-              <CloseIcon />
+              <CloseIcon size={14} />
             </button>
           ) : null}
         </div>
-        <div className="mt-1.5 flex items-center justify-between text-10 text-faint">
-          <span data-testid="compare-search-total">
-            {loading ? '搜索中…' : `命中 ${total} 名`}
-          </span>
-          {atCapacity ? <span className="text-warning">已达 {maxPlayers} 人上限</span> : null}
+        <div className="mt-2 flex items-center justify-between gap-2 text-11 text-text-muted">
+          <span data-testid="compare-search-total">{loading ? '搜索中…' : `命中 ${total} 名`}</span>
+          {atCapacity ? (
+            <span className="font-medium text-warning">已达 {maxPlayers} 人上限</span>
+          ) : null}
         </div>
       </div>
 
-      <div className="scrollbar-thin min-h-0 flex-1 overflow-y-auto px-2 py-2">
+      <div
+        className="scrollbar-thin min-h-0 flex-1 overflow-y-auto p-2.5"
+        style={{ maxHeight: 340 }}
+      >
         {error ? (
           <div className="px-2 py-3 text-11 text-danger" data-testid="compare-search-error">
             {error}
           </div>
         ) : null}
         {!error && !loading && items.length === 0 ? (
-          <div className="px-2 py-6 text-center text-11 text-muted">没有匹配的球员。</div>
+          <div className="px-2 py-8 text-center text-12 text-text-muted">没有匹配的球员。</div>
         ) : null}
-        <ul className="space-y-1">
+        <ul className="space-y-1.5">
           {items.map((item) => {
             const isSelected = selected.has(item.player_uid);
             const blocked = isSelected || atCapacity;
             return (
               <li key={item.player_uid}>
                 <div
-                  className={`flex items-center gap-2 rounded-control border px-2.5 py-2 ${
+                  className={`flex items-center gap-2 rounded-control border px-2.5 py-2 transition-colors ${
                     isSelected
-                      ? 'border-accent/25 bg-accent/[0.06]'
-                      : 'border-transparent hover:border-line hover:bg-surface-2'
+                      ? 'border-accent/30 bg-accent-subtle'
+                      : 'border-line-subtle/70 bg-surface-2/40 hover:border-line-strong hover:bg-surface-2'
                   }`}
                   data-testid={`compare-search-result-${item.player_uid}`}
                 >
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-12 font-semibold text-ink">
+                    <div className="truncate text-12 font-semibold text-text-primary">
                       {item.name ?? `#${item.player_uid}`}
                     </div>
-                    <div className="mt-0.5 truncate text-10 text-muted">
+                    <div className="mt-0.5 truncate text-10 text-text-muted">
                       {[
-                        item.position.primary ?? '—',
+                        item.position.primary
+                          ? `${item.position.primary} ${positionLabel(item.position.primary)}`
+                          : '—',
                         item.club.name ?? '无俱乐部',
                         item.nation.label,
                         item.age !== null ? `${item.age} 岁` : null,
@@ -149,14 +161,21 @@ export function PlayerPicker({
                         .join(' · ')}
                     </div>
                   </div>
-                  <div className="shrink-0 text-right font-mono text-10 text-muted">
+                  <div className="shrink-0 text-right font-mono text-10 leading-4 text-text-secondary">
                     <div>
-                      CA {item.ability.ca ?? '—'} / PA {item.ability.pa ?? '—'}
+                      <span className="text-text-muted">CA </span>
+                      <span className="font-semibold">{item.ability.ca ?? '—'}</span>
+                    </div>
+                    <div>
+                      <span className="text-text-muted">PA </span>
+                      <span className="font-semibold">{item.ability.pa ?? '—'}</span>
                     </div>
                   </div>
                   <button
                     type="button"
-                    className="btn btn-ghost h-7 shrink-0 px-2 text-11"
+                    className={`btn h-8 shrink-0 px-2.5 text-11 ${
+                      isSelected ? 'btn-ghost' : 'btn-secondary'
+                    }`}
                     disabled={blocked || disabled}
                     onClick={() => onPick(item)}
                     data-testid={`compare-add-${item.player_uid}`}

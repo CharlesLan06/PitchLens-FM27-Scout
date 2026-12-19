@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import type { ComparisonPreset } from '@shared/types';
 import { api, errorMessage } from '../../lib/api';
 import { CheckIcon, CloseIcon, RefreshIcon, TrophyIcon } from '../icons';
-import { SectionHeader, Spinner, useToast } from '../ui';
+import { Spinner, useToast } from '../ui';
+import { roleDisplayName } from './roleLabels';
 import { isCustomWeights, type WeightMap } from './weights';
 
 /**
@@ -96,47 +97,48 @@ export function PresetBar({
 
   return (
     <div className="card p-4" data-testid="preset-bar">
-      <SectionHeader
-        title="比较方案"
-        subtitle="保存球员、权重与角色设置，可随时重新加载"
-        right={
-          <button
-            type="button"
-            className="btn btn-ghost h-8 px-2 text-11"
-            onClick={() => void refresh()}
-            disabled={loading}
-            data-testid="preset-refresh"
-          >
-            {loading ? <Spinner size={12} /> : <RefreshIcon size={12} />}
-            刷新
-          </button>
-        }
-      />
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <h2 className="text-14 font-semibold text-text-primary">比较方案</h2>
+          <p className="mt-0.5 text-11 leading-5 text-text-muted">保存球员、权重与角色设置，随时重新加载</p>
+        </div>
+        <button
+          type="button"
+          className="btn btn-ghost h-7 shrink-0 px-2 text-10"
+          onClick={() => void refresh()}
+          disabled={loading}
+          data-testid="preset-refresh"
+        >
+          {loading ? <Spinner size={12} /> : <RefreshIcon size={12} />}
+          刷新
+        </button>
+      </div>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="mt-3 space-y-2">
         <input
           type="text"
-          className="input h-8 w-[220px] text-12"
+          className="input h-9 w-full text-12"
           placeholder="方案名称，例如：中后卫筛选"
           value={name}
           maxLength={120}
           onChange={(event) => setName(event.target.value)}
           data-testid="preset-name"
+          aria-label="比较方案名称"
         />
         <button
           type="button"
-          className="btn btn-primary h-8 px-3 text-11"
+          className="btn btn-primary h-9 w-full text-11"
           onClick={() => void save()}
           disabled={saving || playerUids.length < 2}
           data-testid="preset-save"
         >
-          {saving ? <Spinner size={12} /> : <CheckIcon size={12} />}
+          {saving ? <Spinner size={13} /> : <CheckIcon size={13} />}
           保存当前比较
         </button>
-        <span className="text-11 text-faint">
-          已选 {playerUids.length} 人 · {isCustomWeights(weights) ? '自定义权重' : '默认权重'}
-          {roleProfile ? ` · 角色 ${roleProfile}` : ''}
-        </span>
+        <p className="text-10 leading-4 text-text-muted">
+          将保存：已选 {playerUids.length} 人 · {isCustomWeights(weights) ? '自定义权重' : '默认权重'}
+          {roleProfile ? ` · 角色 ${roleDisplayName(roleProfile, roleProfile)}` : ''}
+        </p>
       </div>
 
       {error ? (
@@ -145,71 +147,73 @@ export function PresetBar({
         </p>
       ) : null}
 
-      <div className="mt-3" data-testid="preset-list">
+      <div className="mt-3.5 border-t border-line-subtle pt-3.5" data-testid="preset-list">
         {presets.length === 0 ? (
-          <p className="text-11 text-faint" data-testid="preset-empty">
+          <p className="text-11 text-text-muted" data-testid="preset-empty">
             {loading ? '正在读取方案…' : '还没有保存过比较方案。'}
           </p>
         ) : (
-          <ul className="grid max-h-[168px] gap-1.5 overflow-y-auto pr-1">
+          <ul className="scrollbar-thin grid max-h-[228px] gap-2 overflow-y-auto pr-0.5">
             {presets.map((preset) => (
               <li
                 key={preset.id}
-                className="flex items-center justify-between gap-2 rounded-control border border-line bg-surface-1 px-2.5 py-1.5"
+                className="rounded-control border border-line-subtle bg-surface-2/50 px-3 py-2.5"
                 data-testid={`preset-row-${preset.id}`}
               >
-                <div className="min-w-0">
-                  <p className="truncate text-12 font-medium text-ink">{preset.name}</p>
-                  <p className="truncate text-10 text-faint">
-                    {preset.player_uids.length} 名球员 ·{' '}
-                    {preset.weights ? '自定义权重' : '默认权重'}
-                    {preset.role_profile ? ` · ${preset.role_profile}` : ''} ·{' '}
-                    {new Date(preset.created_at).toLocaleString('zh-CN')}
-                    {preset.save_import_id && preset.save_import_id !== importId
-                      ? ' · 其他存档'
-                      : ''}
-                  </p>
-                </div>
-                <div className="flex shrink-0 items-center gap-1">
-                  <button
-                    type="button"
-                    className="btn btn-ghost h-7 px-2 text-10"
-                    onClick={() => onLoad(preset)}
-                    data-testid={`preset-load-${preset.id}`}
+                <div className="flex items-center justify-between gap-2">
+                  <p
+                    className="min-w-0 flex-1 truncate text-12 font-semibold text-text-primary"
+                    title={preset.name}
                   >
-                    <TrophyIcon size={11} />
-                    加载
-                  </button>
-                  {pendingDelete === preset.id ? (
-                    <>
-                      <button
-                        type="button"
-                        className="btn h-7 bg-danger/20 px-2 text-10 text-danger"
-                        onClick={() => void remove(preset)}
-                        data-testid={`preset-delete-confirm-${preset.id}`}
-                      >
-                        确认删除
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-ghost h-7 px-1.5"
-                        onClick={() => setPendingDelete(null)}
-                        aria-label="取消删除"
-                      >
-                        <CloseIcon size={11} />
-                      </button>
-                    </>
-                  ) : (
+                    {preset.name}
+                  </p>
+                  <div className="flex shrink-0 items-center gap-0.5">
                     <button
                       type="button"
-                      className="btn btn-ghost h-7 px-2 text-10 text-danger"
-                      onClick={() => setPendingDelete(preset.id)}
-                      data-testid={`preset-delete-${preset.id}`}
+                      className="btn btn-secondary h-7 px-2 text-10"
+                      onClick={() => onLoad(preset)}
+                      data-testid={`preset-load-${preset.id}`}
                     >
-                      删除
+                      <TrophyIcon size={11} />
+                      加载
                     </button>
-                  )}
+                    {pendingDelete === preset.id ? (
+                      <>
+                        <button
+                          type="button"
+                          className="btn h-7 border-danger/40 bg-danger/15 px-2 text-10 text-danger"
+                          onClick={() => void remove(preset)}
+                          data-testid={`preset-delete-confirm-${preset.id}`}
+                        >
+                          确认删除
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-ghost h-7 w-7 px-0"
+                          onClick={() => setPendingDelete(null)}
+                          aria-label="取消删除"
+                        >
+                          <CloseIcon size={12} />
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        className="btn btn-ghost h-7 px-2 text-10 text-danger hover:text-danger"
+                        onClick={() => setPendingDelete(preset.id)}
+                        data-testid={`preset-delete-${preset.id}`}
+                      >
+                        删除
+                      </button>
+                    )}
+                  </div>
                 </div>
+                <p className="mt-1 truncate text-10 leading-4 text-text-muted">
+                  {preset.player_uids.length} 名球员 · {preset.weights ? '自定义权重' : '默认权重'}
+                  {preset.role_profile ? ` · ${roleDisplayName(preset.role_profile, preset.role_profile)}` : ''} ·{' '}
+                  {new Date(preset.created_at).toLocaleString('zh-CN')}
+                  {preset.save_import_id && preset.save_import_id !== importId ? ' · 其他存档' : ''}
+                </p>
               </li>
             ))}
           </ul>

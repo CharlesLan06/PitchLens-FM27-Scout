@@ -25,7 +25,6 @@ import {
   InfoIcon,
   RefreshIcon,
   TrophyIcon,
-  UserIcon,
 } from '../components/icons';
 import {
   EmptyState,
@@ -79,6 +78,12 @@ interface DataQualityView {
   identity_fields?: Partial<Record<'age' | 'unique_id' | 'club_name', FieldValueType>>;
 }
 
+function attributeValueTone(status: FieldStatus): string {
+  if (status === 'unconfirmed') return 'text-warning';
+  if (status === 'missing' || status === 'not_applicable') return 'text-text-muted';
+  return 'text-text-primary';
+}
+
 function AttributeGroupCard({
   detail,
   group,
@@ -88,19 +93,34 @@ function AttributeGroupCard({
 }) {
   const fields = group.fields.filter((name) => name in detail.attributes);
   const verifiedCount = fields.filter((name) => detail.attributes[name]?.status === 'verified').length;
+  const unconfirmedCount = fields.filter((name) => detail.attributes[name]?.status === 'unconfirmed').length;
+  const missingCount = fields.filter((name) => {
+    const status = detail.attributes[name]?.status;
+    return status === 'missing' || status === 'not_applicable';
+  }).length;
 
   return (
-    <section className="card-flat overflow-hidden" data-testid={`attribute-group-${group.id}`}>
-      <div className="flex items-center justify-between gap-2 border-b border-line-soft px-4 py-3">
-        <div>
-          <div className="text-12 font-semibold text-ink">{group.label}</div>
-          <div className="mt-0.5 text-10 text-faint">{group.description}</div>
+    <section className="card overflow-hidden" data-testid={`attribute-group-${group.id}`}>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-subtle bg-surface-2/40 px-4 py-3.5">
+        <div className="min-w-0">
+          <div className="flex items-baseline gap-2">
+            <h3 className="text-14 font-semibold text-text-primary">{group.label}</h3>
+            <span className="text-11 text-text-muted">{group.description}</span>
+          </div>
         </div>
-        <span className="chip font-mono text-9">
-          {verifiedCount}/{fields.length} 已验证
+        <span className="inline-flex items-center gap-2 text-11 text-text-muted">
+          {unconfirmedCount > 0 ? (
+            <span className="font-medium text-warning">{unconfirmedCount} 项未确认</span>
+          ) : null}
+          {missingCount > 0 ? (
+            <span className="font-medium text-danger">{missingCount} 项缺失</span>
+          ) : null}
+          <span className="font-mono tabular-nums">
+            {verifiedCount}/{fields.length} 已验证
+          </span>
         </span>
       </div>
-      <div className="grid grid-cols-1 gap-x-4 gap-y-0 px-4 py-1.5 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-x-6 px-4 py-1.5 sm:grid-cols-2">
         {fields.map((name) => {
           const field = detail.attributes[name];
           if (!field) return null;
@@ -111,30 +131,24 @@ function AttributeGroupCard({
           return (
             <div
               key={name}
-              className="flex items-center justify-between gap-2 border-b border-line-soft/60 py-[7px] last:border-0"
+              className="flex items-center justify-between gap-2 border-b border-line-subtle/60 py-[7px] last:border-0"
               data-testid={`attr-row-${name}`}
               data-status={field.status}
-              title={
-                [field.note ?? STATUS_META[field.status].description, sourceText]
-                  .filter(Boolean)
-                  .join('\n')
-              }
+              title={[field.note ?? STATUS_META[field.status].description, sourceText]
+                .filter(Boolean)
+                .join('\n')}
             >
-              <span className="truncate text-11 text-muted">{attributeLabel(name)}</span>
+              <span className="truncate text-12 text-text-secondary">{attributeLabel(name)}</span>
               <span className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
                 {showTag ? <VerificationTag field={field} /> : null}
                 <span
-                  className={`min-w-6 text-right font-mono text-12 ${
-                    field.status === 'missing' || field.status === 'not_applicable'
-                      ? 'text-text-muted'
-                      : field.status === 'unconfirmed'
-                        ? 'text-warning'
-                        : 'text-ink'
-                  }`}
+                  className={`min-w-7 text-right font-mono text-13 font-semibold tabular-nums ${attributeValueTone(field.status)}`}
                 >
                   {fieldText(field)}
                 </span>
-                <StatusBadge status={field.status} note={field.note} compact />
+                {field.status !== 'verified' ? (
+                  <StatusBadge status={field.status} note={field.note} compact />
+                ) : null}
               </span>
             </div>
           );
@@ -157,16 +171,28 @@ function FieldRow({
   const sourceText = provenanceText(field);
   return (
     <div
-      className="flex items-center justify-between gap-3 border-b border-line-soft/60 py-2 last:border-0"
+      className="flex items-center justify-between gap-3 border-b border-line-subtle/60 py-2.5 last:border-0"
       data-testid={testId}
       data-status={field.status}
       title={[field.note, sourceText].filter(Boolean).join('\n') || undefined}
     >
-      <span className="text-11 text-muted">{label}</span>
+      <span className="min-w-0 text-12 text-text-secondary">{label}</span>
       <span className="flex flex-wrap items-center justify-end gap-1.5">
         <VerificationTag field={field} />
-        <span className="font-mono text-12 text-ink">{fieldText(field)}</span>
-        <StatusBadge status={field.status} note={field.note} compact />
+        <span
+          className={`font-mono text-12 font-semibold tabular-nums ${
+            field.status === 'unconfirmed'
+              ? 'text-warning'
+              : field.status === 'missing' || field.status === 'not_applicable'
+                ? 'text-text-muted'
+                : 'text-text-primary'
+          }`}
+        >
+          {fieldText(field)}
+        </span>
+        {field.status !== 'verified' ? (
+          <StatusBadge status={field.status} note={field.note} compact />
+        ) : null}
       </span>
     </div>
   );
@@ -253,9 +279,9 @@ export function PlayerProfilePage({
 
   if (loading) {
     return (
-      <div className="space-y-4">
-        <button type="button" className="btn btn-ghost" onClick={onBack}>
-          <ChevronLeftIcon size={15} />
+      <div className="space-y-5">
+        <button type="button" className="btn btn-ghost h-9 px-2.5" onClick={onBack}>
+          <ChevronLeftIcon size={16} />
           返回球员库
         </button>
         <PageLoading variant="detail" label="正在读取球员详情…" testId="profile-loading" />
@@ -265,9 +291,9 @@ export function PlayerProfilePage({
 
   if (error || !detail) {
     return (
-      <div className="space-y-4">
-        <button type="button" className="btn btn-ghost" onClick={onBack}>
-          <ChevronLeftIcon size={15} />
+      <div className="space-y-5">
+        <button type="button" className="btn btn-ghost h-9 px-2.5" onClick={onBack}>
+          <ChevronLeftIcon size={16} />
           返回球员库
         </button>
         <ErrorPanel
@@ -283,86 +309,88 @@ export function PlayerProfilePage({
   const caField = ability.current;
   const paField = ability.potential;
   const initials = (detail.name ?? '?').slice(0, 1).toUpperCase();
+  const primaryPositionValue = detail.positions.primary_position?.value as string | null;
+  const groupValue = detail.positions.group?.value as string | null;
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <button type="button" className="btn btn-ghost" onClick={onBack} data-testid="profile-back">
-          <ChevronLeftIcon size={15} />
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <button type="button" className="btn btn-ghost h-9 px-2.5" onClick={onBack} data-testid="profile-back">
+          <ChevronLeftIcon size={16} />
           返回球员库
         </button>
-        <div className="flex items-center gap-2 text-10 text-faint">
-          <span className="font-mono">player_uid {detail.player_uid}</span>
-          {detail.unique_id !== null ? (
-            <span className="font-mono">unique_id {detail.unique_id}</span>
-          ) : null}
+        <div className="flex items-center gap-3 font-mono text-11 text-text-muted">
+          <span title="PitchLens 本地档案编号">档案 #{detail.player_uid}</span>
+          {detail.unique_id !== null ? <span>游戏 ID {detail.unique_id}</span> : null}
         </div>
       </div>
 
-      <section className="card relative overflow-hidden p-5">
-        <div className="pointer-events-none absolute -right-10 -top-24 h-56 w-56 rounded-full bg-accent/[0.06] blur-3xl" />
-        <div className="relative flex flex-wrap items-start justify-between gap-5">
-          <div className="flex min-w-0 items-start gap-4">
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-panel border border-accent/30 bg-gradient-to-br from-emerald-400/20 to-sky-400/5 font-mono text-24 font-semibold text-accent">
+      <section className="card relative overflow-hidden">
+        <div className="h-1.5 w-full bg-accent" aria-hidden="true" />
+        <div className="flex flex-wrap items-start justify-between gap-6 p-5 lg:p-6">
+          <div className="flex min-w-0 items-start gap-4 lg:gap-5">
+            <div className="flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-panel border border-accent/30 bg-accent-subtle font-mono text-28 font-bold text-accent">
               {initials}
             </div>
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="truncate text-24 font-semibold tracking-tight text-ink" data-testid="profile-name">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h1
+                  className="truncate text-24 font-bold leading-tight tracking-tight text-text-primary lg:text-28"
+                  data-testid="profile-name"
+                >
                   {detail.name ?? '未知球员'}
                 </h1>
                 <StatusBadge status={detail.nation.status} note={detail.nation.note} compact />
               </div>
-              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-12 text-muted">
+              <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-13 text-text-secondary">
                 <span>{detail.age !== null ? `${detail.age} 岁` : '年龄 —'}</span>
-                <span className="text-line">·</span>
+                <span className="text-line-strong">·</span>
                 <span>{detail.nation.label}</span>
-                <span className="text-line">·</span>
+                <span className="text-line-strong">·</span>
                 <span>{detail.club.name ?? '俱乐部 —'}</span>
               </div>
-              <div className="mt-2 flex flex-wrap items-center gap-1.5">
+              <div className="mt-3 flex flex-wrap items-center gap-1.5">
                 <span className="chip">
-                  {positionLabel(detail.positions.primary_position?.value as string | null)}
+                  {primaryPositionValue ? `${primaryPositionValue} · ` : ''}
+                  {positionLabel(primaryPositionValue)}
                 </span>
-                <span className="chip">
-                  {positionGroupLabel(detail.positions.group?.value as string | null)}
-                </span>
-                <span className="chip font-mono">
-                  导入 {importId.slice(0, 8)}
-                </span>
+                <span className="chip">{positionGroupLabel(groupValue)}</span>
+                <span className="chip font-mono">导入 {importId.slice(0, 8)}</span>
               </div>
             </div>
           </div>
 
-          <div className="flex items-stretch gap-2.5">
+          <div className="flex flex-wrap items-stretch gap-3">
             {[caField, paField].map((field, index) => {
               if (!field) return null;
               const label = index === 0 ? 'CA' : 'PA';
+              const valueTone =
+                field.status === 'unconfirmed'
+                  ? 'text-warning'
+                  : index === 0
+                    ? 'text-status-verified'
+                    : 'text-info';
               return (
                 <div
                   key={label}
-                  className="card-flat min-w-[104px] px-3.5 py-3"
+                  className="min-w-[136px] rounded-panel border border-line-subtle bg-surface-2/60 px-4 py-3.5"
                   data-testid={`ability-${label.toLowerCase()}`}
                   data-status={field.status}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-10 font-semibold uppercase tracking-wider text-faint">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-10 font-bold uppercase tracking-[0.1em] text-text-secondary">
                       {label} · {index === 0 ? '当前能力' : '潜力'}
                     </span>
                     <StatusDot status={field.status} />
                   </div>
                   <div
-                    className={`mt-1 font-mono text-28 font-semibold leading-8 ${
-                      index === 0 ? 'text-status-verified' : 'text-info'
-                    }`}
+                    className={`mt-1 font-mono text-28 font-semibold leading-tight tabular-nums ${valueTone}`}
                   >
                     {fieldText(field)}
                   </div>
-                  <div className="mt-1">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <StatusBadge status={field.status} note={field.note} compact />
-                      <VerificationTag field={field} />
-                    </div>
+                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                    <StatusBadge status={field.status} note={field.note} compact />
+                    <VerificationTag field={field} />
                   </div>
                 </div>
               );
@@ -371,7 +399,7 @@ export function PlayerProfilePage({
         </div>
 
         {detail.nation.status !== 'verified' ? (
-          <div className="relative mt-4">
+          <div className="px-5 pb-5 lg:px-6">
             <Notice tone="warn" title="国籍使用占位显示">
               该球员的 nation_id 未能解析为名称，界面使用 {detail.nation.label} 占位。你仍可用
               #&lt;nation_id&gt; 在球员库中精确筛选。
@@ -380,13 +408,15 @@ export function PlayerProfilePage({
         ) : null}
       </section>
 
-      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[1.55fr_1fr]">
+      <PositionScoresPanel scores={detail.position_scores} playerName={detail.name ?? null} />
+
+      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(300px,1fr)]">
         <div className="space-y-4">
-          <div className="flex items-center justify-between px-1">
+          <div className="flex flex-wrap items-end justify-between gap-3 px-1">
             <div>
-              <h2 className="text-15 font-semibold text-ink">属性</h2>
-              <p className="text-11 text-muted">
-                5 组共 {Object.keys(detail.attributes).length} 项 · 每项独立四态徽章
+              <h2 className="text-18 font-semibold tracking-tight text-text-primary">属性</h2>
+              <p className="mt-1 text-11 leading-5 text-text-muted">
+                5 组共 {Object.keys(detail.attributes).length} 项 · 未标注状态的数值均为「已验证」，未确认与缺失会单独标出
               </p>
             </div>
             <span
@@ -404,7 +434,7 @@ export function PlayerProfilePage({
             </span>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 2xl:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4">
             {ATTRIBUTE_GROUPS.map((group) => (
               <AttributeGroupCard key={group.id} detail={detail} group={group} />
             ))}
@@ -412,7 +442,7 @@ export function PlayerProfilePage({
 
           {Object.keys(detail.attributes).length === 0 ? (
             <EmptyState
-              icon={<AlertIcon size={20} />}
+              icon={<AlertIcon size={22} />}
               title="没有返回属性字段"
               description="该球员快照未包含 attributes_json。未返回的字段不会在界面上伪造。"
             />
@@ -420,10 +450,13 @@ export function PlayerProfilePage({
         </div>
 
         <div className="space-y-4">
-          <section className="card p-4">
-            <SectionHeader title="资料" subtitle="仅显示后端返回的字段" />
+          <section className="card p-5">
+            <SectionHeader title="资料" subtitle="基本信息与字段来源" />
             <FieldRow label="年龄" field={identityField('age', detail.age)} testId="identity-age" />
-            <FieldRow label="国籍" field={{ value: detail.nation.label, status: detail.nation.status, note: detail.nation.note }} />
+            <FieldRow
+              label="国籍"
+              field={{ value: detail.nation.label, status: detail.nation.status, note: detail.nation.note }}
+            />
             {(() => {
               const clubField = identityField('club_name', detail.club.name);
               const clubNote = [
@@ -449,16 +482,40 @@ export function PlayerProfilePage({
             ) : null}
           </section>
 
-          <PositionScoresPanel scores={detail.position_scores} playerName={detail.name ?? null} />
+          <section className="card p-5">
+            <SectionHeader
+              title="合同"
+              subtitle="合同字段按快照发布"
+              right={<StatusBadge status={detail.contract_status} compact />}
+            />
+            {detail.contract === null ? (
+              <Notice tone="info" title="合同信息未发布">
+                该球员的合同字段为 not_applicable，界面显示 N/A，而不是 0 或空字符串。
+              </Notice>
+            ) : contractEntries.length === 0 ? (
+              <div className="text-12 text-text-muted">合同对象为空。</div>
+            ) : (
+              <div>
+                {contractEntries.map(([key, field]) => (
+                  <FieldRow key={key} label={CONTRACT_LABELS[key] ?? key} field={field} />
+                ))}
+              </div>
+            )}
+          </section>
 
-          <section className="card p-4" data-testid="profile-positions">
+          <section className="card p-5" data-testid="profile-positions">
             <SectionHeader
               title="位置"
               subtitle={`${positionEntries.length} 个位置字段`}
-              right={<StatusBadge status={detail.positions.primary_position?.status ?? 'missing'} compact />}
+              right={
+                <StatusBadge
+                  status={detail.positions.primary_position?.status ?? 'missing'}
+                  compact
+                />
+              }
             />
             {positionEntries.length === 0 ? (
-              <div className="text-11 text-muted">该球员没有位置数据。</div>
+              <div className="text-12 text-text-muted">该球员没有位置数据。</div>
             ) : (
               <div>
                 {positionEntries.map(([key, field]) => {
@@ -475,28 +532,7 @@ export function PlayerProfilePage({
             )}
           </section>
 
-          <section className="card p-4">
-            <SectionHeader
-              title="合同"
-              subtitle="合同字段按快照发布"
-              right={<StatusBadge status={detail.contract_status} compact />}
-            />
-            {detail.contract === null ? (
-              <Notice tone="info" title="合同信息未发布">
-                该球员的合同字段为 not_applicable，界面显示 N/A，而不是 0 或空字符串。
-              </Notice>
-            ) : contractEntries.length === 0 ? (
-              <div className="text-11 text-muted">合同对象为空。</div>
-            ) : (
-              <div>
-                {contractEntries.map(([key, field]) => (
-                  <FieldRow key={key} label={CONTRACT_LABELS[key] ?? key} field={field} />
-                ))}
-              </div>
-            )}
-          </section>
-
-          <section className="card p-4">
+          <section className="card p-5">
             <SectionHeader
               title="数据质量"
               subtitle={
@@ -505,18 +541,21 @@ export function PlayerProfilePage({
                   : '字段级质量'
               }
             />
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2.5">
               {(['verified', 'unconfirmed', 'missing', 'not_applicable'] as FieldStatus[]).map(
                 (status) => (
-                  <div key={status} className="card-flat px-2.5 py-2">
+                  <div
+                    key={status}
+                    className="rounded-control border border-line-subtle bg-surface-2/60 px-3 py-2.5"
+                  >
                     <div className="flex items-center justify-between gap-1">
-                      <span className="text-9 uppercase tracking-wider text-faint">
+                      <span className="text-10 font-semibold text-text-secondary">
                         {STATUS_META[status].label}
                       </span>
                       <StatusDot status={status} />
                     </div>
                     <div
-                      className="mt-0.5 font-mono text-15 text-ink"
+                      className="mt-1 font-mono text-18 font-semibold tabular-nums text-text-primary"
                       data-testid={`profile-quality-${status}`}
                     >
                       {qualityCounts[status] === undefined
@@ -529,13 +568,13 @@ export function PlayerProfilePage({
             </div>
 
             {detail.unverified_fields.length > 0 ? (
-              <div className="mt-3">
-                <div className="mb-1 flex items-center gap-1.5 text-10 font-semibold uppercase tracking-wider text-warning">
-                  <InfoIcon size={12} /> 未确认字段（{detail.unverified_fields.length}）
+              <div className="mt-4">
+                <div className="mb-1.5 flex items-center gap-1.5 text-11 font-semibold text-warning">
+                  <InfoIcon size={13} /> 未确认字段（{detail.unverified_fields.length}）
                 </div>
-                <div className="flex flex-wrap gap-1">
+                <div className="flex flex-wrap gap-1.5">
                   {detail.unverified_fields.map((field) => (
-                    <span key={field} className="chip text-9">
+                    <span key={field} className="chip text-10">
                       {humanFieldLabel(field)}
                     </span>
                   ))}
@@ -544,19 +583,19 @@ export function PlayerProfilePage({
             ) : null}
 
             {hiddenMissingRatingCount > 0 ? (
-              <p className="mt-3 text-10 leading-4 text-muted" data-testid="profile-hidden-rating-note">
+              <p className="mt-3 text-11 leading-5 text-text-muted" data-testid="profile-hidden-rating-note">
                 原始位置评分已由上方「位置评分」展示，对应的缺失占位不再重复列出。
               </p>
             ) : null}
 
             {missingFields.length > 0 ? (
-              <div className="mt-3" data-testid="profile-missing-fields">
-                <div className="mb-1 flex items-center gap-1.5 text-10 font-semibold uppercase tracking-wider text-danger">
-                  <AlertIcon size={12} /> 缺失字段（{missingFields.length}）
+              <div className="mt-4" data-testid="profile-missing-fields">
+                <div className="mb-1.5 flex items-center gap-1.5 text-11 font-semibold text-danger">
+                  <AlertIcon size={13} /> 缺失字段（{missingFields.length}）
                 </div>
-                <div className="flex flex-wrap gap-1">
+                <div className="flex flex-wrap gap-1.5">
                   {missingFields.map((field) => (
-                    <span key={field} className="chip text-9">
+                    <span key={field} className="chip text-10">
                       {humanFieldLabel(field)}
                     </span>
                   ))}
@@ -565,20 +604,18 @@ export function PlayerProfilePage({
             ) : null}
 
             {detail.warnings.length > 0 ? (
-              <div className="mt-3 rounded-control border border-warning/20 bg-warning/[0.04] p-2.5 text-10 leading-4 text-warning">
+              <div className="mt-3 rounded-control border border-warning/25 bg-warning/[0.06] p-3 text-11 leading-5 text-warning">
                 {detail.warnings.join('；')}
               </div>
             ) : null}
           </section>
 
-          <section className="card p-4">
+          <section className="card p-5">
             <div className="flex items-center gap-2">
-              <TrophyIcon size={15} className="text-status-verified" />
-              <div className="text-12 font-semibold text-ink">能力明细</div>
+              <TrophyIcon size={16} className="text-accent" />
+              <div className="text-14 font-semibold text-text-primary">能力明细</div>
             </div>
-            <p className="mt-0.5 text-10 text-faint">
-              后端返回的 ability 字段（仅展示存在的键）
-            </p>
+            <p className="mt-1 text-11 text-text-muted">后端返回的 ability 字段（仅展示存在的键）</p>
             <div className="mt-2">
               {abilityEntries.map(([key, field]) => (
                 <FieldRow key={key} label={ABILITY_LABELS[key] ?? key} field={field} />
@@ -586,23 +623,25 @@ export function PlayerProfilePage({
             </div>
           </section>
 
-          <div className="flex items-center gap-2 px-1 text-10 text-faint">
-            <UserIcon size={12} />
-            字段状态以每条 field_quality 为准；未返回计数的状态显示为 —，不按 0 处理。
-            来源标签只说明已验证字段的证据出处，不改变四态徽章与计数。
+          <div className="flex items-start gap-2 px-1 text-11 leading-5 text-text-muted">
+            <InfoIcon size={13} className="mt-0.5 shrink-0" />
+            <span className="flex-1">
+              字段状态以每条 field_quality 为准；未返回计数的状态显示为 —，不按 0 处理。
+              来源标签只说明已验证字段的证据出处，不改变四态徽章与计数。
+            </span>
             <button
               type="button"
-              className="btn btn-ghost ml-auto h-7 px-2 text-10"
+              className="btn btn-ghost h-8 shrink-0 px-2.5 text-11"
               onClick={() => setReloadKey((key) => key + 1)}
               disabled={loading}
             >
-              <RefreshIcon size={12} /> 刷新
+              <RefreshIcon size={13} /> 刷新
             </button>
           </div>
         </div>
       </div>
 
-      <div className="text-10 text-faint">
+      <div className="px-1 text-11 leading-5 text-text-muted">
         快照级 quality_status 不整体升级为 verified；徽章依据每个字段的 field_quality 行。
         {typeof dataQuality.nation_name_status === 'string'
           ? ` nation.name 状态：${STATUS_META[dataQuality.nation_name_status].label}。`
