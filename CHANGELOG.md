@@ -5,6 +5,40 @@
 
 ## [Unreleased]
 
+### Changed（2026-12-19：Scout's Desk 界面重设计）
+
+- 桌面渲染层（仅 `apps/desktop/src/`，20 个文件）应用 “Scout's Desk” 重设计：亮色暖纸
+  `#F2EFE7` + 森林绿 `#0C7550`、暗色深林炭色、常驻深色侧栏与 64px 顶栏；字号梯度整体上移，
+  卡片改为 14px 圆角平铺层级，页面切换/切换存档时主滚动区回到顶部。
+- 导入页、球员库、球员档案、球员比较与设置页重排信息层级：结论先行，口径说明降级为辅助
+  说明；球员档案默认“已验证”不再逐行挂徽章，只标注未确认/缺失；设置页主题改为三张预览卡。
+- 比较页新增“加权综合评分”面板（`WeightedScores.tsx`），直接展示后端 `result.scores` 的
+  0–20 / 0–100 分数、权重覆盖度与缺失项数量；新增 `roleLabels.ts` 仅做内置角色中文名映射。
+- 仅改渲染层：未改后端、Electron main/preload、`shared/types.ts`、`shared/labels.ts`、
+  `package.json`、锁文件或测试；全部既有 `data-testid`、ARIA 名称与四态/诚实性文案保留。
+- 验证（2026-12-19）：`pnpm typecheck` 通过；`pnpm build` 通过；Playwright
+  `--project=mock` **41 passed**（未修改或跳过任何测试）。
+
+### 打包与发布（2026-12-19）
+
+- 重新构建 PyInstaller sidecar（40.5 MiB / 90 文件）并生成 Windows x64 NSIS 安装包
+  `apps/desktop/release/PitchLens-Setup-1.2.0-x64.exe`（141,883,379 B，135.31 MiB，
+  SHA-256 `8eefc19985829f31c2b6d9be92906dc7539c82292c938518b7c85cd247f7e929`），
+  ProductVersion `1.2.0.0`；未代码签名。
+- 同步刷新免安装测试包 `apps/desktop/release-v1.2.0-unpacked/`：`win-unpacked` 162 文件 /
+  418,825,270 B（新 `app.asar` `effad8b2…`、新 `PitchLens.exe` `1a597ba9…`、重建 sidecar
+  `c5744b5d…`），重新压缩为 `PitchLens-1.2.0-win-x64-unpacked.zip`（181,678,378 B，
+  173.26 MiB，SHA-256 `dca37943eb96c5a306fb409d89a31b393cf8711c59b213e8a6d19849b82ae00f`），
+  并更新 `unpacked-report.json` 与 `TESTING.txt`；旧版备份在
+  `apps/desktop/release-v1.2.0-unpacked.backup-20261217/`。
+- 打包验证：sidecar `--check-bundle` 通过（frozen、5 个 Alembic 迁移、229 条国家映射、
+  fmsave 0.17.0）；`scripts/verify-sidecar.py` 的 `save.list`/`role.list` 通过且退出码 0；
+  `app.asar` 仅含 `dist/**` 与 `package.json`，renderer 资源包含“加权综合评分”等新界面
+  文案；fresh-profile 启动冒烟通过（v1.2.0、4 个导航、导入空态、无页面/控制台错误、
+  退出后无残留 sidecar）。
+- 已准备本地 `v1.2.0` tag；尚未 `git push`、推送 tag 或创建 GitHub Release。安装/卸载/
+  升级流程冒烟与完整真实存档 packaged E2E 未执行。
+
 ### Added（2026-12-17：跨 build 验证继承 + 27.2.0 指定字段 verified）
 
 - 新增字段级验证台账表 `field_verifications`（模型 `FieldVerification`，Alembic 迁移
@@ -93,7 +127,8 @@
 
 ## [1.2.0] - 2026-12-16
 
-> 源码、文档与回归测试就绪；尚未创建 `v1.2.0` tag、GitHub Release 或安装包。
+> 2026-12-19：已完成 Scout's Desk 重设计应用、本地 v1.2.0 安装包与 unpacked 测试包构建及
+> 本地 `v1.2.0` tag 准备；尚未推送到 GitHub 或创建 GitHub Release。
 > 字段证据边界与发布前检查见 [docs/RELEASE_NOTES_v1.2.0.md](docs/RELEASE_NOTES_v1.2.0.md)。
 
 ### Added

@@ -111,7 +111,7 @@ pnpm build
 
 ```powershell
 cd apps\desktop
-pnpm test:e2e        # mock 项目：36 passed，使用演示数据库
+pnpm test:e2e        # mock 项目：41 passed，使用演示数据库
 pnpm test:e2e:real   # real 项目：需要 backend/var/real.db 与真实存档（v1.2.0 未复跑）
 ```
 
@@ -183,6 +183,15 @@ backend\.venv\Scripts\python.exe scripts\verify-sidecar.py
 $env:ELECTRON_BUILDER_BINARIES_MIRROR = "https://npmmirror.com/mirrors/electron-builder-binaries/"
 $env:ELECTRON_MIRROR = "https://npmmirror.com/mirrors/electron/"
 ```
+
+### 5.3 免安装 unpacked 测试包（v1.2.0）
+
+`apps/desktop/release-v1.2.0-unpacked/` 存放免安装测试构建（gitignored）：
+`win-unpacked/`、`PitchLens-1.2.0-win-x64-unpacked.zip`、`unpacked-report.json` 与 `TESTING.txt`。
+刷新方式：先执行 `scripts/build-installer.ps1`（同时生成 `release/win-unpacked` 与安装包），
+将 `release/win-unpacked` 复制为 `release-v1.2.0-unpacked/win-unpacked`（unpacked 不需要
+NSIS 阶段生成的 `resources/elevate.exe`），再用 `Compress-Archive` 重新压缩 ZIP，并更新
+`unpacked-report.json`、`TESTING.txt` 中的文件数、字节数与 SHA-256。
 
 安装包白名单见 `apps/desktop/electron-builder.yml`：只包含 `dist/`、`package.json`
 与 sidecar；`docs/`、`backend/var/`、`backend/tests/`、开发依赖不会进入安装包。

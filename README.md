@@ -30,6 +30,10 @@ PitchLens 读取你的 Football Manager 2027 存档，在本机生成可检索�
 
 ## v1.2.0 亮点
 
+- **Scout's Desk 界面重设计**：暖纸/森林绿亮色与深林炭色暗色主题、常驻深色侧栏、上移的
+  字号梯度与平铺卡片层级；球员档案默认不再逐行显示“已验证”徽章，只突出未确认/缺失；
+  比较页新增“加权综合评分”面板，直接展示后端 `result.scores`，调整权重即可看到反馈。
+  仅改渲染层，保留全部既有测试选择器、ARIA 名称与四态诚实性文案。
 - **Design System V2 与全局壳**：集中语义令牌覆盖 surface / border / text / accent / 四态 /
   数据系列；重新校准亮暗对比、字号节奏、圆角、间距与桌面侧栏。完整规范见
   [docs/DESIGN_SYSTEM_V2.md](docs/DESIGN_SYSTEM_V2.md)。
@@ -85,8 +89,10 @@ PitchLens 读取你的 Football Manager 2027 存档，在本机生成可检索�
 
 ## 截图
 
-以下为 v1.2.0 最终亮/暗主题截图，使用仓库脚本生成的合成演示数据；完整 52 张见
-[docs/screenshots/task-6-final](docs/screenshots/task-6-final)。
+以下为 v1.2.0 Task 6 阶段（Scout's Desk 重设计前）的亮/暗主题截图，使用仓库脚本生成的
+合成演示数据；完整 52 张见
+[docs/screenshots/task-6-final](docs/screenshots/task-6-final)。当前构建已包含 Scout's Desk
+重设计，界面配色、侧栏与层级与这些历史基线截图不同。
 
 | 亮色 · 导入存档 | 暗色 · 导入存档 |
 | --- | --- |
@@ -112,9 +118,12 @@ PitchLens 读取你的 Football Manager 2027 存档，在本机生成可检索�
 
 ### 发布状态
 
-v1.2.0 的源码、构建脚本与文档已就绪，尚未创建 `v1.2.0` git tag、GitHub Release 或
-v1.2.0 安装包；此前公开发布的是 v1.1.0。发布前状态见
-[docs/RELEASE_NOTES_v1.2.0.md](docs/RELEASE_NOTES_v1.2.0.md)。本仓库不会自动推送、打标签或发布。
+v1.2.0 的源码、文档、回归测试与本地 Windows x64 构建产物已就绪（2026-12-19）：
+安装包 `apps/desktop/release/PitchLens-Setup-1.2.0-x64.exe` 与免安装测试包
+`apps/desktop/release-v1.2.0-unpacked/PitchLens-1.2.0-win-x64-unpacked.zip`（均未签名，
+位于本地 gitignored 目录）。尚未推送到 GitHub 或创建 GitHub Release；此前公开发布的是
+v1.1.0。产物大小、SHA-256 与发布前检查见
+[docs/RELEASE_NOTES_v1.2.0.md](docs/RELEASE_NOTES_v1.2.0.md)。本仓库不会自动推送或发布。
 
 ### 本地开发
 
@@ -207,8 +216,9 @@ backend\.venv\Scripts\python.exe -m pytest backend\tests -q
 
 ## 测试与质量
 
-- `pnpm typecheck`、`pnpm build` 通过（v1.2.0 最终代码）。
-- Playwright `mock` 项目 **41 passed**（36 个既有用例 + 3 个来源追溯用例 + 2 个位置卡片去重用例，2026-12-17），
+- `pnpm typecheck`、`pnpm build` 通过（v1.2.0 最终代码；2026-12-19 Scout's Desk 重设计后复验）。
+- Playwright `mock` 项目 **41 passed**（36 个既有用例 + 3 个来源追溯用例 + 2 个位置卡片去重用例；
+  2026-12-17 新增，2026-12-19 重设计后全量复验仍为 41 passed，未修改或跳过测试），
   覆盖主题切换与跟随、筛选状态恢复、版本号、CA/PA 200、年龄无固定限制、
   四态/missing 诚实性、比较与位置评分/差距矩阵、导入页 V2 质量下钻、导入记录删除、
   渲染器安全隔离、最终主题一致性、验证来源角标/tooltip、继承 build 与签名变化提示，
