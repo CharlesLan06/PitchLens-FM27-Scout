@@ -84,7 +84,7 @@
 | 后端迁移/字段/删除专项 | 迁移升级与幂等、质量字段下钻、位置评分、导入事务删除均有自动化覆盖 |
 | 桌面截图 | 52 张，亮/暗 × 1280×800、1440×900、1600×900、1920×1080，断言无水平溢出 |
 | 本地安装包构建（2026-12-19） | `scripts/build-installer.ps1` 成功：PyInstaller sidecar 40.5 MiB / 90 文件；NSIS 安装包 141,883,379 B（135.31 MiB） |
-| unpacked 同步与验证（2026-12-19） | `win-unpacked` 162 文件 / 418,825,270 B；ZIP 181,678,378 B；sidecar `--check-bundle` 通过；`verify-sidecar.py` 的 `save.list` / `role.list` 通过；fresh-profile 启动冒烟通过（v1.2.0、4 个导航、无页面/控制台错误、退出后无残留 sidecar） |
+| unpacked 同步与验证（2026-12-19） | `win-unpacked` 162 文件 / 418,825,270 B；ZIP 181,676,892 B；sidecar `--check-bundle` 通过；`verify-sidecar.py` 的 `save.list` / `role.list` 通过；fresh-profile 启动冒烟通过（v1.2.0、4 个导航、无页面/控制台错误、退出后无残留 sidecar） |
 
 关键前端回归包括：`security.spec.ts`（2）、`theme.spec.ts`（2）、`ca-pa.spec.ts`（2）、
 `age-range.spec.ts`（1）、`library-state.spec.ts`（2）、`import-v2.spec.ts`（4）、
@@ -99,7 +99,7 @@ gitignored 目录，不随源码提交，推送 GitHub 时需作为 Release 附�
 | 产物 | 本地路径 | 大小 | SHA-256 |
 | --- | --- | --- | --- |
 | NSIS 安装包 | `apps/desktop/release/PitchLens-Setup-1.2.0-x64.exe` | 141,883,379 B（135.31 MiB） | `8eefc19985829f31c2b6d9be92906dc7539c82292c938518b7c85cd247f7e929` |
-| 免安装测试包 | `apps/desktop/release-v1.2.0-unpacked/PitchLens-1.2.0-win-x64-unpacked.zip` | 181,678,378 B（173.26 MiB） | `dca37943eb96c5a306fb409d89a31b393cf8711c59b213e8a6d19849b82ae00f` |
+| 免安装测试包 | `apps/desktop/release-v1.2.0-unpacked/PitchLens-1.2.0-win-x64-unpacked.zip` | 181,676,892 B（173.26 MiB） | `e02784aaf55d53e8a0b04fc65b9491a92e3cf9c4e4d1cd61d073b3220ed544e0` |
 
 unpacked `win-unpacked/`（162 文件，418,825,270 B）关键文件：
 

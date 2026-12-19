@@ -27,8 +27,8 @@
   ProductVersion `1.2.0.0`；未代码签名。
 - 同步刷新免安装测试包 `apps/desktop/release-v1.2.0-unpacked/`：`win-unpacked` 162 文件 /
   418,825,270 B（新 `app.asar` `effad8b2…`、新 `PitchLens.exe` `1a597ba9…`、重建 sidecar
-  `c5744b5d…`），重新压缩为 `PitchLens-1.2.0-win-x64-unpacked.zip`（181,678,378 B，
-  173.26 MiB，SHA-256 `dca37943eb96c5a306fb409d89a31b393cf8711c59b213e8a6d19849b82ae00f`），
+  `c5744b5d…`），重新压缩为 `PitchLens-1.2.0-win-x64-unpacked.zip`（181,676,892 B，
+  173.26 MiB，SHA-256 `e02784aaf55d53e8a0b04fc65b9491a92e3cf9c4e4d1cd61d073b3220ed544e0`），
   并更新 `unpacked-report.json` 与 `TESTING.txt`；旧版备份在
   `apps/desktop/release-v1.2.0-unpacked.backup-20261217/`。
 - 打包验证：sidecar `--check-bundle` 通过（frozen、5 个 Alembic 迁移、229 条国家映射、
