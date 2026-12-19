@@ -36,8 +36,10 @@
   `app.asar` 仅含 `dist/**` 与 `package.json`，renderer 资源包含“加权综合评分”等新界面
   文案；fresh-profile 启动冒烟通过（v1.2.0、4 个导航、导入空态、无页面/控制台错误、
   退出后无残留 sidecar）。
-- 已准备本地 `v1.2.0` tag；尚未 `git push`、推送 tag 或创建 GitHub Release。安装/卸载/
-  升级流程冒烟与完整真实存档 packaged E2E 未执行。
+- 2026-12-19 已推送 `main` 与 `v1.2.0` tag 到 GitHub，并创建 GitHub Release
+  <https://github.com/CharlesLan06/PitchLens-FM27-Scout/releases/tag/v1.2.0>，上传安装包、
+  unpacked ZIP 与 `PitchLens-1.2.0-SHA256SUMS.txt`。安装/卸载/升级流程冒烟与完整真实存档
+  packaged E2E 未执行。
 
 ### Added（2026-12-17：跨 build 验证继承 + 27.2.0 指定字段 verified）
 
@@ -127,8 +129,8 @@
 
 ## [1.2.0] - 2026-12-16
 
-> 2026-12-19：已完成 Scout's Desk 重设计应用、本地 v1.2.0 安装包与 unpacked 测试包构建及
-> 本地 `v1.2.0` tag 准备；尚未推送到 GitHub 或创建 GitHub Release。
+> 2026-12-19：已完成 Scout's Desk 重设计应用、v1.2.0 安装包与 unpacked 测试包构建，并已
+> 推送到 GitHub 与创建 GitHub Release（tag `v1.2.0`）。
 > 字段证据边界与发布前检查见 [docs/RELEASE_NOTES_v1.2.0.md](docs/RELEASE_NOTES_v1.2.0.md)。
 
 ### Added

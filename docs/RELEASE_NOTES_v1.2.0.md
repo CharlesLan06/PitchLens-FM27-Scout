@@ -1,8 +1,10 @@
 # PitchLens v1.2.0 发布说明
 
-> **状态**：`READY_TO_PUBLISH: LOCAL_ARTIFACTS_READY`（源码、文档、回归测试与本地 Windows x64
-> 安装包/unpacked 测试包已就绪；尚未推送到 GitHub、创建远端 tag 或 GitHub Release）。
-> **PUBLISHED: NO**。本文件记录本次本地构建的真实产物数值；未签名构建不代表已发布。
+> **状态**：`PUBLISHED`（2026-12-19）：源码已推送到 GitHub `main`（tag `v1.2.0`，提交
+> `44da0ce`），并创建 GitHub Release：
+> <https://github.com/CharlesLan06/PitchLens-FM27-Scout/releases/tag/v1.2.0>
+> （资产：安装包、unpacked ZIP、SHA-256 校验文件）。本文件记录构建时的真实产物数值与
+> 验证结果；发布状态于发布后更新，构建均未签名。
 
 - **版本**：`1.2.0`（`apps/desktop/package.json`；仍由构建期注入）
 - **计划发布日期**：2026-12-16（本地构建与重设计验证：2026-12-19）
@@ -153,9 +155,8 @@ unpacked `win-unpacked/`（162 文件，418,825,270 B）关键文件：
    尚未实现，成员可能引用已删除导入的 `player_uid`，这是已记录策略而非隐含保证。
 5. **桌面优先**：仅验证 1280–1920 桌面宽度；未做移动端适配。
 6. **未实现**：自动检测存档变化/增量重导、Shortlist UI、Dashboard、AI 球探助手。
-7. **发布包**：2026-12-19 已在本地构建未签名的 v1.2.0 NSIS 安装包与 unpacked 测试包（见下方
-   “构建产物”），未做代码签名；本轮未执行 `git push` 或创建 GitHub Release；上线前需要维护者
-   确认发布渠道与推送/tag。
+7. **发布包**：2026-12-19 已在本地构建并随 GitHub Release 发布未签名的 v1.2.0 NSIS 安装包与
+   unpacked 测试包（见下方“构建产物”），未做代码签名；上线前需要维护者确认发布渠道。
 
 ## 升级说明
 
@@ -172,4 +173,5 @@ unpacked `win-unpacked/`（162 文件，418,825,270 B）关键文件：
   SHA-256（见下方“构建产物”）；2026-12-19 本地构建。
 - [ ] 确认 Windows 11 x64 安装/卸载/升级冒烟与既有发布流程一致（本轮完成 unpacked 启动与
   sidecar 冒烟，未在本机执行安装/卸载/升级流程）。
-- [ ] 由维护者确认是否推送到 GitHub、创建 `v1.2.0` tag 与 GitHub Release；本仓库默认不自动发布。
+- [x] 2026-12-19 已由维护者确认并执行：推送 `main` 与 `v1.2.0` tag 到 GitHub，创建
+  GitHub Release 并上传安装包、unpacked ZIP 与 SHA-256 校验文件。

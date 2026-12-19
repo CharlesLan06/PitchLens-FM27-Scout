@@ -118,12 +118,13 @@ PitchLens 读取你的 Football Manager 2027 存档，在本机生成可检索�
 
 ### 发布状态
 
-v1.2.0 的源码、文档、回归测试与本地 Windows x64 构建产物已就绪（2026-12-19）：
-安装包 `apps/desktop/release/PitchLens-Setup-1.2.0-x64.exe` 与免安装测试包
-`apps/desktop/release-v1.2.0-unpacked/PitchLens-1.2.0-win-x64-unpacked.zip`（均未签名，
-位于本地 gitignored 目录）。尚未推送到 GitHub 或创建 GitHub Release；此前公开发布的是
-v1.1.0。产物大小、SHA-256 与发布前检查见
-[docs/RELEASE_NOTES_v1.2.0.md](docs/RELEASE_NOTES_v1.2.0.md)。本仓库不会自动推送或发布。
+v1.2.0 已于 2026-12-19 发布：GitHub Release
+[PitchLens v1.2.0](https://github.com/CharlesLan06/PitchLens-FM27-Scout/releases/tag/v1.2.0)
+提供 Windows x64 安装包 `PitchLens-Setup-1.2.0-x64.exe`、免安装测试包
+`PitchLens-1.2.0-win-x64-unpacked.zip` 与 SHA-256 校验文件（均未签名）。本地构建产物位于
+gitignored 目录 `apps/desktop/release/` 与 `apps/desktop/release-v1.2.0-unpacked/`；来源
+提交为 tag `v1.2.0`。产物大小、SHA-256 与发布前检查见
+[docs/RELEASE_NOTES_v1.2.0.md](docs/RELEASE_NOTES_v1.2.0.md)。
 
 ### 本地开发
 
@@ -267,7 +268,7 @@ PitchLens 代码与文档采用 [MIT License](LICENSE)。第三方组件许可�
 | --- | --- |
 | [docs/DESIGN_SYSTEM_V2.md](docs/DESIGN_SYSTEM_V2.md) | Design System V2、全局壳与 Task 1 报告 |
 | [docs/v1.2.0_task6_final.md](docs/v1.2.0_task6_final.md) | v1.2.0 最终验证、限制与待确认项 |
-| [docs/RELEASE_NOTES_v1.2.0.md](docs/RELEASE_NOTES_v1.2.0.md) | v1.2.0 发布说明草稿（未发布） |
+| [docs/RELEASE_NOTES_v1.2.0.md](docs/RELEASE_NOTES_v1.2.0.md) | v1.2.0 发布说明（2026-12-19 已发布） |
 | [docs/v1.2.0_task2_fields.md](docs/v1.2.0_task2_fields.md) | 字段扩展与证据状态 |
 | [docs/v1.2.0_manual_validation.md](docs/v1.2.0_manual_validation.md) | 17 人人工对拍验收与升级边界（2026-12-17） |
 | [docs/v1.2.0_build_verification.md](docs/v1.2.0_build_verification.md) | 27.2.0 探测、字段验证台账、字段签名、跨 build 继承与 user_override 规则 |
