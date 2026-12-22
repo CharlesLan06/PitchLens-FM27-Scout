@@ -58,7 +58,7 @@
   “合同信息未发布”）。
 - 版本：`apps/desktop/package.json` 升至 `1.3.0`。
 
-### 打包与发布准备（2026-12-22）
+### 打包与发布（2026-12-22）
 
 - 复用与 v1.3.0-beta.1 / beta.2 相同的 PyInstaller onedir sidecar（后端源码未改动，exe 哈希
   `efb29547…` 一致）；`--check-bundle` 通过（frozen、5 个 Alembic 迁移、229 条国家映射、
@@ -82,8 +82,10 @@
   球员 900001 身价显示 `****万` 且状态仍为 `unconfirmed`、不泄露原始数字、周薪保持 `8001`、
   属性配色图例可见、无控制台/页面错误、退出后无新增残留 sidecar）；ZIP 完整性（169 条目，
   解压 162 文件哈希一致、无 `elevate.exe`）与 `app.asar` 内容检查通过。
-- 未执行：代码签名、安装/卸载/升级流程冒烟、完整真实存档 packaged E2E、`git push` 与
-  GitHub Release。本地已提交并打 tag `v1.3.0`，产物与上传说明见
+- 2026-12-22 已推送 `main` 与 tag `v1.3.0`（提交 `715e669`）到 GitHub，并创建 GitHub Release
+  <https://github.com/CharlesLan06/PitchLens-FM27-Scout/releases/tag/v1.3.0>，上传安装包、
+  免安装 ZIP 与 `PitchLens-1.3.0-SHA256SUMS.txt`。未执行：代码签名、安装/卸载/升级流程
+  冒烟与完整真实存档 packaged E2E。详细说明见
   [docs/RELEASE_NOTES_v1.3.0.md](docs/RELEASE_NOTES_v1.3.0.md)。
 
 ## [1.3.0-beta.2] - 2026-12-22

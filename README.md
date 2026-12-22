@@ -165,7 +165,7 @@ PitchLens 读取你的 Football Manager 2027 存档，在本机生成可检索�
 
 ### v1.3.0 启动方式
 
-v1.3.0 是正式版（未签名、本地构建完成，等待维护者推送到 GitHub Release），推荐用免安装包体验：
+v1.3.0 是正式版（2026-12-22 已发布到 GitHub Release，未签名），推荐用免安装包体验：
 
 ```powershell
 # 方式 A：直接运行解压后的免安装版（无需安装）
@@ -192,13 +192,17 @@ SmartScreen 可能提示）。启动后在「导入存档」导入你的 FM27 `.
 
 ### 发布状态
 
-v1.3.0 已完成本地构建与验证，**尚未推送到 GitHub、尚未创建 GitHub Release**；推送 `main`
-与 tag `v1.3.0` 后，可按 [docs/RELEASE_NOTES_v1.3.0.md](docs/RELEASE_NOTES_v1.3.0.md)
-上传 `apps/desktop/release-v1.3.0/` 下的安装包、免安装 ZIP 与 `SHA256SUMS.txt`。
-上一正式版 v1.2.0 已于 2026-12-19 发布：
-[PitchLens v1.2.0](https://github.com/CharlesLan06/PitchLens-FM27-Scout/releases/tag/v1.2.0)，
-发布记录见 [docs/RELEASE_NOTES_v1.2.0.md](docs/RELEASE_NOTES_v1.2.0.md)。所有打包产物均为
-gitignored 的本地目录，不随源码提交，需要作为 Release 附件单独上传。
+v1.3.0 已于 2026-12-22 发布：GitHub Release
+[PitchLens v1.3.0](https://github.com/CharlesLan06/PitchLens-FM27-Scout/releases/tag/v1.3.0)
+提供 Windows x64 安装包 `PitchLens-Setup-1.3.0-x64.exe`、免安装包
+`PitchLens-1.3.0-win-x64-unpacked.zip` 与 SHA-256 校验文件
+`PitchLens-1.3.0-SHA256SUMS.txt`（均未签名）。本地构建产物位于 gitignored 目录
+`apps/desktop/release-v1.3.0/`，来源提交为 tag `v1.3.0`（`715e669`）。产物大小、SHA-256
+与发布前检查见 [docs/RELEASE_NOTES_v1.3.0.md](docs/RELEASE_NOTES_v1.3.0.md)。
+上一正式版 v1.2.0 发布于 2026-12-19：
+[PitchLens v1.2.0](https://github.com/CharlesLan06/PitchLens-FM27-Scout/releases/tag/v1.2.0)
+（记录见 [docs/RELEASE_NOTES_v1.2.0.md](docs/RELEASE_NOTES_v1.2.0.md)）。所有打包产物均为
+gitignored 的本地目录，不随源码提交，通过 Release 附件分发。
 
 ### 本地开发
 
@@ -379,7 +383,7 @@ PitchLens 代码与文档采用 [MIT License](LICENSE)。第三方组件许可�
 | --- | --- |
 | [docs/DESIGN_SYSTEM_V2.md](docs/DESIGN_SYSTEM_V2.md) | Design System V2、全局壳与 Task 1 报告 |
 | [docs/v1.2.0_task6_final.md](docs/v1.2.0_task6_final.md) | v1.2.0 最终验证、限制与待确认项 |
-| [docs/RELEASE_NOTES_v1.3.0.md](docs/RELEASE_NOTES_v1.3.0.md) | v1.3.0 正式版发布说明（身价显示、属性配色、我的俱乐部与构建产物） |
+| [docs/RELEASE_NOTES_v1.3.0.md](docs/RELEASE_NOTES_v1.3.0.md) | v1.3.0 正式版发布说明（2026-12-22 已发布；身价显示、属性配色、我的俱乐部与构建产物） |
 | [docs/RELEASE_NOTES_v1.3.0-beta.2.md](docs/RELEASE_NOTES_v1.3.0-beta.2.md) | v1.3.0-beta.2 测试版发布说明（属性配色） |
 | [docs/RELEASE_NOTES_v1.3.0-beta.1.md](docs/RELEASE_NOTES_v1.3.0-beta.1.md) | v1.3.0-beta.1 测试版发布说明（我的俱乐部） |
 | [docs/RELEASE_NOTES_v1.2.0.md](docs/RELEASE_NOTES_v1.2.0.md) | v1.2.0 发布说明（2026-12-19 已发布） |
