@@ -1,5 +1,9 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron';
 import type {
+  ClubSearchParams,
+  ClubSearchResult,
+  ClubSquadParams,
+  ClubSquadResult,
   ComparisonParams,
   ComparisonPreset,
   ComparisonResult,
@@ -25,6 +29,7 @@ import type {
   SaveDeleteResult,
   SaveImport,
   SaveListResponse,
+  TacticsCatalog,
 } from '../shared/types';
 
 const CHANNELS = {
@@ -41,6 +46,9 @@ const CHANNELS = {
   presetDelete: 'comparisonPreset:delete',
   roleList: 'role:list',
   roleScore: 'role:score',
+  tacticsCatalog: 'tactics:catalog',
+  clubSearch: 'club:search',
+  clubSquad: 'club:squad',
   exportCsv: 'export:playersCsv',
   exportXlsx: 'export:playersXlsx',
   importProgress: 'save:importProgress',
@@ -95,6 +103,13 @@ const api: PitchLensApi = {
   role: {
     list: () => invoke<RoleListResponse>(CHANNELS.roleList, {}),
     score: (params: RoleScoreParams) => invoke<RoleScoreResult>(CHANNELS.roleScore, params),
+  },
+  tactics: {
+    catalog: () => invoke<TacticsCatalog>(CHANNELS.tacticsCatalog, {}),
+  },
+  club: {
+    search: (params: ClubSearchParams) => invoke<ClubSearchResult>(CHANNELS.clubSearch, params),
+    squad: (params: ClubSquadParams) => invoke<ClubSquadResult>(CHANNELS.clubSquad, params),
   },
   export: {
     playersCsv: (params: ExportParams) => invoke<ExportResult>(CHANNELS.exportCsv, params),

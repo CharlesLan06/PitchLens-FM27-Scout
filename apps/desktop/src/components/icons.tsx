@@ -178,6 +178,17 @@ export function TrophyIcon(props: IconProps) {
   );
 }
 
+export function PitchIcon(props: IconProps) {
+  return (
+    <Base {...props}>
+      <rect x="3" y="3.5" width="18" height="17" rx="2.2" />
+      <path d="M12 3.5v17" />
+      <circle cx="12" cy="12" r="2.8" />
+      <path d="M3 8.5h3.2v7H3M21 8.5h-3.2v7H21" />
+    </Base>
+  );
+}
+
 export function RefreshIcon(props: IconProps) {
   return (
     <Base {...props}>

@@ -59,7 +59,15 @@ test.describe('[mock] Renderer isolation', () => {
       });
 
       expect(result.hasBridge).toBe(true);
-      expect(result.bridgeKeys).toEqual(['comparisonPreset', 'export', 'player', 'role', 'save']);
+      expect(result.bridgeKeys).toEqual([
+        'club',
+        'comparisonPreset',
+        'export',
+        'player',
+        'role',
+        'save',
+        'tactics',
+      ]);
       expect(result.hasRequire).toBe(false);
       expect(result.hasProcess).toBe(false);
       expect(result.hasModule).toBe(false);

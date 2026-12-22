@@ -4,6 +4,8 @@ import {
   FIELD_STATUSES,
   POSITION_CODES,
   POSITION_GROUPS,
+  type ClubSearchParams,
+  type ClubSquadParams,
   type ExportParams,
   type FieldStatus,
   type PlayerSearchParams,
@@ -668,5 +670,225 @@ export function toRpcRoleScore(params: z.output<typeof roleScoreParamsSchema>): 
     role_code: params.roleCode,
     import_id: params.importId,
     weights: params.weights,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// tactics catalogue / My Club
+// ---------------------------------------------------------------------------
+
+const tacticsPhaseSchema = z.enum(['in_possession', 'out_of_possession']);
+
+export const tacticsPositionSchema = z
+  .object({
+    code: z.string(),
+    name: z.string(),
+    name_zh: z.string(),
+    line: z.string(),
+    group: positionGroupSchema,
+    slot_group: z.string().nullable(),
+    slot_group_label: z.string().nullable(),
+    in_formation: z.boolean(),
+    description: z.string(),
+  })
+  .passthrough();
+
+export const tacticsRoleSchema = z
+  .object({
+    key: z.string(),
+    name: z.string(),
+    name_zh: z.string(),
+    short_zh: z.string(),
+    phase: tacticsPhaseSchema,
+    phase_label: z.string(),
+    group: z.string(),
+    group_label: z.string(),
+    slots: z.array(z.string()),
+    slot_labels: z.array(z.string()),
+    side: z.enum(['any', 'wide']),
+    requires: z.string().nullable(),
+    descriptor: z.string().nullable(),
+    alias: z.string().nullable(),
+    tags: z.array(z.string()),
+    description: z.string(),
+  })
+  .passthrough();
+
+export const formationSlotSchema = z
+  .object({
+    id: z.string(),
+    position: z.string(),
+    slot_group: z.string(),
+    slot_group_label: z.string(),
+    side: z.enum(['left', 'center', 'right']),
+    line: z.string(),
+    x: z.number(),
+    y: z.number(),
+    default_ip_role: z.string(),
+    default_oop_role: z.string(),
+    allowed_ip_roles: z.array(z.string()),
+    allowed_oop_roles: z.array(z.string()),
+  })
+  .passthrough();
+
+export const tacticsFormationSchema = z
+  .object({
+    id: z.string(),
+    name: z.string(),
+    subtitle: z.string(),
+    family: z.enum(['fm26', 'classic']),
+    family_label: z.string(),
+    description: z.string(),
+    shape: z.record(z.number()),
+    slots: z.array(formationSlotSchema),
+  })
+  .passthrough();
+
+export const tacticsCatalogSchema = z
+  .object({
+    positions: z.array(tacticsPositionSchema),
+    slot_groups: z.array(z.object({ id: z.string(), label: z.string() }).passthrough()),
+    roles: z.array(tacticsRoleSchema),
+    formations: z.array(tacticsFormationSchema),
+    meta: z
+      .object({
+        position_count: z.number().int(),
+        formation_position_count: z.number().int(),
+        legacy_positions: z.array(z.string()),
+        ip_role_count: z.number().int(),
+        oop_role_count: z.number().int(),
+        role_count: z.number().int(),
+        fm26_formation_count: z.number().int(),
+        classic_formation_count: z.number().int(),
+        formation_count: z.number().int(),
+        model: z.string(),
+        role_source: z.string(),
+        scoring_note: z.string(),
+        duties_note: z.string(),
+      })
+      .passthrough(),
+  })
+  .passthrough();
+
+export const clubSearchParamsSchema = z
+  .object({
+    importId: importIdSchema.optional(),
+    query: z.string().max(100).optional(),
+    limit: z.number().int().min(1).max(30).optional(),
+  })
+  .strict();
+
+export const clubSquadParamsSchema = z
+  .object({
+    importId: importIdSchema.optional(),
+    clubUid: z.number().int().nonnegative().optional(),
+    clubName: z.string().min(1).max(255).optional(),
+  })
+  .strict()
+  .superRefine((value, ctx) => {
+    if (value.clubUid === undefined && !value.clubName?.trim()) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'clubUid or clubName is required' });
+    }
+  });
+
+export const clubSearchResultSchema = z
+  .object({
+    import_id: importIdSchema,
+    query: z.string(),
+    count: z.number().int().nonnegative(),
+    matches: z.array(
+      z
+        .object({
+          club_uid: z.number().int(),
+          name: z.string(),
+          short_name: z.string().nullable(),
+          player_count: z.number().int().nonnegative(),
+        })
+        .passthrough(),
+    ),
+  })
+  .passthrough();
+
+export const positionFitEntrySchema = z
+  .object({
+    code: z.string(),
+    score_0_20: z.number().nullable(),
+    score_0_100: z.number().nullable(),
+    source: z.enum(['save_position_rating', 'editorial_position_score', 'missing']),
+    status: fieldStatusSchema,
+    raw_rating: z.number().int().nullable(),
+    editorial_score_0_20: z.number().nullable(),
+    natural: z.boolean(),
+    accomplished: z.boolean(),
+    missing_count: z.number().int().nonnegative(),
+  })
+  .passthrough();
+
+export const roleFitEntrySchema = z
+  .object({
+    score_0_20: z.number().nullable(),
+    score_0_100: z.number().nullable(),
+    coverage: z.number(),
+    status: fieldStatusSchema,
+    missing_count: z.number().int().nonnegative(),
+    unconfirmed_count: z.number().int().nonnegative(),
+    source: z.string(),
+  })
+  .passthrough();
+
+export const clubSquadResultSchema = z
+  .object({
+    import_id: importIdSchema,
+    club: z
+      .object({
+        club_uid: z.number().int(),
+        name: z.string(),
+        short_name: z.string().nullable(),
+        reputation: z.number().int().nullable(),
+        last_league_position: z.number().int().nullable(),
+        player_count: z.number().int().nonnegative(),
+      })
+      .passthrough(),
+    players: z.array(
+      z
+        .object({
+          player_uid: z.number().int(),
+          name: z.string().nullable(),
+          age: z.number().int().nullable(),
+          nation_id: z.number().int().nullable(),
+          nation_label: z.string(),
+          nation_status: fieldStatusSchema,
+          primary_position: z.string().nullable(),
+          position_group: positionGroupSchema.nullable(),
+          natural_positions: z.array(z.string()),
+          accomplished_positions: z.array(z.string()),
+          ca: z.number().int().nullable(),
+          pa: z.number().int().nullable(),
+          ability_status: fieldStatusSchema,
+          quality_status: fieldStatusSchema,
+          contract_end_date: z.string().nullable(),
+          position_fit: z.record(positionFitEntrySchema),
+          role_fit: z.record(roleFitEntrySchema),
+          attributes_missing_count: z.number().int().nonnegative(),
+        })
+        .passthrough(),
+    ),
+    warnings: z.array(z.string()),
+  })
+  .passthrough();
+
+export function toRpcClubSearch(params: ClubSearchParams): Record<string, unknown> {
+  return compact({
+    import_id: params.importId,
+    query: params.query,
+    limit: params.limit,
+  });
+}
+
+export function toRpcClubSquad(params: ClubSquadParams): Record<string, unknown> {
+  return compact({
+    import_id: params.importId,
+    club_uid: params.clubUid,
+    club_name: params.clubName,
   });
 }

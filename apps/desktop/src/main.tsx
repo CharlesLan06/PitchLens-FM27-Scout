@@ -2,7 +2,12 @@ import { Component, StrictMode, type ErrorInfo, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import { ToastProvider } from './components/ui';
+import { applyTheme, getStoredTheme } from './lib/theme';
 import './index.css';
+
+// Apply the persisted theme before React mounts. Running this from the bundle
+// instead of an inline <script> keeps the production CSP at script-src 'self'.
+applyTheme(getStoredTheme());
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   override state = { error: null as Error | null };

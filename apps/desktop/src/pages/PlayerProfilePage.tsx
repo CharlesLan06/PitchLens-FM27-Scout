@@ -52,6 +52,18 @@ function fieldText(field: FieldValueType | undefined): string {
   return formatValue(field.value);
 }
 
+const MASKED_MARKET_VALUE = '****万';
+
+function contractFieldText(key: string, field: FieldValueType): string {
+  const hasValue =
+    field.status !== 'missing' &&
+    field.status !== 'not_applicable' &&
+    field.value !== null &&
+    field.value !== undefined;
+  if (key === 'value' && hasValue) return MASKED_MARKET_VALUE;
+  return fieldText(field);
+}
+
 function humanFieldLabel(path: string): string {
   if (path.startsWith('attributes.')) return attributeLabel(path.slice('attributes.'.length));
   if (path === 'ability.current') return 'CA';
@@ -78,10 +90,48 @@ interface DataQualityView {
   identity_fields?: Partial<Record<'age' | 'unique_id' | 'club_name', FieldValueType>>;
 }
 
-function attributeValueTone(status: FieldStatus): string {
-  if (status === 'unconfirmed') return 'text-warning';
-  if (status === 'missing' || status === 'not_applicable') return 'text-text-muted';
-  return 'text-text-primary';
+type AttributeTier = 'elite' | 'good' | 'average' | 'low';
+
+const ATTRIBUTE_TIER_META: { tier: AttributeTier; range: string; label: string; className: string }[] = [
+  { tier: 'elite', range: '15–20', label: '优秀', className: 'text-attr-elite' },
+  { tier: 'good', range: '10–14', label: '良好', className: 'text-attr-good' },
+  { tier: 'average', range: '5–9', label: '一般', className: 'text-attr-average' },
+  { tier: 'low', range: '1–4', label: '较低', className: 'text-attr-low' },
+];
+
+// 与游戏内 1–20 属性配色一致：≥15 绿、10–14 黄、5–9 白、≤4 灰。
+function attributeValueTier(value: unknown): AttributeTier | null {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return null;
+  if (value >= 15) return 'elite';
+  if (value >= 10) return 'good';
+  if (value >= 5) return 'average';
+  return 'low';
+}
+
+function attributeValueTone(field: FieldValueType | undefined): string {
+  if (!field) return 'text-text-muted';
+  if (field.status === 'unconfirmed') return 'text-warning';
+  if (field.status === 'missing' || field.status === 'not_applicable') return 'text-text-muted';
+  const tier = attributeValueTier(field.value);
+  return ATTRIBUTE_TIER_META.find((meta) => meta.tier === tier)?.className ?? 'text-text-primary';
+}
+
+function AttributeColorLegend() {
+  return (
+    <div
+      className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-11 text-text-muted"
+      data-testid="attribute-color-legend"
+    >
+      <span>数值配色（同游戏）：</span>
+      {ATTRIBUTE_TIER_META.map((meta) => (
+        <span key={meta.tier} className="inline-flex items-baseline gap-1">
+          <span className={`font-mono font-bold tabular-nums ${meta.className}`}>{meta.range}</span>
+          <span>{meta.label}</span>
+        </span>
+      ))}
+      <span>未确认 / 缺失仍按状态着色</span>
+    </div>
+  );
 }
 
 function AttributeGroupCard({
@@ -128,6 +178,7 @@ function AttributeGroupCard({
           const showTag =
             field.verification_source === 'user_override' ||
             field.verification_source === 'inherited_build';
+          const tier = attributeValueTier(field.value);
           return (
             <div
               key={name}
@@ -142,7 +193,9 @@ function AttributeGroupCard({
               <span className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
                 {showTag ? <VerificationTag field={field} /> : null}
                 <span
-                  className={`min-w-7 text-right font-mono text-13 font-semibold tabular-nums ${attributeValueTone(field.status)}`}
+                  className={`min-w-7 text-right font-mono text-13 font-semibold tabular-nums ${attributeValueTone(field)}`}
+                  data-testid={`attr-value-${name}`}
+                  data-tone={field.status === 'verified' ? (tier ?? undefined) : undefined}
                 >
                   {fieldText(field)}
                 </span>
@@ -162,10 +215,12 @@ function FieldRow({
   label,
   field,
   testId,
+  displayText,
 }: {
   label: string;
   field: FieldValueType | undefined;
   testId?: string;
+  displayText?: string;
 }) {
   if (!field) return null;
   const sourceText = provenanceText(field);
@@ -188,7 +243,7 @@ function FieldRow({
                 : 'text-text-primary'
           }`}
         >
-          {fieldText(field)}
+          {displayText ?? fieldText(field)}
         </span>
         {field.status !== 'verified' ? (
           <StatusBadge status={field.status} note={field.note} compact />
@@ -418,6 +473,7 @@ export function PlayerProfilePage({
               <p className="mt-1 text-11 leading-5 text-text-muted">
                 5 组共 {Object.keys(detail.attributes).length} 项 · 未标注状态的数值均为「已验证」，未确认与缺失会单独标出
               </p>
+              <AttributeColorLegend />
             </div>
             <span
               className="chip"
@@ -497,7 +553,13 @@ export function PlayerProfilePage({
             ) : (
               <div>
                 {contractEntries.map(([key, field]) => (
-                  <FieldRow key={key} label={CONTRACT_LABELS[key] ?? key} field={field} />
+                  <FieldRow
+                    key={key}
+                    label={CONTRACT_LABELS[key] ?? key}
+                    field={field}
+                    testId={`contract-row-${key}`}
+                    displayText={contractFieldText(key, field)}
+                  />
                 ))}
               </div>
             )}

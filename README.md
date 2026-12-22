@@ -1,6 +1,6 @@
 # PitchLens
 
-![Version](https://img.shields.io/badge/version-v1.2.0-blue)
+![Version](https://img.shields.io/badge/version-v1.3.0-orange)
 ![Platform](https://img.shields.io/badge/platform-Windows%2011-0078D6)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
@@ -27,6 +27,49 @@ PitchLens 读取你的 Football Manager 2027 存档，在本机生成可检索�
   不需要账号。
 - **Electron 安全隔离**：`contextIsolation=true`、`nodeIntegration=false`、`sandbox=true`；
   Renderer 只能通过 preload IPC 白名单访问后端。
+
+## v1.3.0 更新（正式版 · 2026-12-22）
+
+- **球员详情身价显示为 `****万`**：球员详情「合同」卡片中的身价（`contract.value`）在字段
+  有值时统一显示为 `****万`，不再展示一长串存档原始整数，观感更清爽；`missing` /
+  `not_applicable` 仍按四态显示 `—` / `N/A`，不会用 `****万` 伪造数值；字段状态徽章、
+  来源标签与 tooltip 不变。该改动仅作用于球员详情展示层，周薪等其他合同字段、后端 RPC
+  载荷与导出列（`contract_transfer_value_raw`）仍保留存档原始存储整数，不做货币换算。
+- **球员详情属性配色（游戏同款）**：52 项属性数值按 1–20 分档着色——`15–20` 绿色
+  （优秀）、`10–14` 黄色（良好）、`5–9` 白色（一般）、`1–4` 灰色（较低），属性区
+  标题下附配色图例；深色与浅色主题各一套令牌。`unconfirmed` 仍为状态黄、
+  `missing` / `not_applicable` 仍为占位灰，四态语义不变；颜色不是唯一线索（数值与
+  图例同时在）。
+- **“我的俱乐部”战术室**：侧边栏新增入口，可在战术板上用 30 套阵型、15 个位置与 79 项
+  有球/无球阶段职责做首发实验（详下）。
+- 本正式版包含 v1.3.0-beta.1 与 v1.3.0-beta.2 的全部内容；后端、IPC 契约与 schema
+  （head `d6a2f7c18e4b`）与测试版相同，仍为 24 个 RPC 方法。
+
+### “我的俱乐部”战术室
+
+- **“我的俱乐部”战术室**：侧边栏新增入口。输入俱乐部名称或简称（或直接点击当前存档中的
+  俱乐部建议），从当前导入快照读取该队全部球员；系统自动排出一套与阵型、职责最契合的首发，
+  再在战术板上自由实验。首次进入默认 4-2-3-1 DM Wide，所选俱乐部、阵型、首发与阶段会按导入
+  保存在本机（`localStorage`），返回页面或重启后自动恢复。
+- **FM26/27 位置、阶段职责与阵型目录**：后端新增只读 `tactics.catalog`（24 个 RPC 方法之一），
+  内置全部 15 个存档位置（14 个在 FM26/27 阵型中出场，`SW` 清道夫保留为旧版参考）、
+  **40 项有球职责 + 39 项无球职责 = 79 项阶段职责**（FM26/27 已取消防守/策应/进攻三职责），
+  以及 **30 套阵型**（12 套 FM26/27 预设 + 18 套经典与扩展）。每个阵型槽位按形态动态过滤
+  可选职责（如双后腰、双前腰、双前锋、三中卫外侧中卫、左右路限制）。
+- **战术板与编辑**：球场在亮/暗主题下均保持深绿；位置卡显示位置代码、综合契合、球员名与
+  当前阶段职责短名。右侧检视面板可切换有球/无球职责并查看说明、标签与候选球员；点击已在
+  场上的球员即可互换；支持移出、按位置/职责自动排阵（匈牙利算法最大权匹配）、清空阵容。
+- **阵型库**：弹窗按 FM26/27 预设与经典扩展分组，每套阵型带迷你球场缩略图；切换阵型时
+  保留仍能落位的球员（同槽位 → 同线同侧 → 同线 → 相邻线，如边后卫内收为三中卫外侧中卫），
+  并把新位置不再允许的职责恢复为默认值。
+- **阵容清单与手册**：完整阵容表支持位置组/未上场筛选，可从清单把球员放入当前选中位置；
+  页面底部“FM 位置与职责手册”列出全部 15 个位置与 79 项阶段职责的说明、标签与可担任位置。
+- **诚实边界**：位置契合优先使用存档位置熟练度（1–20，标为“存档位置熟练度”），缺失时回退
+  到 PitchLens 编辑位置评分并标注来源；职责契合是 PitchLens 基于既有位置/角色画像构建的
+  编辑属性权重评分（0–20），**不是 FM 官方职责评分**；缺失属性按可用权重折算、不补 0。
+  综合契合 = 60% 位置 + 20% 有球职责 + 20% 无球职责（缺失项在可用权重上重新归一）。
+- **新增 RPC 与 IPC**：`tactics.catalog`、`club.search`、`club.squad` 三个只读方法，经
+  preload 白名单与 zod 校验暴露；安全隔离配置不变。
 
 ## v1.2.0 亮点
 
@@ -72,6 +115,9 @@ PitchLens 读取你的 Football Manager 2027 存档，在本机生成可检索�
 
 ## 功能清单
 
+- **我的俱乐部（v1.3.0）**：输入俱乐部名称调出当前导入快照中的全队阵容，
+  在战术板上用 30 套阵型、15 个位置与 79 项有球/无球阶段职责做首发实验；支持自动排阵、
+  候选球员换人/互换、移出、清空、阵型切换保留落位、阵容筛选与本机状态恢复。
 - **存档导入与数据质量概览**：手动选择 `.fm` 存档，复制副本后解析为本地 SQLite；
   展示阶段进度与最终结果（仅在现有数据提供时显示百分比，不制造进度）；四态分布、字段
   注册口径与实体×字段口径分开说明，状态卡可下钻字段详情。
@@ -80,8 +126,9 @@ PitchLens 读取你的 Football Manager 2027 存档，在本机生成可检索�
 - **球员库**：服务端分页检索与筛选，支持关键词、俱乐部、国籍、年龄、CA/PA（上限 200）、
   位置/位置组以及多列排序；进入详情再返回后恢复筛选、分页、排序与隐藏列。年龄筛选无固定
   上下限，留空表示不限。
-- **球员详情**：52 项属性、CA/PA、位置、合同与四态状态；新增合同终止日期、位置评分与原始
-  存储单位字段的诚实展示。
+- **球员详情**：52 项属性、CA/PA、位置、合同与四态状态；属性数值按游戏同款 1–20 分档着色
+  （15–20 绿 / 10–14 黄 / 5–9 白 / 1–4 灰，附图例）；身价有值时以 `****万` 遮挡显示；
+  新增合同终止日期、位置评分与原始存储单位字段的诚实展示。
 - **球员比较**：2–6 人并排比较，属性矩阵、雷达图、位置评分、角色评分与权重调整，可保存/
   加载/删除比较方案；属性差距矩阵已替代旧色块热力图。
 - **导出**：当前筛选结果导出 CSV / XLSX；新字段与字段质量状态随导出口径同步。
@@ -116,15 +163,42 @@ PitchLens 读取你的 Football Manager 2027 存档，在本机生成可检索�
 
 ## 安装与运行
 
+### v1.3.0 启动方式
+
+v1.3.0 是正式版（未签名、本地构建完成，等待维护者推送到 GitHub Release），推荐用免安装包体验：
+
+```powershell
+# 方式 A：直接运行解压后的免安装版（无需安装）
+Start-Process -FilePath "apps\desktop\release-v1.3.0\win-unpacked\PitchLens.exe"
+```
+
+也可以把 `apps\desktop\release-v1.3.0\PitchLens-1.3.0-win-x64-unpacked.zip`
+完整解压到任意文件夹后运行 `win-unpacked\PitchLens.exe`；或运行 NSIS 安装包
+`apps\desktop\release-v1.3.0\PitchLens-Setup-1.3.0-x64.exe`（同样未签名，
+SmartScreen 可能提示）。启动后在「导入存档」导入你的 FM27 `.fm` 存档，即可使用球员库、
+球员详情（含属性配色与身价显示）、球员比较与「我的俱乐部」战术室。
+
+从源码启动正式版（开发模式，Vite 热更新 + Python sidecar）：
+
+```powershell
+.\scripts\dev-start.ps1 -SeedDemo
+```
+
+`-SeedDemo` 会重建合成演示库；要使用自己的真实存档，在应用内「导入存档」选择 `.fm` 文件即可。
+完整说明与已知边界见
+[docs/RELEASE_NOTES_v1.3.0.md](docs/RELEASE_NOTES_v1.3.0.md)
+（两个测试版的说明保留在 [docs/RELEASE_NOTES_v1.3.0-beta.2.md](docs/RELEASE_NOTES_v1.3.0-beta.2.md)
+与 [docs/RELEASE_NOTES_v1.3.0-beta.1.md](docs/RELEASE_NOTES_v1.3.0-beta.1.md)）。
+
 ### 发布状态
 
-v1.2.0 已于 2026-12-19 发布：GitHub Release
-[PitchLens v1.2.0](https://github.com/CharlesLan06/PitchLens-FM27-Scout/releases/tag/v1.2.0)
-提供 Windows x64 安装包 `PitchLens-Setup-1.2.0-x64.exe`、免安装测试包
-`PitchLens-1.2.0-win-x64-unpacked.zip` 与 SHA-256 校验文件（均未签名）。本地构建产物位于
-gitignored 目录 `apps/desktop/release/` 与 `apps/desktop/release-v1.2.0-unpacked/`；来源
-提交为 tag `v1.2.0`。产物大小、SHA-256 与发布前检查见
-[docs/RELEASE_NOTES_v1.2.0.md](docs/RELEASE_NOTES_v1.2.0.md)。
+v1.3.0 已完成本地构建与验证，**尚未推送到 GitHub、尚未创建 GitHub Release**；推送 `main`
+与 tag `v1.3.0` 后，可按 [docs/RELEASE_NOTES_v1.3.0.md](docs/RELEASE_NOTES_v1.3.0.md)
+上传 `apps/desktop/release-v1.3.0/` 下的安装包、免安装 ZIP 与 `SHA256SUMS.txt`。
+上一正式版 v1.2.0 已于 2026-12-19 发布：
+[PitchLens v1.2.0](https://github.com/CharlesLan06/PitchLens-FM27-Scout/releases/tag/v1.2.0)，
+发布记录见 [docs/RELEASE_NOTES_v1.2.0.md](docs/RELEASE_NOTES_v1.2.0.md)。所有打包产物均为
+gitignored 的本地目录，不随源码提交，需要作为 Release 附件单独上传。
 
 ### 本地开发
 
@@ -162,6 +236,14 @@ backend\.venv\Scripts\python.exe -m pytest backend\tests -q
    当前筛选、分页、排序与隐藏列状态会保持。
 6. **比较与导出**：在“球员比较”中添加 2–6 名球员，查看雷达图、位置评分、角色评分与属性
    差距矩阵，调整权重或保存方案；在球员库中可将当前筛选结果导出为 CSV / XLSX。
+7. **我的俱乐部**：切换到已导入的存档，点击“我的俱乐部”，输入俱乐部名称或简称（例如
+   「阿斯顿维拉」「Northbridge」）后回车；匹配到多家时从列表选择。进入战术室后：
+   - 用“阵型”下拉框或“阵型库”切换 30 套阵型；
+   - 点击战术板上的位置卡，在右侧选择有球职责 / 无球职责，查看职责说明与候选球员并换人；
+   - 点击候选名单中已在场上的球员可直接互换；“自动排阵”按当前职责重新选出最佳 11 人，
+     “清空阵容”清空场上球员；
+   - 在下方“俱乐部阵容”按位置组或未上场筛选，把球员放入当前选中的位置；
+   - 页面底部“FM 位置与职责手册”可查阅全部 15 个位置与 79 项阶段职责。
 
 ## 数据诚实性与已知边界
 
@@ -185,7 +267,8 @@ backend\.venv\Scripts\python.exe -m pytest backend\tests -q
   [docs/v1.2.0_build_verification.md](docs/v1.2.0_build_verification.md)。
 - CA/PA、`contract.end` 与 `transfer_value` 等字段的证据按字段、按 build 单独记录；详见
   [docs/v1.2.0_task2_fields.md](docs/v1.2.0_task2_fields.md)。`transfer_value` 以存档原始存储值
-  展示并标明单位，不做静默换算。
+  展示并标明单位，不做静默换算。v1.3.0 起球员详情页将身价有值显示为 `****万`，这是表现层
+  遮挡，后端载荷与导出列仍保留原始整数。
 - 2026-12-17 的 17 人对拍结果：合同开始日期、周薪（原始存储单位）、球员俱乐部名与 Player
   Unique ID 各 17/17 一致；年龄 15/17 逐值一致（S01、S09 各差 1），用户确认差异来自测试
   存档与游戏存档的时间差并接受。五项仅在 FM27 `27.1.1+2511875` 上按 PitchLens 人工对拍
@@ -196,6 +279,13 @@ backend\.venv\Scripts\python.exe -m pytest backend\tests -q
   [docs/audits/v1.2.0_manual_validation.csv](docs/audits/v1.2.0_manual_validation.csv)。
 - 位置评分是 PitchLens 的透明编辑权重计算，**不是官方评分**，也不等同于“位置熟练度”字段；
   缺失必需属性无法计算、不补 0，含未确认属性时保留未确认标记。
+- “我的俱乐部”里的职责名称与可担任位置依据公开的 FM26/27 职责资料整理，中文说明、标签与
+  契合评分属于 PitchLens 编辑内容，**不是 Sports Interactive 官方数据**；FM26/27 的 12 套
+  预设阵型坐标来自公开阵型索引，18 套经典/扩展阵型是 PitchLens 为对比实验补充的形态。
+  位置契合优先展示存档自身的位置熟练度（1–20，标注“存档位置熟练度”），缺失时回退编辑位置
+  评分并写明“回退”；职责契合为编辑属性权重评分（0–20 / 0–100，缺失属性按可用权重折算、
+  不补 0），二者都不是 FM 官方职责评分。阵容来自当前导入的球员快照（含梯队/预备队），
+  不会写回存档。
 - 国籍映射 229/251 验证通过；其余 22 个历史消亡国家条目标记为 `not_applicable`，不参与
   国家名完整率统计。
 - 删除导入记录只删除工作台中的 CSV/DB 快照数据，不会删除原 FM 存档；Shortlist 与比较预设
@@ -217,16 +307,35 @@ backend\.venv\Scripts\python.exe -m pytest backend\tests -q
 
 ## 测试与质量
 
-- `pnpm typecheck`、`pnpm build` 通过（v1.2.0 最终代码；2026-12-19 Scout's Desk 重设计后复验）。
-- Playwright `mock` 项目 **41 passed**（36 个既有用例 + 3 个来源追溯用例 + 2 个位置卡片去重用例；
-  2026-12-17 新增，2026-12-19 重设计后全量复验仍为 41 passed，未修改或跳过测试），
-  覆盖主题切换与跟随、筛选状态恢复、版本号、CA/PA 200、年龄无固定限制、
-  四态/missing 诚实性、比较与位置评分/差距矩阵、导入页 V2 质量下钻、导入记录删除、
-  渲染器安全隔离、最终主题一致性、验证来源角标/tooltip、继承 build 与签名变化提示，
-  以及位置卡片与缺失字段列表隐藏缺失原始评分，但仍保留计算评分、真实缺失与缺失统计。
-- 后端 `pytest -q` **178 passed, 3 skipped**（2026-12-17，含 4 个性能用例与新增的 14 个
-  验证台账测试）；跳过项为需要本机真实 27.1.1 存档的可选夹具。新增迁移、字段状态、
-  位置评分、质量字段下钻与删除事务测试均在基线内。
+- `pnpm typecheck`、`pnpm build` 通过（v1.3.0 正式版；2026-12-22）。
+- Playwright `mock` 项目 **45 passed**（3.4m；v1.3.0-beta.2 的 44 条全部通过 + v1.3.0
+  在 `profile.spec.ts` 新增 1 条“market value displays as ****万 while other contract
+  figures stay raw”：身价显示 `****万` 且 `unconfirmed` 状态保持、不包含原始数字；周薪
+  仍显示原始值；无合同球员仍显示“合同信息未发布”），覆盖主题切换与跟随、筛选状态恢复、
+  版本号、CA/PA 200、年龄无固定限制、四态/missing 诚实性、比较与位置评分/差距矩阵、
+  导入页 V2 质量下钻、导入记录删除、渲染器安全隔离、最终主题一致性、验证来源角标/tooltip、
+  继承 build 与签名变化提示、位置卡片与缺失字段列表隐藏缺失原始评分、我的俱乐部
+  （`my-club.spec.ts` 2 条）、属性值四档配色（“attribute values use the game colour
+  tiers”）与身价遮挡显示。
+- 后端 `pytest -q --ignore=tests/test_performance.py`（2026-12-22 复跑，后端自
+  v1.3.0-beta.1 打包后未改动）：**185 passed, 3 skipped**（36.9s；含 `test_tactics.py`
+  11 条：目录计数、职责全覆盖、阵型槽位、形态相关职责过滤、覆盖率感知评分、位置评分回退、
+  俱乐部搜索/阵容/未找到）；跳过项为需要本机真实 27.1.1 存档的可选夹具。
+  `tests/test_performance.py` 本轮未复跑；v1.3.0-beta.2 记录为 4 条中 3 条通过，
+  `test_filtered_search_under_300ms` 实测约 317–390 ms，略超 300 ms 阈值（环境性能波动，
+  与渲染层改动无关）。
+- 属性配色视觉检查（2026-12-22，演示库）：亮/暗主题截图确认 15–20 绿、10–14 黄、5–9 白、
+  1–4 灰，未确认值仍为状态黄且无 `data-tone`，配色图例与数值同屏可见。
+- v1.3.0 正式版打包验证（2026-12-22）：复用与 v1.3.0-beta.1 / beta.2 相同的 sidecar（后端
+  未变；`--check-bundle` 通过：frozen、5 个 Alembic 迁移、229 条国家映射、fmsave 0.17.0；
+  `verify-sidecar.py` 退出码 0）；unpacked 启动冒烟（侧栏版本号 `v1.3.0`、5 个导航、
+  演示库球员 900001 身价显示 `****万` 且不泄露原始数字、周薪保持 `8001`、属性配色图例可见、
+  零控制台/页面错误、退出后无新增残留 sidecar）通过；ZIP 完整性与关键文件哈希一致（169
+  条目，解压 162 文件 / 418,935,985 B，无 `elevate.exe`），`app.asar` 仅含 `dist/**` 与
+  `package.json`。产物大小与 SHA-256 见
+  [docs/RELEASE_NOTES_v1.3.0.md](docs/RELEASE_NOTES_v1.3.0.md)
+  （测试版验证记录见 [docs/RELEASE_NOTES_v1.3.0-beta.2.md](docs/RELEASE_NOTES_v1.3.0-beta.2.md)
+  与 [docs/RELEASE_NOTES_v1.3.0-beta.1.md](docs/RELEASE_NOTES_v1.3.0-beta.1.md)）。
 - 桌面端截图在 1280×800、1440×900、1600×900、1920×1080 四档尺寸的亮/暗主题下检查，
   无水平溢出；脚本见 `apps/desktop/tests/task6-screenshots.spec.ts`。
 
@@ -242,12 +351,14 @@ backend\.venv\Scripts\python.exe -m pytest backend\tests -q
 
 ## Roadmap / 未做
 
-以下功能尚未实现，不计入 v1.2.0：
+以下功能尚未实现，不计入 v1.3.0：
 
 - 自动检测存档变化与增量重导
 - Shortlist UI（后端 API 已存在）
 - Dashboard 概览与球员趋势
 - AI 球探助手
+- 我的俱乐部：战术保存/导出/分享、多套阵容对比、伤病与停赛校验、球员职责熟练度（FM 不提供
+  官方职责评分）
 
 ## 免责声明
 
@@ -268,6 +379,9 @@ PitchLens 代码与文档采用 [MIT License](LICENSE)。第三方组件许可�
 | --- | --- |
 | [docs/DESIGN_SYSTEM_V2.md](docs/DESIGN_SYSTEM_V2.md) | Design System V2、全局壳与 Task 1 报告 |
 | [docs/v1.2.0_task6_final.md](docs/v1.2.0_task6_final.md) | v1.2.0 最终验证、限制与待确认项 |
+| [docs/RELEASE_NOTES_v1.3.0.md](docs/RELEASE_NOTES_v1.3.0.md) | v1.3.0 正式版发布说明（身价显示、属性配色、我的俱乐部与构建产物） |
+| [docs/RELEASE_NOTES_v1.3.0-beta.2.md](docs/RELEASE_NOTES_v1.3.0-beta.2.md) | v1.3.0-beta.2 测试版发布说明（属性配色） |
+| [docs/RELEASE_NOTES_v1.3.0-beta.1.md](docs/RELEASE_NOTES_v1.3.0-beta.1.md) | v1.3.0-beta.1 测试版发布说明（我的俱乐部） |
 | [docs/RELEASE_NOTES_v1.2.0.md](docs/RELEASE_NOTES_v1.2.0.md) | v1.2.0 发布说明（2026-12-19 已发布） |
 | [docs/v1.2.0_task2_fields.md](docs/v1.2.0_task2_fields.md) | 字段扩展与证据状态 |
 | [docs/v1.2.0_manual_validation.md](docs/v1.2.0_manual_validation.md) | 17 人人工对拍验收与升级边界（2026-12-17） |

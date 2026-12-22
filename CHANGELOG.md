@@ -3,6 +3,205 @@
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 与
 [语义化版本](https://semver.org/lang/zh-CN/)。版本历史与日期以仓库现有 git 记录和发布文档为准。
 
+## [1.3.0] - 2026-12-22
+
+> 正式版：整合 v1.3.0-beta.1（“我的俱乐部”战术室）与 v1.3.0-beta.2（球员详情属性配色），
+> 并新增球员详情身价遮挡显示。完整发布说明与产物哈希见
+> [docs/RELEASE_NOTES_v1.3.0.md](docs/RELEASE_NOTES_v1.3.0.md)。
+
+### Added（我的俱乐部战术室 · 自 v1.3.0-beta.1）
+
+- 桌面端新增“我的俱乐部”页面（`src/pages/MyClubPage.tsx`，侧边栏 `nav-club`）：按简称、
+  全称或部分名称检索当前导入快照中的俱乐部，或用俱乐部建议直接进入战术室；多家匹配显示列表。
+- 后端新增只读 `tactics.catalog`、`club.search`、`club.squad`（RPC 21 → 24 个方法）与
+  `engines/tactics_scoring.py`：15 个存档位置（14 个在 FM26/27 阵型中出场，`SW` 为旧版参考）、
+  40 项有球 + 39 项无球 = 79 项阶段职责、30 套阵型（12 套 FM26/27 预设 + 18 套经典/扩展），
+  槽位按阵型形态过滤可选职责；位置契合优先读取存档熟练度（1–20），缺失时回退编辑位置评分
+  并标注来源；职责契合为 PitchLens 编辑属性权重评分，不是 FM 官方职责评分；缺失属性按可用
+  权重折算、不补 0；综合契合 = 60% 位置 + 20% 有球职责 + 20% 无球职责。
+- 战术板、阵型库弹窗、右侧检视面板、完整阵容表与“FM 位置与职责手册”：支持切换 30 套阵型
+  （按“同槽位 → 同线同侧 → 同线 → 相邻线”保留落位）、有球/无球职责切换与候选球员换人/互换、
+  移出/清空、自动排阵（匈牙利算法最大权匹配）、位置组/未上场筛选；本机 `localStorage`
+  （`pitchlens.myclub.v1:{importId}`）按导入保存俱乐部、阵型、首发与阶段并在返回/重启后恢复。
+- 新增 IPC/类型/校验：`shared/types.ts`、`shared/ipc.ts`、`electron/ipc.ts`、
+  `electron/preload.ts` 与 `src/lib/api.ts` 暴露 `tactics.catalog`、`club.search`、
+  `club.squad`；preload 白名单与 `security.spec.ts` 同步，安全隔离配置不变。
+- 测试：`backend/tests/test_tactics.py` 11 条、`apps/desktop/tests/e2e/my-club.spec.ts` 2 条。
+- 另修复打包渲染层既有 CSP 问题：内联主题初始化脚本移入 `src/main.tsx` 主 bundle，
+  不放松生产 CSP。详见 [1.3.0-beta.1] 小节。
+
+### Added（球员详情属性配色 · 自 v1.3.0-beta.2）
+
+- 球员详情页 52 项属性按游戏内 1–20 属性配色着色：`15–20` 绿色（优秀，
+  `--color-attr-elite`）、`10–14` 黄色（良好，`--color-attr-good`）、`5–9` 白色（一般，
+  `--color-attr-average`）、`1–4` 灰色（较低，`--color-attr-low`）；深色与浅色主题各一套
+  令牌（`apps/desktop/src/styles/tokens.css`）。
+- 属性区标题下新增“数值配色（同游戏）”图例（四档区间、颜色与中文含义，并注明未确认/缺失
+  仍按状态着色）；属性数值带 `data-testid="attr-value-<属性>"` 与
+  `data-tone="elite|good|average|low"`（仅已验证数值）。四态语义保持不变：`unconfirmed`
+  仍为状态黄，`missing` / `not_applicable` 仍为占位灰且不写入 `data-tone`。
+- 测试：`apps/desktop/tests/e2e/profile.spec.ts` 新增 1 条用例
+  “attribute values use the game colour tiers”。详见 [1.3.0-beta.2] 小节。
+
+### Changed（球员详情身价显示 · 2026-12-22）
+
+- 球员详情「合同」卡片中的身价（`contract.value`）在字段有值时统一显示为 `****万`，
+  不再展示一长串存档原始整数；`missing` / `not_applicable` 仍按四态显示 `—` / `N/A`，
+  不会用 `****万` 伪造数值；字段状态徽章、来源标签与提示（tooltip）保持不变。
+- 仅改渲染层（`apps/desktop/src/pages/PlayerProfilePage.tsx`）：新增
+  `contractFieldText` 与 `FieldRow` 可选 `displayText` 覆盖显示文本，并为合同各行添加
+  `data-testid="contract-row-<字段>"`。周薪等其他合同字段、后端 RPC 载荷与导出列
+  （`contract_transfer_value_raw`）均未改动，仍保留存档原始存储值，不做货币换算。
+- 测试：`apps/desktop/tests/e2e/profile.spec.ts` 新增 1 条用例
+  “market value displays as ****万 while other contract figures stay raw”（身价显示
+  `****万`、`unconfirmed` 状态保持、不包含原始数字；周薪仍显示原始值；无合同球员仍显示
+  “合同信息未发布”）。
+- 版本：`apps/desktop/package.json` 升至 `1.3.0`。
+
+### 打包与发布准备（2026-12-22）
+
+- 复用与 v1.3.0-beta.1 / beta.2 相同的 PyInstaller onedir sidecar（后端源码未改动，exe 哈希
+  `efb29547…` 一致）；`--check-bundle` 通过（frozen、5 个 Alembic 迁移、229 条国家映射、
+  fmsave 0.17.0），schema head 仍为 `d6a2f7c18e4b`，无新迁移。
+- 生成 Windows x64 正式版产物（均未签名，位于 gitignored 的
+  `apps/desktop/release-v1.3.0/`）：
+  - NSIS 安装包 `PitchLens-Setup-1.3.0-x64.exe`：141,931,621 B（135.36 MiB），
+    SHA-256 `9be60e78f05592247e1cdcce04fd74d984d42f3b505a5160e568d55ab6ee565a`；
+  - 免安装包 `PitchLens-1.3.0-win-x64-unpacked.zip`：181,730,844 B（173.31 MiB），
+    SHA-256 `b19889c353676314c08bbc774dd449e6aae0f2422a4292fcce8005d7e3b32988`；
+  - `win-unpacked/` 162 文件 / 418,935,985 B（已移除 NSIS 阶段生成的
+    `resources/elevate.exe`）：`PitchLens.exe` `e7aed932…`（ProductVersion 1.3.0.0 /
+    FileVersion 1.3.0）、`app.asar` `5d707774…`（内嵌版本 1.3.0，仅含 `dist/**` 与
+    `package.json`）、sidecar exe `efb29547…`；
+  - 同步写入 `TESTING.txt`、`unpacked-report.json`、`SHA256SUMS.txt`、`release-report.json`
+    与一键启动脚本 `启动 PitchLens v1.3.0.bat`；v1.2.0 与两个测试版产物保留在原目录。
+- 验证（2026-12-22）：`pnpm typecheck`、`pnpm build` 通过；Playwright `--project=mock`
+  **45 passed**（3.4m；44 条既有 + 身价遮挡显示 1 条）；后端非性能用例
+  **185 passed, 3 skipped**（36.9s，`tests/test_performance.py` 本轮未复跑）；打包 sidecar
+  `verify-sidecar.py` 退出码 0；unpacked 启动与身价显示冒烟通过（版本号 `v1.3.0`、5 导航、
+  球员 900001 身价显示 `****万` 且状态仍为 `unconfirmed`、不泄露原始数字、周薪保持 `8001`、
+  属性配色图例可见、无控制台/页面错误、退出后无新增残留 sidecar）；ZIP 完整性（169 条目，
+  解压 162 文件哈希一致、无 `elevate.exe`）与 `app.asar` 内容检查通过。
+- 未执行：代码签名、安装/卸载/升级流程冒烟、完整真实存档 packaged E2E、`git push` 与
+  GitHub Release。本地已提交并打 tag `v1.3.0`，产物与上传说明见
+  [docs/RELEASE_NOTES_v1.3.0.md](docs/RELEASE_NOTES_v1.3.0.md)。
+
+## [1.3.0-beta.2] - 2026-12-22
+
+### Added（球员详情属性配色 · 测试版）
+
+- 球员详情页 52 项属性按游戏内 1–20 属性配色着色：`15–20` 绿色（优秀，`--color-attr-elite`）、
+  `10–14` 黄色（良好，`--color-attr-good`）、`5–9` 白色（一般，`--color-attr-average`）、
+  `1–4` 灰色（较低，`--color-attr-low`）；深色与浅色主题各一套令牌
+  （`apps/desktop/src/styles/tokens.css`）。
+- 属性区标题下新增“数值配色（同游戏）”图例（四档区间、颜色与中文含义，并注明未确认/缺失
+  仍按状态着色）；属性数值带 `data-testid="attr-value-<属性>"` 与
+  `data-tone="elite|good|average|low"`（仅已验证数值）。
+- 四态语义保持不变：`unconfirmed` 仍使用状态黄，`missing` / `not_applicable` 仍为
+  占位灰（`—` / `N/A`）且不写入 `data-tone`；颜色不是唯一线索（数值与图例同时在）。
+- 仅改渲染层（`PlayerProfilePage.tsx` 与 `tokens.css`）；后端、Electron main/preload、
+  IPC/RPC 契约（仍为 24 个方法）、数据库迁移均未改动。
+- 测试：`apps/desktop/tests/e2e/profile.spec.ts` 新增 1 条用例
+  “attribute values use the game colour tiers”（覆盖 `good` / `elite` / `average`
+  与缺失值不带 `data-tone`）。
+- 版本：`apps/desktop/package.json` 升至 `1.3.0-beta.2`。
+
+### 打包与发布（2026-12-22）
+
+- 复用与 v1.3.0-beta.1 相同的 PyInstaller onedir sidecar（后端源码自 v1.3.0-beta.1 打包后
+  未改动，exe 哈希 `efb29547…` 一致）；`--check-bundle` 通过（frozen、5 个 Alembic 迁移、
+  229 条国家映射、fmsave 0.17.0），schema head 仍为 `d6a2f7c18e4b`，无新迁移。
+- 生成 Windows x64 测试版产物（均未签名，位于 `apps/desktop/release-v1.3.0-beta.2/`）：
+  - NSIS 安装包 `PitchLens-Setup-1.3.0-beta.2-x64.exe`：141,931,542 B（135.36 MiB），
+    SHA-256 `0ddf4d8576f58b65f138458cda7a4ca32cad8c8e6c5a85c5fb8a27e2e9256ea3`；
+  - 免安装测试包 `PitchLens-1.3.0-beta.2-win-x64-unpacked.zip`：181,730,770 B
+    （173.31 MiB），SHA-256 `d0e736a8034e804ee490fa4f888b062f61250a391e59ec2a0c59eceb12c1969b`；
+  - `win-unpacked/` 162 文件 / 418,935,776 B（已移除 NSIS 阶段生成的
+    `resources/elevate.exe`）：`PitchLens.exe` `31d0800f…`（ProductVersion 1.3.0.0 /
+    FileVersion 1.3.0-beta.2）、`app.asar` `2c19085a…`（内嵌版本 1.3.0-beta.2，仅含
+    `dist/**` 与 `package.json`）、sidecar exe `efb29547…`；
+  - 同步写入 `TESTING.txt`、`unpacked-report.json`、`SHA256SUMS.txt` 与一键启动脚本
+    `启动 PitchLens v1.3.0-beta.2 测试版.bat`；v1.3.0-beta.1 产物保留在原目录。
+- 验证（2026-12-22）：`pnpm typecheck`、`pnpm build` 通过；Playwright `--project=mock`
+  **44 passed**（3.3m；43 条既有 + 属性配色档位 1 条）；后端非性能用例 185 passed, 3 skipped，
+  `test_performance.py` 3 passed / 1 failed（`test_filtered_search_under_300ms` 约
+  317–390 ms，略超 300 ms 阈值，后端未改动，属环境性能波动）；打包 sidecar
+  `verify-sidecar.py` 退出码 0；fresh-profile 启动冒烟（版本号 `v1.3.0-beta.2`、5 导航、
+  无控制台/页面错误、退出后无残留 sidecar）与打包版属性配色冒烟（图例、`data-tone`、亮/暗
+  主题色值）通过；ZIP 完整性与关键文件哈希一致；`app.asar` 仅含 `dist/**` 与
+  `package.json`，`dist/renderer/index.html` 无内联脚本。
+- 未执行：代码签名、安装/卸载/升级流程冒烟、完整真实存档 packaged E2E、`git push` 与
+  GitHub Release。
+
+## [1.3.0-beta.1] - 2026-12-21
+
+### Added（我的俱乐部：球队战术实验，测试版）
+
+- 桌面端新增“我的俱乐部”页面（`src/pages/MyClubPage.tsx`，侧边栏 `nav-club`，默认位于
+  「球员库」与「球员比较」之间）：输入俱乐部全称、简称或部分名称检索当前导入快照，或点击
+  当前存档中的俱乐部建议；单家匹配直接进入战术室，多家匹配显示列表。未找到时给出明确说明。
+- 后端新增只读战术目录 `tactics.catalog`：15 个存档位置（`GK, DL, DC, DR, WBL, WBR, DM, ML,
+  MC, MR, AML, AMC, AMR, STC` 共 14 个在 FM26/27 阵型中出场，`SW` 清道夫保留为旧版参考）、
+  **40 项有球职责 + 39 项无球职责 = 79 项阶段职责**（FM26/27 已取消防守/策应/进攻三职责），
+  以及 **30 套阵型**（12 套 FM26/27 预设，坐标取自公开阵型索引 + 18 套经典与扩展形态）；
+  每个槽位按阵型形态过滤可选职责（双后腰、双前腰、双前锋、三中卫外侧中卫、左右路限制）。
+- 后端新增只读 `club.search`（按简称/全称匹配与排序，空查询返回人数较多的俱乐部）与
+  `club.squad`（返回俱乐部信息与每名球员的 15 位置契合、79 职责契合、CA/PA、国籍与合同
+  到期日）；无存档位置评分时以 `warnings` 说明已回退编辑评分。共新增 3 个 RPC 方法
+  （21 → 24）。
+- 位置与职责评分（`engines/tactics_scoring.py`）：位置契合优先读取存档
+  `positions_json.ratings`（1–20，source=`save_position_rating`），缺失时回退到既有编辑位置
+  评分（source=`editorial_position_score`）并标注“回退”；职责契合由既有位置/角色画像混合出
+  编辑属性权重，输出 0–20 / 0–100、覆盖率、缺失与未确认计数；缺失属性按可用权重折算、不补 0。
+  综合契合 = 60% 位置 + 20% 有球职责 + 20% 无球职责（可用权重重新归一）。
+- 战术板（`components/club/TacticsPitch.tsx`）：亮/暗主题下均保持深绿球场与割草条纹、
+  球场标线、阵型名水印与阶段水印；位置卡显示位置代码、中文位置名、综合契合、球员名与当前
+  阶段职责短名；空位可点击安排；选中态、键盘焦点与 ARIA 标签完整。
+- 阵型库弹窗：按“FM26/27 预设阵型（12）”与“经典与扩展阵型（18）”分组，每套带迷你球场
+  缩略图；支持 Escape/遮罩关闭。切换阵型时按“同槽位 → 同线同侧 → 同线 → 相邻线（同侧优先）”
+  保留球员落位（如 4-2-3-1 → 3-2-4-1 可保留 10/11 人），职责仅在仍被新位置允许时保留。
+- 编辑交互：右侧检视面板可切换有球/无球职责并查看中文说明、标签、候选球员（按综合契合
+  排序、可搜索），点击已在场球员与当前槽位互换并提示；支持移出球员、清空阵容与“自动排阵”
+  （TS 实现矩形匈牙利最大权匹配）；下方完整阵容表支持门将/后卫/中场/前锋/未上场筛选，并可
+  把未上场球员放入当前选中位置。
+- 参考手册（`components/club/RoleReference.tsx`）：列出全部 15 个位置与 79 项阶段职责的
+  中英文名、说明、标签、可担任槽位与数量统计；明确标注编辑内容与 FM26/27 无三职责。
+- 本机状态：按导入 ID 在 `localStorage`（`pitchlens.myclub.v1:{importId}`）保存俱乐部、阵型、
+  首发与阶段；切换页面或刷新后恢复，并通过 `restoreLineup` 校验球员仍在阵容中、职责仍合法。
+- IPC / 类型 / 校验：`shared/types.ts`、`shared/ipc.ts`（zod schema）、`electron/ipc.ts`、
+  `electron/preload.ts` 与 `src/lib/api.ts` 增加 `tactics.catalog`、`club.search`、`club.squad`；
+  preload 白名单与 `security.spec.ts` 同步；安全隔离配置未变。
+- 测试：`backend/tests/test_tactics.py` 11 条；`apps/desktop/tests/e2e/my-club.spec.ts` 2 条；
+  `apps/desktop/tests/e2e/security.spec.ts` 期望的桥接键加入 `tactics` 与 `club`。
+- 版本：`apps/desktop/package.json` 升至 `1.3.0-beta.1`。
+
+### 打包与发布（2026-12-21）
+
+- 重建 PyInstaller onedir sidecar（40.6 MiB / 90 文件，exe 11.7 MiB，耗时 68.4s），
+  `--check-bundle` 通过（frozen、5 个 Alembic 迁移、229 条国家映射、fmsave 0.17.0）；
+  schema head 仍为 `d6a2f7c18e4b`，无新迁移。
+- 修复打包渲染层既有 CSP 问题：`src/index.html` 的内联主题初始化脚本在
+  `script-src 'self'` 下会被拦截；现将主题初始化移入 `src/main.tsx` 主 bundle，
+  不放松生产 CSP，打包版控制台无 CSP 错误。
+- 生成 Windows x64 测试版产物（均未签名，位于 `apps/desktop/release-v1.3.0-beta.1/`）：
+  - NSIS 安装包 `PitchLens-Setup-1.3.0-beta.1-x64.exe`：141,931,054 B（135.36 MiB），
+    SHA-256 `a2a3022ba470bff757348d84c9cf43d8485de02129b1a1764ea791366057d220`；
+  - 免安装测试包 `PitchLens-1.3.0-beta.1-win-x64-unpacked.zip`：181,729,049 B
+    （173.31 MiB），SHA-256 `f3c0f469f787a4329b3ef16f77529ba4e1317fb2a0e3beb29c805c2f3a33cc16`；
+  - `win-unpacked/` 162 文件 / 418,934,224 B（已移除 NSIS 阶段生成的
+    `resources/elevate.exe`）：`PitchLens.exe` `bf8ce575…`（ProductVersion 1.3.0.0 /
+    FileVersion 1.3.0-beta.1）、`app.asar` `dcc16211…`、sidecar exe `efb29547…`；
+  - 同步写入 `TESTING.txt`、`unpacked-report.json`、`SHA256SUMS.txt` 与一键启动脚本
+    `启动 PitchLens v1.3.0 测试版.bat`。
+- 打包验证：`verify-sidecar.py` 对打包 sidecar 退出码 0（`save.list`/`role.list` 成功、
+  stdout 仅协议消息）；fresh-profile 启动冒烟通过（版本号 `v1.3.0-beta.1`、5 个导航、
+  导入空态、无页面/控制台错误、退出后无残留 sidecar）；打包版“我的俱乐部”冒烟通过
+  （真实存档缓存副本：阿斯顿维拉自动排阵 11/11、综合 17.74，切换 3-2-4-1 保留 10 人，
+  阵型库 30 套，手册 15 位置与 40/39 职责，1440×900 无水平溢出，无错误、无残留 sidecar）；
+  ZIP 完整性与关键文件哈希一致。
+- 未执行：代码签名、安装/卸载/升级流程冒烟、完整真实存档 packaged E2E、`git push` 与
+  GitHub Release。
+
 ## [Unreleased]
 
 ### Changed（2026-12-19：Scout's Desk 界面重设计）

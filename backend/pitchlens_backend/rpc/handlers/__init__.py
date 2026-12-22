@@ -39,6 +39,6 @@ def method_names() -> list[str]:
 
 
 # Importing the modules fills the registry; keep this at the bottom.
-from . import export, player, preset, role, save, shortlist  # noqa: E402,F401
+from . import club, export, player, preset, role, save, shortlist  # noqa: E402,F401
 
 __all__ = ["REGISTRY", "Handler", "get_method", "method", "method_names"]

@@ -4,13 +4,14 @@ PitchLens 的桌面进程（Electron main）与 Python sidecar 之间使用 **st
 一行一个 JSON 对象，stdout 只承载协议消息，日志全部写入 stderr。完整实现契约见
 [`docs/rpc_contract.md`](rpc_contract.md)；本文件是面向使用者的方法清单与调用示例。
 
-- 版本：PitchLens v1.2.0（在 v1.1 契约上仅做向后兼容的只读/删除增量）
+- 版本：PitchLens v1.3.0（契约与 v1.3.0-beta.1/beta.2 相同：在 v1.2 基础上新增只读的战术目录与俱乐部查询方法）
 - 入口：`pitchlens-rpc --db <path> [--export-dir DIR] [--workers N]`
 - 默认数据库：`%PITCHLENS_DB%`，未设置时为当前目录 `pitchlens.db`
 - 最大并发：线程池（默认 4；桌面应用以 `--workers 2` 启动）
 
-> **方法数量说明**：v1.2.0 实际注册 **21 个 RPC 方法**（`handlers.method_names()`）：
-> v1.1 的 19 个，加 `save.quality_fields` 与 `save.delete`。这里以实际注册表为准，不虚构方法。
+> **方法数量说明**：v1.3.0 实际注册 **24 个 RPC 方法**（`handlers.method_names()`）：
+> v1.2 的 21 个，加 `tactics.catalog`、`club.search` 与 `club.squad`。这里以实际注册表为准，
+> 不虚构方法。
 > 进度通知 `progress` 与取消消息 `cancel` 不是请求方法，单独列在 §4。
 
 ## 1. 消息格式
@@ -61,7 +62,7 @@ PitchLens 的桌面进程（Electron main）与 Python sidecar 之间使用 **st
 | `database_error` | SQLAlchemy / SQLite 错误 |
 | `internal_error` | 未分类异常（stderr 有堆栈） |
 
-## 3. 方法清单（21）
+## 3. 方法清单（24）
 
 ### 3.1 存档
 
@@ -124,6 +125,17 @@ PitchLens 的桌面进程（Electron main）与 Python sidecar 之间使用 **st
 | --- | --- | --- |
 | `role.list` | — | `{profiles: [...]}`（内置角色代码、名称、权重与来源） |
 | `role.score` | `player_uids`；`role_code`；可选 `weights` | 每位球员 0–20 与 0–100 评分、属性覆盖率、贡献明细 |
+
+### 3.7 战术目录与俱乐部（v1.3.0 起）
+
+| 方法 | 参数 | 返回 |
+| --- | --- | --- |
+| `tactics.catalog` | — | 静态目录：`positions`（15 个存档位置，其中 14 个在 FM26/27 阵型中出场，`SW` 为旧版参考）、`slot_groups`、`roles`（40 项有球 + 39 项无球 = 79 项阶段职责）、`formations`（12 套 FM26/27 预设 + 18 套经典扩展 = 30 套，每套 11 个槽位，含坐标、默认职责与按阵型形态过滤后的可选职责）与 `meta` 计数/口径说明 |
+| `club.search` | `import_id`；`query`（可为空，空查询返回球员人数较多的俱乐部）；可选 `limit`（1–30，默认 12） | `{import_id, query, count, matches}`；匹配快照中的俱乐部名、俱乐部目录名或简称，按精确简称 → 精确全称 → 前缀 → 包含 → 其他、再按球员人数排序 |
+| `club.squad` | `import_id`；`club_uid` 或 `club_name` 二选一 | `{import_id, club, players, warnings}`：俱乐部信息 + 每名球员的 `position_fit`（15 个位置，优先存档 `positions_json.ratings`，缺失时回退编辑位置评分并标注 `source`）、`role_fit`（79 项阶段职责评分与覆盖率）与基础资料；无存档位置评分时 `warnings` 说明已回退 |
+
+`club.squad` 中的位置与职责契合均为 PitchLens 编辑/辅助指标，不是 Sports Interactive 官方评分；
+缺失属性按可用权重折算、不补 0。俱乐部搜索与阵容读取只读，不写入数据库。
 
 ## 4. 进度与取消
 

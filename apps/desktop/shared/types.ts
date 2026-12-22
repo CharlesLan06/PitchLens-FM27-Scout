@@ -499,6 +499,179 @@ export interface RoleScoreParams {
   weights?: Record<string, number>;
 }
 
+// ---------------------------------------------------------------------------
+// tactics catalogue / My Club
+// ---------------------------------------------------------------------------
+
+export type TacticsPhase = 'in_possession' | 'out_of_possession';
+
+export interface TacticsPosition {
+  code: string;
+  name: string;
+  name_zh: string;
+  line: string;
+  group: PositionGroup;
+  slot_group: string | null;
+  slot_group_label: string | null;
+  in_formation: boolean;
+  description: string;
+}
+
+export interface TacticsRole {
+  key: string;
+  name: string;
+  name_zh: string;
+  short_zh: string;
+  phase: TacticsPhase;
+  phase_label: string;
+  group: string;
+  group_label: string;
+  slots: string[];
+  slot_labels: string[];
+  side: 'any' | 'wide';
+  requires: string | null;
+  descriptor: string | null;
+  alias: string | null;
+  tags: string[];
+  description: string;
+}
+
+export interface FormationSlot {
+  id: string;
+  position: string;
+  slot_group: string;
+  slot_group_label: string;
+  side: 'left' | 'center' | 'right';
+  line: string;
+  x: number;
+  y: number;
+  default_ip_role: string;
+  default_oop_role: string;
+  allowed_ip_roles: string[];
+  allowed_oop_roles: string[];
+}
+
+export interface TacticsFormation {
+  id: string;
+  name: string;
+  subtitle: string;
+  family: 'fm26' | 'classic';
+  family_label: string;
+  description: string;
+  shape: Record<string, number>;
+  slots: FormationSlot[];
+}
+
+export interface TacticsCatalogMeta {
+  position_count: number;
+  formation_position_count: number;
+  legacy_positions: string[];
+  ip_role_count: number;
+  oop_role_count: number;
+  role_count: number;
+  fm26_formation_count: number;
+  classic_formation_count: number;
+  formation_count: number;
+  model: string;
+  role_source: string;
+  scoring_note: string;
+  duties_note: string;
+}
+
+export interface TacticsCatalog {
+  positions: TacticsPosition[];
+  slot_groups: Array<{ id: string; label: string }>;
+  roles: TacticsRole[];
+  formations: TacticsFormation[];
+  meta: TacticsCatalogMeta;
+}
+
+export interface ClubSearchMatch {
+  club_uid: number;
+  name: string;
+  short_name: string | null;
+  player_count: number;
+}
+
+export interface ClubSearchResult {
+  import_id: string;
+  query: string;
+  count: number;
+  matches: ClubSearchMatch[];
+}
+
+export interface ClubSearchParams {
+  query?: string;
+  importId?: string;
+  limit?: number;
+}
+
+export interface ClubSquadParams {
+  clubUid?: number;
+  clubName?: string;
+  importId?: string;
+}
+
+export interface ClubSquadClub {
+  club_uid: number;
+  name: string;
+  short_name: string | null;
+  reputation: number | null;
+  last_league_position: number | null;
+  player_count: number;
+}
+
+export interface PositionFitEntry {
+  code: string;
+  score_0_20: number | null;
+  score_0_100: number | null;
+  source: 'save_position_rating' | 'editorial_position_score' | 'missing';
+  status: FieldStatus;
+  raw_rating: number | null;
+  editorial_score_0_20: number | null;
+  natural: boolean;
+  accomplished: boolean;
+  missing_count: number;
+}
+
+export interface RoleFitEntry {
+  score_0_20: number | null;
+  score_0_100: number | null;
+  coverage: number;
+  status: FieldStatus;
+  missing_count: number;
+  unconfirmed_count: number;
+  source: string;
+}
+
+export interface SquadPlayer {
+  player_uid: number;
+  name: string | null;
+  age: number | null;
+  nation_id: number | null;
+  nation_label: string;
+  nation_status: FieldStatus;
+  primary_position: string | null;
+  position_group: PositionGroup | null;
+  natural_positions: string[];
+  accomplished_positions: string[];
+  ca: number | null;
+  pa: number | null;
+  ability_status: FieldStatus;
+  quality_status: FieldStatus;
+  contract_end_date: string | null;
+  position_fit: Record<string, PositionFitEntry>;
+  role_fit: Record<string, RoleFitEntry>;
+  attributes_missing_count: number;
+}
+
+export interface ClubSquadResult {
+  import_id: string;
+  club: ClubSquadClub;
+  players: SquadPlayer[];
+  warnings: string[];
+}
+
 export interface IpcError {
   code: string;
   message: string;
@@ -528,6 +701,13 @@ export interface PitchLensApi {
   role: {
     list(): Promise<IpcResult<RoleListResponse>>;
     score(params: RoleScoreParams): Promise<IpcResult<RoleScoreResult>>;
+  };
+  tactics: {
+    catalog(): Promise<IpcResult<TacticsCatalog>>;
+  };
+  club: {
+    search(params: ClubSearchParams): Promise<IpcResult<ClubSearchResult>>;
+    squad(params: ClubSquadParams): Promise<IpcResult<ClubSquadResult>>;
   };
   export: {
     playersCsv(params: ExportParams): Promise<IpcResult<ExportResult>>;

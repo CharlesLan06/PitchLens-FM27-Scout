@@ -1,4 +1,6 @@
 import type {
+  ClubSearchParams,
+  ClubSquadParams,
   ComparisonParams,
   IpcResult,
   PresetSaveParams,
@@ -58,6 +60,13 @@ export const api = {
   role: {
     list: () => call(window.pitchlens.role.list()),
     score: (params: RoleScoreParams) => call(window.pitchlens.role.score(params)),
+  },
+  tactics: {
+    catalog: () => call(window.pitchlens.tactics.catalog()),
+  },
+  club: {
+    search: (params: ClubSearchParams) => call(window.pitchlens.club.search(params)),
+    squad: (params: ClubSquadParams) => call(window.pitchlens.club.squad(params)),
   },
   export: {
     csv: (params: Parameters<typeof window.pitchlens.export.playersCsv>[0]) =>

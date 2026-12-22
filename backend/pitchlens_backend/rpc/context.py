@@ -15,6 +15,7 @@ from ..database.session import (
     sqlite_url_for_path,
 )
 from ..repositories import (
+    ClubRepository,
     ComparisonPresetRepository,
     PlayerRepository,
     SaveRepository,
@@ -37,6 +38,7 @@ class ApplicationContext:
         self.players = PlayerRepository(self.session_factory, self.write_lock)  # type: ignore[arg-type]
         self.shortlists = ShortlistRepository(self.session_factory, self.write_lock)  # type: ignore[arg-type]
         self.presets = ComparisonPresetRepository(self.session_factory, self.write_lock)  # type: ignore[arg-type]
+        self.clubs = ClubRepository(self.session_factory, self.write_lock)  # type: ignore[arg-type]
 
     @classmethod
     def create(

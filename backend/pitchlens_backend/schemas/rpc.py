@@ -711,9 +711,38 @@ class RoleScoreResult(StrictModel):
     elapsed_ms: float
 
 
+# ---------------------------------------------------------------------------
+# My Club / tactics catalogue
+# ---------------------------------------------------------------------------
+
+
+class TacticsCatalogParams(StrictModel):
+    pass
+
+
+class ClubSearchParams(StrictModel):
+    import_id: str | None = Field(default=None, max_length=64)
+    query: str | None = Field(default=None, max_length=100)
+    limit: int = Field(default=12, ge=1, le=30)
+
+
+class ClubSquadParams(StrictModel):
+    import_id: str | None = Field(default=None, max_length=64)
+    club_uid: int | None = Field(default=None, ge=0)
+    club_name: str | None = Field(default=None, max_length=255)
+
+    @model_validator(mode="after")
+    def _need_club(self) -> "ClubSquadParams":
+        if self.club_uid is None and not (self.club_name or "").strip():
+            raise ValueError("club_uid or club_name is required")
+        return self
+
+
 __all__ = [
     "AbilityComparisonRow",
     "AbilityRef",
+    "ClubSearchParams",
+    "ClubSquadParams",
     "ClubView",
     "ComparisonPresetView",
     "ComparisonResult",
@@ -754,6 +783,7 @@ __all__ = [
     "ShortlistMemberView",
     "ShortlistRemoveMemberParams",
     "ShortlistView",
+    "TacticsCatalogParams",
     "WeightedScore",
     "WeightingInfo",
 ]

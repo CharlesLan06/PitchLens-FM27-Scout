@@ -33,6 +33,31 @@ test.describe('[mock] Player profile badges', () => {
     }
   });
 
+  test('attribute values use the game colour tiers', async () => {
+    const { page, close } = await launchApp();
+    try {
+      await page.getByTestId('nav-database').click();
+      await page.getByTestId('player-row-900001').click();
+
+      await expect(page.getByTestId('attribute-color-legend')).toBeVisible();
+      await expect(page.getByTestId('attr-value-crossing')).toHaveAttribute('data-tone', 'good');
+      await expect(page.getByTestId('attr-value-crossing')).toHaveText('14');
+      await expect(page.getByTestId('attr-value-dribbling')).toHaveAttribute('data-tone', 'elite');
+      await expect(page.getByTestId('attr-value-dribbling')).toHaveText('15');
+      await expect(page.getByTestId('attr-value-off_the_ball')).toHaveAttribute('data-tone', 'elite');
+
+      await page.getByTestId('profile-back').click();
+      await page.getByTestId('player-row-900005').click();
+
+      await expect(page.getByTestId('attr-value-crossing')).toHaveAttribute('data-tone', 'average');
+      await expect(page.getByTestId('attr-value-crossing')).toHaveText('8');
+      await expect(page.getByTestId('attr-value-finishing')).not.toHaveAttribute('data-tone', /.*/);
+      await expect(page.getByTestId('attr-value-finishing')).toHaveText('—');
+    } finally {
+      await close();
+    }
+  });
+
   test('missing values are placeholders and not_applicable renders N/A', async () => {
     const { page, close } = await launchApp();
     try {
@@ -48,6 +73,31 @@ test.describe('[mock] Player profile badges', () => {
       await expect(page.getByText('N/A').first()).toBeVisible();
 
       await screenshot(page, 'player-profile-missing');
+    } finally {
+      await close();
+    }
+  });
+
+  test('market value displays as ****万 while other contract figures stay raw', async () => {
+    const { page, close } = await launchApp();
+    try {
+      await page.getByTestId('nav-database').click();
+      await page.getByTestId('player-row-900001').click();
+
+      const valueRow = page.getByTestId('contract-row-value');
+      await expect(valueRow).toContainText('****万');
+      await expect(valueRow).toHaveAttribute('data-status', 'unconfirmed');
+      await expect(valueRow).not.toContainText('90,250,100');
+      await expect(valueRow).not.toContainText('90250100');
+
+      const wageRow = page.getByTestId('contract-row-wage');
+      await expect(wageRow).toContainText('8001');
+      await expect(wageRow).not.toContainText('****万');
+
+      await page.getByTestId('profile-back').click();
+      await page.getByTestId('player-row-900005').click();
+      await expect(page.getByTestId('contract-row-value')).toHaveCount(0);
+      await expect(page.getByText('合同信息未发布')).toBeVisible();
     } finally {
       await close();
     }

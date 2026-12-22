@@ -13,6 +13,7 @@ import {
   FolderIcon,
   MonitorIcon,
   MoonIcon,
+  PitchIcon,
   SettingsIcon,
   ShieldIcon,
   SunIcon,
@@ -31,10 +32,12 @@ import { SaveImportPage } from './pages/SaveImportPage';
 import { PlayerDatabasePage } from './pages/PlayerDatabasePage';
 import { PlayerProfilePage } from './pages/PlayerProfilePage';
 import { ComparisonPage } from './pages/ComparisonPage';
+import { MyClubPage } from './pages/MyClubPage';
 
 type View =
   | { kind: 'import' }
   | { kind: 'database' }
+  | { kind: 'club' }
   | { kind: 'compare' }
   | { kind: 'profile'; playerUid: number }
   | { kind: 'settings' };
@@ -59,6 +62,7 @@ export default function AppRoot() {
 const VIEW_META: Record<View['kind'], string> = {
   import: '导入存档',
   database: '球员库',
+  club: '我的俱乐部',
   compare: '球员比较',
   profile: '球员详情',
   settings: '设置',
@@ -238,7 +242,11 @@ function App() {
         ? activeImport
           ? `${activeImport.file_name} · ${formatNumber(activeImport.counts.players)} 名球员`
           : '浏览与筛选当前存档球员'
-        : view.kind === 'profile'
+        : view.kind === 'club'
+          ? activeImport
+            ? `当前存档：${activeImport.file_name} · 输入俱乐部名称开始排阵`
+            : '选择俱乐部，实验阵型与职责'
+          : view.kind === 'profile'
           ? `球员档案 · ${activeImport?.file_name ?? ''}`
           : view.kind === 'compare'
             ? activeImport
@@ -263,6 +271,16 @@ function App() {
       disabled: navDisabled,
       onClick: () => {
         if (!navDisabled) setView({ kind: 'database' });
+      },
+    },
+    {
+      id: 'club' as const,
+      label: '我的俱乐部',
+      icon: <PitchIcon size={18} />,
+      active: view.kind === 'club',
+      disabled: navDisabled,
+      onClick: () => {
+        if (!navDisabled) setView({ kind: 'club' });
       },
     },
     {
@@ -468,6 +486,12 @@ function App() {
                 importId={activeImport.id}
                 importStatus={activeImport.status}
                 onOpenPlayer={openPlayer}
+              />
+            ) : view.kind === 'club' && activeImport ? (
+              <MyClubPage
+                key={`club-${activeImport.id}`}
+                importId={activeImport.id}
+                importStatus={activeImport.status}
               />
             ) : view.kind === 'profile' && activeImport ? (
               <PlayerProfilePage

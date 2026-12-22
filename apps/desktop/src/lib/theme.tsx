@@ -6,10 +6,11 @@
  * - 'system': follows `window.matchMedia('(prefers-color-scheme: dark)')` and
  *   re-evaluates live whenever the OS theme changes (no refresh required).
  *
- * The theme is applied as early as possible (inline script in index.html runs
- * before React mounts) so there is no flash of a wrong theme on first paint.
- * Afterwards `applyTheme` keeps <html data-theme=...> and color-scheme in sync,
- * and persists the user choice.
+ * The theme is applied as early as possible (`src/main.tsx` applies the stored
+ * choice before React mounts, and production CSP keeps `script-src 'self'`)
+ * so there is no flash of a wrong theme on first paint. Afterwards
+ * `applyTheme` keeps <html data-theme=...> and color-scheme in sync, and
+ * persists the user choice.
  */
 
 export type Theme = 'light' | 'dark' | 'system';

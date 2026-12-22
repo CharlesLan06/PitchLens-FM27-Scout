@@ -2,6 +2,10 @@ import { app, BrowserWindow, dialog, ipcMain, type IpcMainInvokeEvent } from 'el
 import path from 'node:path';
 import { z, ZodError } from 'zod';
 import {
+  clubSearchParamsSchema,
+  clubSearchResultSchema,
+  clubSquadParamsSchema,
+  clubSquadResultSchema,
   comparisonParamsSchema,
   comparisonPresetSchema,
   comparisonResultSchema,
@@ -27,6 +31,9 @@ import {
   saveDeleteResultSchema,
   saveImportSchema,
   saveListSchema,
+  tacticsCatalogSchema,
+  toRpcClubSearch,
+  toRpcClubSquad,
   toRpcCompare,
   toRpcExport,
   toRpcPresetSave,
@@ -34,6 +41,8 @@ import {
   toRpcSearch,
 } from '../shared/ipc';
 import type {
+  ClubSearchResult,
+  ClubSquadResult,
   ComparisonPreset,
   ComparisonResult,
   DatasetSummary,
@@ -49,6 +58,7 @@ import type {
   SaveImport,
   SaveDeleteResult,
   SaveListResponse,
+  TacticsCatalog,
 } from '../shared/types';
 import type { FileLogger } from './logger';
 import { SidecarError, type SidecarClient, type SidecarProgress } from './sidecar';
@@ -67,6 +77,9 @@ export const IPC_CHANNELS = {
   presetDelete: 'comparisonPreset:delete',
   roleList: 'role:list',
   roleScore: 'role:score',
+  tacticsCatalog: 'tactics:catalog',
+  clubSearch: 'club:search',
+  clubSquad: 'club:squad',
   exportCsv: 'export:playersCsv',
   exportXlsx: 'export:playersXlsx',
   importProgress: 'save:importProgress',
@@ -416,6 +429,48 @@ export function registerIpcHandlers(context: IpcContext): void {
           timeoutMs: ROLE_TIMEOUT,
         });
         return parseResponse(roleScoreResultSchema, data, 'role.score');
+      });
+    },
+  );
+
+  ipcMain.handle(
+    IPC_CHANNELS.tacticsCatalog,
+    (event, payload): Promise<IpcResult<TacticsCatalog>> => {
+      assertTrusted(event);
+      return run('tactics.catalog', async () => {
+        parseRequest(emptyParamsSchema, payload);
+        const data = await sidecar.request<unknown>('tactics.catalog', {}, {
+          timeoutMs: ROLE_TIMEOUT,
+        });
+        return parseResponse(tacticsCatalogSchema, data, 'tactics.catalog');
+      });
+    },
+  );
+
+  ipcMain.handle(
+    IPC_CHANNELS.clubSearch,
+    (event, payload): Promise<IpcResult<ClubSearchResult>> => {
+      assertTrusted(event);
+      return run('club.search', async () => {
+        const params = parseRequest(clubSearchParamsSchema, payload);
+        const data = await sidecar.request<unknown>('club.search', toRpcClubSearch(params), {
+          timeoutMs: SEARCH_TIMEOUT,
+        });
+        return parseResponse(clubSearchResultSchema, data, 'club.search');
+      });
+    },
+  );
+
+  ipcMain.handle(
+    IPC_CHANNELS.clubSquad,
+    (event, payload): Promise<IpcResult<ClubSquadResult>> => {
+      assertTrusted(event);
+      return run('club.squad', async () => {
+        const params = parseRequest(clubSquadParamsSchema, payload);
+        const data = await sidecar.request<unknown>('club.squad', toRpcClubSquad(params), {
+          timeoutMs: SEARCH_TIMEOUT,
+        });
+        return parseResponse(clubSquadResultSchema, data, 'club.squad');
       });
     },
   );

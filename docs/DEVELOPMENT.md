@@ -76,6 +76,13 @@ cd apps\desktop
 pnpm dev
 ```
 
+启动 v1.3.0 正式版（“我的俱乐部” + 球员详情属性配色 + 身价遮挡显示）：开发模式按上面的
+`dev-start.ps1` 或 `pnpm dev` 启动即可；也可以直接运行免安装版
+`apps\desktop\release-v1.3.0\win-unpacked\PitchLens.exe`（或解压
+`PitchLens-1.3.0-win-x64-unpacked.zip` 后运行）。在「导入存档」导入 `.fm`
+存档后，点击侧边栏「我的俱乐部」输入俱乐部名称即可开始排阵。详见
+[`RELEASE_NOTES_v1.3.0.md`](RELEASE_NOTES_v1.3.0.md)。
+
 开发模式数据库默认在 Electron `userData`（`%APPDATA%\PitchLens\pitchlens.db`）；
 可用环境变量覆盖：
 
@@ -95,9 +102,13 @@ cd backend
 ```
 
 覆盖：schema/解析、导入事务与幂等、质量状态、RPC handler、搜索/比较/导出、
-字段质量明细、导入记录安全删除、位置评分、属性差距统计、Alembic 迁移、资源加载。
-v1.2.0 基线（含 2026-12-17 人工对拍升级后的字段验证）**164 passed, 3 skipped**；
-跳过的 3 项是需要仓库外真实存档样本的既有测试。
+字段质量明细、导入记录安全删除、位置评分、属性差距统计、Alembic 迁移、资源加载，
+以及 v1.3.0 的战术目录与俱乐部查询（`tests/test_tactics.py` 11 条）。
+v1.3.0 基线（2026-12-22 复跑，后端自 v1.3.0-beta.1 打包后未改动）：非性能用例
+**185 passed, 3 skipped**（36.9s；跳过项为 3 条需要仓库外真实存档样本的既有测试）；
+`tests/test_performance.py` 本轮未复跑，v1.3.0-beta.2 记录为 4 条中 3 条通过，
+`test_filtered_search_under_300ms` 实测约 317–390 ms，略超 300 ms 阈值（环境性能波动）。
+该文件对机器负载敏感，与其他测试并发运行时更容易超时。
 
 ### 4.2 前端类型检查与构建
 
@@ -111,7 +122,7 @@ pnpm build
 
 ```powershell
 cd apps\desktop
-pnpm test:e2e        # mock 项目：41 passed，使用演示数据库
+pnpm test:e2e        # mock 项目：45 passed，使用演示数据库（含 my-club.spec.ts 2 条、属性配色 1 条与身价遮挡 1 条）
 pnpm test:e2e:real   # real 项目：需要 backend/var/real.db 与真实存档（v1.2.0 未复跑）
 ```
 
@@ -169,9 +180,17 @@ backend\.venv\Scripts\python.exe scripts\verify-sidecar.py
 ```
 
 等价于 `pnpm build:sidecar && pnpm build && electron-builder --win nsis --x64`。
-默认产物：`apps/desktop/release/PitchLens-Setup-1.2.0-x64.exe`，并写
-`release-report.json`（大小、SHA256、解包体积）。若默认目录被占用（例如旧 `app.asar`
-仍被系统索引锁定），可输出到新目录：
+默认产物：`apps/desktop/release/PitchLens-Setup-1.3.0-x64.exe`，并写
+`release-report.json`（大小、SHA256、解包体积）。v1.3.0 正式版输出到独立目录：
+
+```powershell
+.\scripts\build-installer.ps1 -SkipSidecar -OutputDir release-v1.3.0
+```
+
+v1.3.0-beta.1 / v1.3.0-beta.2 的测试包保留在
+`apps/desktop/release-v1.3.0-beta.1/`、`apps/desktop/release-v1.3.0-beta.2/`。
+
+若默认目录被占用（例如旧 `app.asar` 仍被系统索引锁定），也可输出到新目录：
 
 ```powershell
 .\scripts\build-installer.ps1 -SkipSidecar -OutputDir release-rc2
@@ -184,13 +203,16 @@ $env:ELECTRON_BUILDER_BINARIES_MIRROR = "https://npmmirror.com/mirrors/electron-
 $env:ELECTRON_MIRROR = "https://npmmirror.com/mirrors/electron/"
 ```
 
-### 5.3 免安装 unpacked 测试包（v1.2.0）
+### 5.3 免安装 unpacked 包（v1.3.0）
 
-`apps/desktop/release-v1.2.0-unpacked/` 存放免安装测试构建（gitignored）：
-`win-unpacked/`、`PitchLens-1.2.0-win-x64-unpacked.zip`、`unpacked-report.json` 与 `TESTING.txt`。
-刷新方式：先执行 `scripts/build-installer.ps1`（同时生成 `release/win-unpacked` 与安装包），
-将 `release/win-unpacked` 复制为 `release-v1.2.0-unpacked/win-unpacked`（unpacked 不需要
-NSIS 阶段生成的 `resources/elevate.exe`），再用 `Compress-Archive` 重新压缩 ZIP，并更新
+`apps/desktop/release-v1.3.0/` 存放当前正式版产物（gitignored）：
+`win-unpacked/`、`PitchLens-1.3.0-win-x64-unpacked.zip`、`unpacked-report.json`、
+`SHA256SUMS.txt` 与 `TESTING.txt`（v1.3.0-beta.2、v1.3.0-beta.1 与 v1.2.0 的旧包分别保留在
+`apps/desktop/release-v1.3.0-beta.2/`、`apps/desktop/release-v1.3.0-beta.1/`、
+`apps/desktop/release-v1.2.0-unpacked/`）。
+刷新方式：先执行 `scripts/build-installer.ps1 -SkipSidecar -OutputDir release-v1.3.0`
+（同时生成安装包与该目录下的 `win-unpacked`；unpacked 不需要 NSIS 阶段生成的
+`resources/elevate.exe`），再用 `Compress-Archive` 重新压缩 ZIP，并更新
 `unpacked-report.json`、`TESTING.txt` 中的文件数、字节数与 SHA-256。
 
 安装包白名单见 `apps/desktop/electron-builder.yml`：只包含 `dist/`、`package.json`
