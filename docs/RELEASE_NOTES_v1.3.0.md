@@ -1,10 +1,11 @@
 # PitchLens v1.3.0 发布说明
 
-> **状态**：`READY`（本地正式版，2026-12-23 重新构建）：源码验证、Windows x64 打包与
-> unpacked 启动冒烟已完成；**未代码签名，未推送到 GitHub，未创建 GitHub Release**（2026-12-22
-> 首次上传的 Release、附件、远端 tag 与 main 推送已按维护者要求全部撤回）。维护者可按文末
-> 检查清单推送 `main` 与 tag `v1.3.0` 并上传构建产物。本文件记录构建时的真实产物数值、
-> 哈希与验证结果；发布状态于发布后更新。
+> **状态**：`PUBLISHED`（2026-12-23）：源码已推送到 GitHub `main`（tag `v1.3.0`，提交
+> `a13adf2`），并创建 GitHub Release：
+> <https://github.com/CharlesLan06/PitchLens-FM27-Scout/releases/tag/v1.3.0>
+> （资产：安装包、免安装 ZIP、SHA-256 校验文件）。本文件记录构建时的真实产物数值与验证
+> 结果；发布状态于发布后更新，构建均未签名。（2026-12-22 首次上传的旧构建已按维护者要求
+> 全部撤回，本文件与产物均为 2026-12-23 修正身价显示后的重新构建。）
 
 - **版本**：`1.3.0`（`apps/desktop/package.json`，构建期注入 Renderer、侧栏与安装包）
 - **发布类型**：正式版（整合 v1.3.0-beta.1 与 v1.3.0-beta.2，并新增身价按万/亿简写显示）
@@ -135,9 +136,9 @@ Start-Process -FilePath "apps\desktop\release-v1.3.0\PitchLens-Setup-1.3.0-x64.e
 
 ## 构建产物（2026-12-23）
 
-本地 Windows x64 构建，均**未代码签名**（无证书，SmartScreen 可能提示）；产物位于
-gitignored 目录 `apps/desktop/release-v1.3.0/`，不随源码提交，上传 GitHub 时需作为 Release
-附件单独上传。v1.2.0 与两个测试版的产物保留在各自旧目录中。
+本地 Windows x64 构建，均**未代码签名**（无证书，SmartScreen 可能提示）；产物原本位于
+gitignored 目录 `apps/desktop/release-v1.3.0/`，不随源码提交，已作为 v1.3.0 GitHub Release
+附件上传。v1.2.0 与两个测试版的产物保留在各自旧目录中。
 
 | 产物 | 本地路径 | 大小 | SHA-256 |
 | --- | --- | --- | --- |
@@ -197,6 +198,7 @@ v1.3.0 未改动解析器、字段质量或验证台账；字段证据状态与 
 - [x] 打包 sidecar `--check-bundle`、`verify-sidecar.py`、unpacked 启动与身价显示冒烟、ZIP
   完整性校验通过。
 - [ ] 确认 Windows 11 x64 安装/卸载/升级冒烟（本轮未执行）。
-- [ ] 维护者推送 `main` 与 tag `v1.3.0` 到 GitHub，创建 GitHub Release（标签 `v1.3.0`），
-  上传 `PitchLens-Setup-1.3.0-x64.exe`、`PitchLens-1.3.0-win-x64-unpacked.zip` 与
-  `SHA256SUMS.txt`。
+- [x] 2026-12-23 已由维护者确认并执行：推送 `main` 与 tag `v1.3.0` 到 GitHub，创建
+  GitHub Release <https://github.com/CharlesLan06/PitchLens-FM27-Scout/releases/tag/v1.3.0>，
+  并上传 `PitchLens-Setup-1.3.0-x64.exe`、`PitchLens-1.3.0-win-x64-unpacked.zip` 与
+  `PitchLens-1.3.0-SHA256SUMS.txt`（内容同本地 `SHA256SUMS.txt`）。
