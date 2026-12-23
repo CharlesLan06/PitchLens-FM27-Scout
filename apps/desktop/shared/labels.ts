@@ -298,6 +298,17 @@ export function formatNumber(value: number | null | undefined): string {
   return new Intl.NumberFormat('zh-CN').format(value);
 }
 
+const compactAmountFormatter = new Intl.NumberFormat('zh-CN', {
+  notation: 'compact',
+  maximumFractionDigits: 1,
+});
+
+/** 中文数量级简写：10000000 → 1000万，120000000 → 1.2亿；不足 1 万保持原整数。 */
+export function formatCompactAmount(value: number | null | undefined): string {
+  if (value === null || value === undefined || Number.isNaN(value)) return '—';
+  return compactAmountFormatter.format(value);
+}
+
 export function formatDecimal(value: number | null | undefined, digits = 1): string {
   if (value === null || value === undefined || Number.isNaN(value)) return '—';
   return value.toFixed(digits);

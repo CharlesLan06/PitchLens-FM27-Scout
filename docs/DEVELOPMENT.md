@@ -76,7 +76,7 @@ cd apps\desktop
 pnpm dev
 ```
 
-启动 v1.3.0 正式版（“我的俱乐部” + 球员详情属性配色 + 身价遮挡显示）：开发模式按上面的
+启动 v1.3.0 正式版（“我的俱乐部” + 球员详情属性配色 + 身价按万/亿简写）：开发模式按上面的
 `dev-start.ps1` 或 `pnpm dev` 启动即可；也可以直接运行免安装版
 `apps\desktop\release-v1.3.0\win-unpacked\PitchLens.exe`（或解压
 `PitchLens-1.3.0-win-x64-unpacked.zip` 后运行）。在「导入存档」导入 `.fm`
@@ -122,7 +122,7 @@ pnpm build
 
 ```powershell
 cd apps\desktop
-pnpm test:e2e        # mock 项目：45 passed，使用演示数据库（含 my-club.spec.ts 2 条、属性配色 1 条与身价遮挡 1 条）
+pnpm test:e2e        # mock 项目：46 passed，使用演示数据库（含 my-club.spec.ts 2 条、属性配色 1 条与身价万/亿 2 条）
 pnpm test:e2e:real   # real 项目：需要 backend/var/real.db 与真实存档（v1.2.0 未复跑）
 ```
 

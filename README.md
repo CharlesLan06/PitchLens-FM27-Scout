@@ -28,13 +28,15 @@ PitchLens 读取你的 Football Manager 2027 存档，在本机生成可检索�
 - **Electron 安全隔离**：`contextIsolation=true`、`nodeIntegration=false`、`sandbox=true`；
   Renderer 只能通过 preload IPC 白名单访问后端。
 
-## v1.3.0 更新（正式版 · 2026-12-22）
+## v1.3.0 更新（正式版 · 2026-12-23）
 
-- **球员详情身价显示为 `****万`**：球员详情「合同」卡片中的身价（`contract.value`）在字段
-  有值时统一显示为 `****万`，不再展示一长串存档原始整数，观感更清爽；`missing` /
-  `not_applicable` 仍按四态显示 `—` / `N/A`，不会用 `****万` 伪造数值；字段状态徽章、
-  来源标签与 tooltip 不变。该改动仅作用于球员详情展示层，周薪等其他合同字段、后端 RPC
-  载荷与导出列（`contract_transfer_value_raw`）仍保留存档原始存储整数，不做货币换算。
+- **球员详情身价按万/亿简写**：球员详情「合同」卡片中的身价（`contract.value`）在字段有值
+  时按中文数量级显示，例如 `10000000 → 1000万`、`120000000 → 1.2亿`、
+  `90250100 → 9025万`，最多保留 1 位小数，不足 1 万保持原整数（如 `9659`），不再展示
+  一长串原始数字；`missing` / `not_applicable` 仍按四态显示 `—` / `N/A`；字段状态徽章、
+  来源标签与 tooltip 不变。该简化仅作用于球员详情展示层，不改变底层数值：周薪等其他合同
+  字段、后端 RPC 载荷与导出列（`contract_transfer_value_raw`）仍保留存档原始存储整数，
+  不做货币换算，`万` / `亿` 只是数量级缩写而非游戏内货币单位。
 - **球员详情属性配色（游戏同款）**：52 项属性数值按 1–20 分档着色——`15–20` 绿色
   （优秀）、`10–14` 黄色（良好）、`5–9` 白色（一般）、`1–4` 灰色（较低），属性区
   标题下附配色图例；深色与浅色主题各一套令牌。`unconfirmed` 仍为状态黄、
@@ -127,8 +129,8 @@ PitchLens 读取你的 Football Manager 2027 存档，在本机生成可检索�
   位置/位置组以及多列排序；进入详情再返回后恢复筛选、分页、排序与隐藏列。年龄筛选无固定
   上下限，留空表示不限。
 - **球员详情**：52 项属性、CA/PA、位置、合同与四态状态；属性数值按游戏同款 1–20 分档着色
-  （15–20 绿 / 10–14 黄 / 5–9 白 / 1–4 灰，附图例）；身价有值时以 `****万` 遮挡显示；
-  新增合同终止日期、位置评分与原始存储单位字段的诚实展示。
+  （15–20 绿 / 10–14 黄 / 5–9 白 / 1–4 灰，附图例）；身价有值时按万/亿简写（如 `1000万`、
+  `1.2亿`）；新增合同终止日期、位置评分与原始存储单位字段的诚实展示。
 - **球员比较**：2–6 人并排比较，属性矩阵、雷达图、位置评分、角色评分与权重调整，可保存/
   加载/删除比较方案；属性差距矩阵已替代旧色块热力图。
 - **导出**：当前筛选结果导出 CSV / XLSX；新字段与字段质量状态随导出口径同步。
@@ -267,8 +269,8 @@ backend\.venv\Scripts\python.exe -m pytest backend\tests -q
   [docs/v1.2.0_build_verification.md](docs/v1.2.0_build_verification.md)。
 - CA/PA、`contract.end` 与 `transfer_value` 等字段的证据按字段、按 build 单独记录；详见
   [docs/v1.2.0_task2_fields.md](docs/v1.2.0_task2_fields.md)。`transfer_value` 以存档原始存储值
-  展示并标明单位，不做静默换算。v1.3.0 起球员详情页将身价有值显示为 `****万`，这是表现层
-  遮挡，后端载荷与导出列仍保留原始整数。
+  展示并标明单位，不做静默换算。v1.3.0 起球员详情页将身价有值按万/亿数量级简写显示
+  （如 `1000万`、`1.2亿`），仅是表现层格式化，后端载荷与导出列仍保留原始整数。
 - 2026-12-17 的 17 人对拍结果：合同开始日期、周薪（原始存储单位）、球员俱乐部名与 Player
   Unique ID 各 17/17 一致；年龄 15/17 逐值一致（S01、S09 各差 1），用户确认差异来自测试
   存档与游戏存档的时间差并接受。五项仅在 FM27 `27.1.1+2511875` 上按 PitchLens 人工对拍
@@ -307,16 +309,17 @@ backend\.venv\Scripts\python.exe -m pytest backend\tests -q
 
 ## 测试与质量
 
-- `pnpm typecheck`、`pnpm build` 通过（v1.3.0 正式版；2026-12-22）。
-- Playwright `mock` 项目 **45 passed**（3.4m；v1.3.0-beta.2 的 44 条全部通过 + v1.3.0
-  在 `profile.spec.ts` 新增 1 条“market value displays as ****万 while other contract
-  figures stay raw”：身价显示 `****万` 且 `unconfirmed` 状态保持、不包含原始数字；周薪
-  仍显示原始值；无合同球员仍显示“合同信息未发布”），覆盖主题切换与跟随、筛选状态恢复、
-  版本号、CA/PA 200、年龄无固定限制、四态/missing 诚实性、比较与位置评分/差距矩阵、
-  导入页 V2 质量下钻、导入记录删除、渲染器安全隔离、最终主题一致性、验证来源角标/tooltip、
-  继承 build 与签名变化提示、位置卡片与缺失字段列表隐藏缺失原始评分、我的俱乐部
-  （`my-club.spec.ts` 2 条）、属性值四档配色（“attribute values use the game colour
-  tiers”）与身价遮挡显示。
+- `pnpm typecheck`、`pnpm build` 通过（v1.3.0 正式版；2026-12-23 重新构建）。
+- Playwright `mock` 项目 **46 passed**（2.8m；44 条既有 + v1.3.0 在 `profile.spec.ts` 新增
+  2 条：“market value uses 万/亿 units while other contract figures stay raw”验证演示球员
+  900001 原始值 90,250,100 显示为 `9025万`、`unconfirmed` 状态保持、不包含原始数字，周薪
+  仍显示 `8001`，无合同球员仍显示“合同信息未发布”；“compact amount formatting switches
+  from plain to 万 and 亿”验证 `9659`、`1万`、`1000万`、`1亿`、`1.2亿`、`2.9亿` 的阈值），
+  覆盖主题切换与跟随、筛选状态恢复、版本号、CA/PA 200、年龄无固定限制、四态/missing
+  诚实性、比较与位置评分/差距矩阵、导入页 V2 质量下钻、导入记录删除、渲染器安全隔离、
+  最终主题一致性、验证来源角标/tooltip、继承 build 与签名变化提示、位置卡片与缺失字段
+  列表隐藏缺失原始评分、我的俱乐部（`my-club.spec.ts` 2 条）、属性值四档配色
+  （“attribute values use the game colour tiers”）与身价万/亿简写。
 - 后端 `pytest -q --ignore=tests/test_performance.py`（2026-12-22 复跑，后端自
   v1.3.0-beta.1 打包后未改动）：**185 passed, 3 skipped**（36.9s；含 `test_tactics.py`
   11 条：目录计数、职责全覆盖、阵型槽位、形态相关职责过滤、覆盖率感知评分、位置评分回退、
@@ -326,13 +329,13 @@ backend\.venv\Scripts\python.exe -m pytest backend\tests -q
   与渲染层改动无关）。
 - 属性配色视觉检查（2026-12-22，演示库）：亮/暗主题截图确认 15–20 绿、10–14 黄、5–9 白、
   1–4 灰，未确认值仍为状态黄且无 `data-tone`，配色图例与数值同屏可见。
-- v1.3.0 正式版打包验证（2026-12-22）：复用与 v1.3.0-beta.1 / beta.2 相同的 sidecar（后端
-  未变；`--check-bundle` 通过：frozen、5 个 Alembic 迁移、229 条国家映射、fmsave 0.17.0；
-  `verify-sidecar.py` 退出码 0）；unpacked 启动冒烟（侧栏版本号 `v1.3.0`、5 个导航、
-  演示库球员 900001 身价显示 `****万` 且不泄露原始数字、周薪保持 `8001`、属性配色图例可见、
-  零控制台/页面错误、退出后无新增残留 sidecar）通过；ZIP 完整性与关键文件哈希一致（169
-  条目，解压 162 文件 / 418,935,985 B，无 `elevate.exe`），`app.asar` 仅含 `dist/**` 与
-  `package.json`。产物大小与 SHA-256 见
+- v1.3.0 正式版打包验证（2026-12-23 重新构建）：复用与 v1.3.0-beta.1 / beta.2 相同的
+  sidecar（后端未变；`--check-bundle` 通过：frozen、5 个 Alembic 迁移、229 条国家映射、
+  fmsave 0.17.0；`verify-sidecar.py` 退出码 0）；unpacked 启动冒烟（侧栏版本号 `v1.3.0`、
+  5 个导航、演示库球员 900001 身价显示 `9025万` 且不泄露原始数字或星号、周薪保持 `8001`、
+  属性配色图例可见、零控制台/页面错误、退出后无新增残留 sidecar）通过；ZIP 完整性与关键
+  文件哈希一致（169 条目，解压 162 文件 / 418,936,156 B，无 `elevate.exe`），`app.asar`
+  仅含 `dist/**` 与 `package.json`。产物大小与 SHA-256 见
   [docs/RELEASE_NOTES_v1.3.0.md](docs/RELEASE_NOTES_v1.3.0.md)
   （测试版验证记录见 [docs/RELEASE_NOTES_v1.3.0-beta.2.md](docs/RELEASE_NOTES_v1.3.0-beta.2.md)
   与 [docs/RELEASE_NOTES_v1.3.0-beta.1.md](docs/RELEASE_NOTES_v1.3.0-beta.1.md)）。

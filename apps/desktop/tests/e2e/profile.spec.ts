@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { formatCompactAmount } from '../../shared/labels';
 import { launchApp, screenshot } from './helpers';
 
 /**
@@ -78,21 +79,23 @@ test.describe('[mock] Player profile badges', () => {
     }
   });
 
-  test('market value displays as ****万 while other contract figures stay raw', async () => {
+  test('market value uses 万/亿 units while other contract figures stay raw', async () => {
     const { page, close } = await launchApp();
     try {
       await page.getByTestId('nav-database').click();
       await page.getByTestId('player-row-900001').click();
 
+      // Demo Anchor's raw value is 90,250,100 -> 9025万.
       const valueRow = page.getByTestId('contract-row-value');
-      await expect(valueRow).toContainText('****万');
+      await expect(valueRow).toContainText('9025万');
       await expect(valueRow).toHaveAttribute('data-status', 'unconfirmed');
       await expect(valueRow).not.toContainText('90,250,100');
       await expect(valueRow).not.toContainText('90250100');
+      await expect(valueRow).not.toContainText('****');
 
       const wageRow = page.getByTestId('contract-row-wage');
       await expect(wageRow).toContainText('8001');
-      await expect(wageRow).not.toContainText('****万');
+      await expect(wageRow).not.toContainText('万');
 
       await page.getByTestId('profile-back').click();
       await page.getByTestId('player-row-900005').click();
@@ -101,6 +104,16 @@ test.describe('[mock] Player profile badges', () => {
     } finally {
       await close();
     }
+  });
+
+  test('compact amount formatting switches from plain to 万 and 亿', () => {
+    expect(formatCompactAmount(9_659)).toBe('9659');
+    expect(formatCompactAmount(10_000)).toBe('1万');
+    expect(formatCompactAmount(10_000_000)).toBe('1000万');
+    expect(formatCompactAmount(90_250_100)).toBe('9025万');
+    expect(formatCompactAmount(100_000_000)).toBe('1亿');
+    expect(formatCompactAmount(120_000_000)).toBe('1.2亿');
+    expect(formatCompactAmount(292_935_844)).toBe('2.9亿');
   });
 
   test('experimental import exposes unconfirmed CA/PA badges', async () => {

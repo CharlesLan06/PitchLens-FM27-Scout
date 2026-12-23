@@ -13,6 +13,7 @@ import {
   STATUS_META,
   VERIFICATION_SOURCE_SHORT,
   attributeLabel,
+  formatCompactAmount,
   formatNumber,
   positionGroupLabel,
   positionLabel,
@@ -52,15 +53,15 @@ function fieldText(field: FieldValueType | undefined): string {
   return formatValue(field.value);
 }
 
-const MASKED_MARKET_VALUE = '****万';
-
 function contractFieldText(key: string, field: FieldValueType): string {
   const hasValue =
     field.status !== 'missing' &&
     field.status !== 'not_applicable' &&
     field.value !== null &&
     field.value !== undefined;
-  if (key === 'value' && hasValue) return MASKED_MARKET_VALUE;
+  if (key === 'value' && hasValue && typeof field.value === 'number') {
+    return formatCompactAmount(field.value);
+  }
   return fieldText(field);
 }
 

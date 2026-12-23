@@ -3,10 +3,10 @@
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 与
 [语义化版本](https://semver.org/lang/zh-CN/)。版本历史与日期以仓库现有 git 记录和发布文档为准。
 
-## [1.3.0] - 2026-12-22
+## [1.3.0] - 2026-12-23
 
 > 正式版：整合 v1.3.0-beta.1（“我的俱乐部”战术室）与 v1.3.0-beta.2（球员详情属性配色），
-> 并新增球员详情身价遮挡显示。完整发布说明与产物哈希见
+> 并新增球员详情身价按万/亿数量级简写显示。完整发布说明与产物哈希见
 > [docs/RELEASE_NOTES_v1.3.0.md](docs/RELEASE_NOTES_v1.3.0.md)。
 
 ### Added（我的俱乐部战术室 · 自 v1.3.0-beta.1）
@@ -43,47 +43,56 @@
 - 测试：`apps/desktop/tests/e2e/profile.spec.ts` 新增 1 条用例
   “attribute values use the game colour tiers”。详见 [1.3.0-beta.2] 小节。
 
-### Changed（球员详情身价显示 · 2026-12-22）
+### Changed（球员详情身价显示 · 2026-12-23）
 
-- 球员详情「合同」卡片中的身价（`contract.value`）在字段有值时统一显示为 `****万`，
-  不再展示一长串存档原始整数；`missing` / `not_applicable` 仍按四态显示 `—` / `N/A`，
-  不会用 `****万` 伪造数值；字段状态徽章、来源标签与提示（tooltip）保持不变。
-- 仅改渲染层（`apps/desktop/src/pages/PlayerProfilePage.tsx`）：新增
+- 球员详情「合同」卡片中的身价（`contract.value`）在字段有值时按中文数量级简写显示：
+  `10000000 → 1000万`、`120000000 → 1.2亿`、`90250100 → 9025万`，最多保留 1 位小数
+  （四舍五入，如 125000000 → `1.3亿`），不足 1 万保持原整数（如 `9659`）；`missing` /
+  `not_applicable` 仍按四态显示 `—` / `N/A`；字段状态徽章、来源标签与提示（tooltip）
+  保持不变。
+- `apps/desktop/shared/labels.ts` 新增 `formatCompactAmount`（基于
+  `Intl.NumberFormat('zh-CN', { notation: 'compact', maximumFractionDigits: 1 })`）；
+  仅改渲染层与共享格式化函数（`PlayerProfilePage.tsx`、`shared/labels.ts`）：新增
   `contractFieldText` 与 `FieldRow` 可选 `displayText` 覆盖显示文本，并为合同各行添加
   `data-testid="contract-row-<字段>"`。周薪等其他合同字段、后端 RPC 载荷与导出列
-  （`contract_transfer_value_raw`）均未改动，仍保留存档原始存储值，不做货币换算。
-- 测试：`apps/desktop/tests/e2e/profile.spec.ts` 新增 1 条用例
-  “market value displays as ****万 while other contract figures stay raw”（身价显示
-  `****万`、`unconfirmed` 状态保持、不包含原始数字；周薪仍显示原始值；无合同球员仍显示
-  “合同信息未发布”）。
-- 版本：`apps/desktop/package.json` 升至 `1.3.0`。
+  （`contract_transfer_value_raw`）均未改动，仍保留存档原始存储值，不做货币换算；`万` /
+  `亿` 只是数量级缩写，不代表已换算为游戏内货币。
+- 测试：`apps/desktop/tests/e2e/profile.spec.ts` 新增 2 条用例：
+  “market value uses 万/亿 units while other contract figures stay raw”（演示球员 900001
+  原始值 90,250,100 显示为 `9025万`，`unconfirmed` 状态保持、不包含原始数字；周薪仍显示
+  `8001`；无合同球员仍显示“合同信息未发布”）与“compact amount formatting switches from
+  plain to 万 and 亿”（`9659`、`1万`、`1000万`、`1亿`、`1.2亿`、`2.9亿` 阈值）。
+- 版本：`apps/desktop/package.json` 保持 `1.3.0`（2026-12-23 重新构建）。
 
-### 打包与发布准备（2026-12-22）
+### 打包与发布准备（2026-12-23）
 
 - 复用与 v1.3.0-beta.1 / beta.2 相同的 PyInstaller onedir sidecar（后端源码未改动，exe 哈希
   `efb29547…` 一致）；`--check-bundle` 通过（frozen、5 个 Alembic 迁移、229 条国家映射、
   fmsave 0.17.0），schema head 仍为 `d6a2f7c18e4b`，无新迁移。
-- 生成 Windows x64 正式版产物（均未签名，位于 gitignored 的
-  `apps/desktop/release-v1.3.0/`）：
-  - NSIS 安装包 `PitchLens-Setup-1.3.0-x64.exe`：141,931,621 B（135.36 MiB），
-    SHA-256 `9be60e78f05592247e1cdcce04fd74d984d42f3b505a5160e568d55ab6ee565a`；
-  - 免安装包 `PitchLens-1.3.0-win-x64-unpacked.zip`：181,730,844 B（173.31 MiB），
-    SHA-256 `b19889c353676314c08bbc774dd449e6aae0f2422a4292fcce8005d7e3b32988`；
-  - `win-unpacked/` 162 文件 / 418,935,985 B（已移除 NSIS 阶段生成的
-    `resources/elevate.exe`）：`PitchLens.exe` `e7aed932…`（ProductVersion 1.3.0.0 /
-    FileVersion 1.3.0）、`app.asar` `5d707774…`（内嵌版本 1.3.0，仅含 `dist/**` 与
+- 重新生成 Windows x64 正式版产物（均未签名，位于 gitignored 的
+  `apps/desktop/release-v1.3.0/`，替换 2026-12-22 首次构建的旧产物）：
+  - NSIS 安装包 `PitchLens-Setup-1.3.0-x64.exe`：141,931,678 B（135.36 MiB），
+    SHA-256 `ef8c7c8b9cd1a731e6fbd4aafa33e8a42445655734cb4fda5e685c8944315c5a`；
+  - 免安装包 `PitchLens-1.3.0-win-x64-unpacked.zip`：181,731,166 B（173.31 MiB），
+    SHA-256 `e2ce588b603eaef193e5fbd403778927eb677b818cf0b1218d5f3a00daad04b4`；
+  - `win-unpacked/` 162 文件 / 418,936,156 B（已移除 NSIS 阶段生成的
+    `resources/elevate.exe`）：`PitchLens.exe` `a84bd398…`（ProductVersion 1.3.0.0 /
+    FileVersion 1.3.0）、`app.asar` `2e4acedc…`（内嵌版本 1.3.0，仅含 `dist/**` 与
     `package.json`）、sidecar exe `efb29547…`；
   - 同步写入 `TESTING.txt`、`unpacked-report.json`、`SHA256SUMS.txt`、`release-report.json`
     与一键启动脚本 `启动 PitchLens v1.3.0.bat`；v1.2.0 与两个测试版产物保留在原目录。
-- 验证（2026-12-22）：`pnpm typecheck`、`pnpm build` 通过；Playwright `--project=mock`
-  **45 passed**（3.4m；44 条既有 + 身价遮挡显示 1 条）；后端非性能用例
-  **185 passed, 3 skipped**（36.9s，`tests/test_performance.py` 本轮未复跑）；打包 sidecar
-  `verify-sidecar.py` 退出码 0；unpacked 启动与身价显示冒烟通过（版本号 `v1.3.0`、5 导航、
-  球员 900001 身价显示 `****万` 且状态仍为 `unconfirmed`、不泄露原始数字、周薪保持 `8001`、
-  属性配色图例可见、无控制台/页面错误、退出后无新增残留 sidecar）；ZIP 完整性（169 条目，
-  解压 162 文件哈希一致、无 `elevate.exe`）与 `app.asar` 内容检查通过。
+- 验证（2026-12-23）：`pnpm typecheck`、`pnpm build` 通过；Playwright `--project=mock`
+  **46 passed**（2.8m；44 条既有 + 身价万/亿显示与纯格式化阈值用例各 1 条）；后端非性能用例
+  **185 passed, 3 skipped**（2026-12-22 复跑，后端自 v1.3.0-beta.1 未改动，
+  `tests/test_performance.py` 未复跑）；打包 sidecar `verify-sidecar.py` 退出码 0；
+  unpacked 启动与身价显示冒烟通过（版本号 `v1.3.0`、5 导航、球员 900001 身价显示 `9025万`
+  且状态仍为 `unconfirmed`、不泄露原始数字、周薪保持 `8001`、属性配色图例可见、无控制台/
+  页面错误、退出后无新增残留 sidecar）；ZIP 完整性（169 条目，解压 162 文件哈希一致、无
+  `elevate.exe`）与 `app.asar` 内容检查通过（renderer 含 `notation:"compact"` 与
+  `maximumFractionDigits:1`，不含 `****万`）。
 - 未执行：代码签名、安装/卸载/升级流程冒烟、完整真实存档 packaged E2E、`git push` 与
-  GitHub Release。本地已提交并打 tag `v1.3.0`，产物与上传说明见
+  GitHub Release。此前 2026-12-22 首次上传的 Release、附件、远端 tag 与 main 推送已按维护者
+  要求全部撤回；当前仅本地提交并打 tag `v1.3.0`，产物与上传说明见
   [docs/RELEASE_NOTES_v1.3.0.md](docs/RELEASE_NOTES_v1.3.0.md)。
 
 ## [1.3.0-beta.2] - 2026-12-22
