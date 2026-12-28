@@ -77,3 +77,27 @@ def test_unknown_build_warning_is_retained(real_save):
         # Opening is metadata-only; the warning is emitted by the reader itself.
         assert adapter.version.known_build is False
         assert adapter.version.is_experimental is True
+
+
+def test_adapter_preserves_transfer_value_state_and_coded_contract_values(synthetic_save):
+    with FmSaveAdapter.open(synthetic_save) as adapter:
+        list(adapter.iter_nations())
+        list(adapter.iter_clubs())
+        players = {row["player_uid"]: row for row in adapter.iter_players()}
+
+    real = players[900001]["contract"]
+    assert real["value"] == 4_500_000
+    assert real["value_state"] == "ok"
+
+    placeholder = players[900003]["contract"]
+    assert placeholder["value"] is None
+    assert placeholder["value_state"] == "placeholder"
+    assert placeholder["squad_status"] == {"label": "impact_sub", "raw": 5}
+    assert placeholder["kind"] == {"label": "unknown", "raw": 2}
+
+    zero = players[900004]["contract"]
+    assert zero["value"] is None
+    assert zero["value_state"] == "zero"
+
+    unset = players[900002]["contract"]
+    assert unset["value_state"] == "unset"

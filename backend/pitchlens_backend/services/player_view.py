@@ -26,6 +26,16 @@ _UNCONFIRMED = FieldStatus.UNCONFIRMED
 _MISSING = FieldStatus.MISSING
 _NOT_APPLICABLE = FieldStatus.NOT_APPLICABLE
 
+#: Explanations for the transfer-value sentinel states fmsave reports.
+VALUE_STATE_NOTES: dict[str, str] = {
+    "placeholder": (
+        "Save stores the 300,000,000 sentinel instead of a number: the player "
+        "is not for sale (Not for Sale)."
+    ),
+    "zero": "Save stores 0 for this player's transfer value.",
+    "unset": "Save has not valued this player yet (unset sentinel).",
+}
+
 
 def nation_view(
     nation_id: int | None,
@@ -246,6 +256,7 @@ def build_detail(
 
     contract_fields: dict[str, dict[str, Any]] | None = None
     if contract_json:
+        value_state = contract_json.get("value_state")
         contract_fields = {}
         for key, quality_key in (
             ("wage", "contract.wage"),
@@ -256,12 +267,23 @@ def build_detail(
             ("kind", "contract.kind"),
             ("on_loan", "contract.on_loan"),
         ):
-            contract_fields[key] = _field_value(
+            entry = _field_value(
                 quality_key, contract_json.get(key), quality, default=_UNCONFIRMED
             )
-            apply_provenance(
-                contract_fields[key], f"player.{quality_key}", provenance
-            )
+            if key == "value" and isinstance(value_state, str):
+                entry["value_state"] = value_state
+                if entry["value"] is None and value_state in VALUE_STATE_NOTES:
+                    # A sentinel state (not for sale / zero / not yet valued) is
+                    # published data, not a missing value or a real number.
+                    raw_status = quality.get(
+                        quality_key, (_UNCONFIRMED.value, None)
+                    )[0]
+                    if raw_status == _MISSING.value:
+                        raw_status = _UNCONFIRMED.value
+                    entry["status"] = raw_status
+                    entry["note"] = VALUE_STATE_NOTES[value_state]
+            apply_provenance(entry, f"player.{quality_key}", provenance)
+            contract_fields[key] = entry
 
     contract_status = _NOT_APPLICABLE
     if contract_fields:

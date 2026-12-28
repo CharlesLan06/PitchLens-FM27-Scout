@@ -127,6 +127,19 @@ def attributes_for(base: int, *, missing: str | None = None) -> dict[str, int | 
 def contract_for(uid: int, *, missing: bool = False) -> dict[str, Any] | None:
     if missing:
         return None
+    if uid == 900002:
+        # Mirrors a real-save contract: coded values are objects and the
+        # 300,000,000 sentinel means the player is not for sale.
+        return {
+            "wage": 8_000 + uid % 1000,
+            "value": None,
+            "value_state": "placeholder",
+            "start": "2025-07-01",
+            "end": "2028-06-30",
+            "squad_status": {"label": "star_player", "raw": 1},
+            "kind": {"label": "full_time", "raw": 1},
+            "on_loan": False,
+        }
     return {
         "wage": 8_000 + uid % 1000,
         "value": 250_000 + uid * 100,

@@ -1,5 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { formatCompactAmount } from '../../shared/labels';
+import {
+  CONTRACT_KIND_LABELS,
+  SQUAD_STATUS_LABELS,
+  contractValueText,
+  formatCodedValue,
+  formatCompactAmount,
+} from '../../shared/labels';
 import { launchApp, screenshot } from './helpers';
 
 /**
@@ -114,6 +120,53 @@ test.describe('[mock] Player profile badges', () => {
     expect(formatCompactAmount(100_000_000)).toBe('1亿');
     expect(formatCompactAmount(120_000_000)).toBe('1.2亿');
     expect(formatCompactAmount(292_935_844)).toBe('2.9亿');
+  });
+
+  test('coded contract values decode to readable labels', () => {
+    expect(formatCodedValue({ label: 'star_player', raw: 1 }, SQUAD_STATUS_LABELS)).toBe('明星球员');
+    expect(formatCodedValue({ label: 'youngster', raw: 13 }, SQUAD_STATUS_LABELS)).toBe('年轻球员');
+    expect(formatCodedValue({ label: 'full_time', raw: 1 }, CONTRACT_KIND_LABELS)).toBe('全职合同');
+    expect(formatCodedValue({ label: 'youth', raw: 3 }, CONTRACT_KIND_LABELS)).toBe('青年合同');
+    // Unknown coded labels keep their raw code instead of rendering an object.
+    expect(formatCodedValue({ label: 'unknown', raw: 2 }, CONTRACT_KIND_LABELS)).toBe('未知（代码 2）');
+    expect(formatCodedValue({ label: 'unknown', raw: 0 }, SQUAD_STATUS_LABELS)).toBe('未知（代码 0）');
+    // Legacy demo strings pass through and null stays a placeholder.
+    expect(formatCodedValue('First Team', SQUAD_STATUS_LABELS)).toBe('First Team');
+    expect(formatCodedValue(null, SQUAD_STATUS_LABELS)).toBe('—');
+  });
+
+  test('sentinel transfer-value states have explicit display text', () => {
+    expect(contractValueText({ value: null, value_state: 'placeholder' })).toBe('非卖品');
+    expect(contractValueText({ value: null, value_state: 'unset' })).toBe('未评估');
+    expect(contractValueText({ value: null, value_state: 'zero' })).toBe('0');
+    expect(contractValueText({ value: 292_935_844, value_state: 'ok' })).toBe('2.9亿');
+    expect(contractValueText({ value: null, value_state: null })).toBeNull();
+  });
+
+  test('contract rows show squad status, contract type and not-for-sale value', async () => {
+    const { page, close } = await launchApp();
+    try {
+      await page.getByTestId('nav-database').click();
+      await page.getByTestId('player-row-900002').click();
+      await expect(page.getByTestId('profile-name')).toHaveText('Demo Striker');
+
+      const statusRow = page.getByTestId('contract-row-squad_status');
+      await expect(statusRow).toContainText('明星球员');
+      await expect(statusRow).not.toContainText('[object Object]');
+
+      const kindRow = page.getByTestId('contract-row-kind');
+      await expect(kindRow).toContainText('全职合同');
+      await expect(kindRow).not.toContainText('[object Object]');
+
+      const valueRow = page.getByTestId('contract-row-value');
+      await expect(valueRow).toContainText('非卖品');
+      await expect(valueRow).toHaveAttribute('data-status', 'unconfirmed');
+      await expect(valueRow).not.toContainText('[object Object]');
+      await expect(valueRow).not.toContainText('3亿');
+      await expect(page.getByTestId('profile-missing-fields')).not.toContainText('身价');
+    } finally {
+      await close();
+    }
   });
 
   test('experimental import exposes unconfirmed CA/PA badges', async () => {

@@ -1,6 +1,7 @@
 /** Wire types shared by the Electron main process, preload, and renderer. */
 
 export type FieldStatus = 'verified' | 'unconfirmed' | 'missing' | 'not_applicable';
+export type ContractValueState = 'ok' | 'unset' | 'placeholder' | 'zero';
 export type ImportStatus = 'running' | 'ready' | 'failed';
 export type PositionGroup = 'goalkeeper' | 'defender' | 'midfielder' | 'attacker' | 'unknown';
 
@@ -61,6 +62,8 @@ export interface FieldValue<T = unknown> extends FieldProvenance {
   value: T | null;
   status: FieldStatus;
   note: string | null;
+  /** Sentinel state for contract.value: placeholder = not for sale, etc. */
+  value_state?: ContractValueState | null;
 }
 
 export interface NationView {

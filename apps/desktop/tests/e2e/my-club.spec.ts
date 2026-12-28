@@ -176,6 +176,193 @@ test.describe('[mock] My Club tactics board', () => {
     }
   });
 
+  test('multiple tactic slots keep independent formation, lineup, roles and phase', async () => {
+    const { page, close } = await launchApp();
+    try {
+      await openExperimentalMyClub(page);
+      await page.getByTestId('club-search-input').fill('Northbridge');
+      await page.getByTestId('club-search-input').press('Enter');
+      await expect(page.getByTestId('club-name')).toHaveText('Northbridge United');
+
+      // A fresh club starts with one slot; the last slot cannot be deleted.
+      const slotCards = page.locator('[data-testid^="tactic-slot-tactic-"]');
+      const nameInput = page.getByTestId('tactic-slot-name-input');
+      await expect(page.getByTestId('tactic-slot-count')).toHaveText('1 / 5');
+      await expect(slotCards).toHaveCount(1);
+      await expect(page.getByTestId('tactic-slot-tactic-1')).toHaveAttribute('data-active', 'true');
+      await expect(page.getByTestId('tactic-slot-delete')).toBeDisabled();
+      await expect(nameInput).toHaveValue('阵型 1');
+
+      // Slot 1: rename, switch to 4-3-3, change the GK in-possession role, show OOP.
+      await nameInput.fill('控球 4-3-3');
+      await nameInput.press('Enter');
+      await expect(nameInput).toHaveValue('控球 4-3-3');
+      await page.getByTestId('formation-select').selectOption('classic_4_3_3');
+      await expect(page.getByTestId('tactic-slot-tactic-1')).toHaveAttribute(
+        'data-formation',
+        'classic_4_3_3',
+      );
+      await expect(page.getByTestId('tactic-slot-tactic-1')).toContainText('控球 4-3-3');
+      await page.getByTestId('pitch-slot-GK').click();
+      const ipSelect = page.getByTestId('role-select-ip');
+      const ipValues = await ipSelect
+        .locator('option')
+        .evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value));
+      expect(ipValues.length).toBeGreaterThan(1);
+      await ipSelect.selectOption(ipValues[1]!);
+      const slot1Filled = await currentFilled(page);
+
+      // Slot 2 starts fresh on the default formation with an auto-picked XI.
+      await page.getByTestId('tactic-slot-add').click();
+      await expect(page.getByTestId('tactic-slot-count')).toHaveText('2 / 5');
+      await expect(slotCards).toHaveCount(2);
+      await expect(page.getByTestId('tactic-slot-tactic-2')).toHaveAttribute('data-active', 'true');
+      await expect(page.getByTestId('tactic-slot-tactic-2')).toContainText('阵型 2');
+      await expect(page.getByTestId('tactic-slot-tactic-1')).toHaveAttribute('data-active', 'false');
+      await expect(page.getByTestId('tactic-slot-tactic-1')).toHaveAttribute(
+        'data-formation',
+        'classic_4_3_3',
+      );
+      await expect(page.getByTestId('tactic-slot-tactic-2')).toHaveAttribute(
+        'data-formation',
+        'fm26_4_2_3_1_dm_wide',
+      );
+      await expect(page.getByTestId('formation-select')).toHaveValue('fm26_4_2_3_1_dm_wide');
+      await expect(page.getByTestId('phase-ip')).toHaveAttribute('data-active', 'true');
+      await expect(nameInput).toHaveValue('阵型 2');
+      await expect(page.getByTestId('lineup-summary')).toHaveAttribute('data-filled', '8');
+
+      // Slot 2: switch to 3-5-2, show OOP and bench the goalkeeper.
+      await page.getByTestId('formation-select').selectOption('classic_3_5_2');
+      const slot2Carried = Number(await currentFilled(page));
+      expect(slot2Carried).toBeGreaterThan(1);
+      await page.getByTestId('phase-oop').click();
+      await page.getByTestId('pitch-slot-GK').click();
+      await page.getByTestId('inspector-remove-player').click();
+      const slot2Filled = String(slot2Carried - 1);
+      await expect(page.getByTestId('lineup-summary')).toHaveAttribute('data-filled', slot2Filled);
+
+      // Returning to slot 1 restores its own formation, phase, lineup and role.
+      await page.getByTestId('tactic-slot-tactic-1').click();
+      await expect(page.getByTestId('tactic-slot-tactic-1')).toHaveAttribute('data-active', 'true');
+      await expect(page.getByTestId('formation-select')).toHaveValue('classic_4_3_3');
+      await expect(page.getByTestId('phase-ip')).toHaveAttribute('data-active', 'true');
+      await expect(page.getByTestId('lineup-summary')).toHaveAttribute('data-filled', slot1Filled);
+      await expect(nameInput).toHaveValue('控球 4-3-3');
+      await page.getByTestId('pitch-slot-GK').click();
+      await expect(page.getByTestId('role-select-ip')).toHaveValue(ipValues[1]!);
+
+      // Switching back to slot 2 restores its separate state.
+      await page.getByTestId('tactic-slot-tactic-2').click();
+      await expect(page.getByTestId('formation-select')).toHaveValue('classic_3_5_2');
+      await expect(page.getByTestId('phase-oop')).toHaveAttribute('data-active', 'true');
+      await expect(page.getByTestId('lineup-summary')).toHaveAttribute('data-filled', slot2Filled);
+
+      // Duplicating copies the active slot but edits stay independent.
+      await page.getByTestId('tactic-slot-duplicate').click();
+      await expect(page.getByTestId('tactic-slot-count')).toHaveText('3 / 5');
+      await expect(page.getByTestId('tactic-slot-tactic-3')).toHaveAttribute('data-active', 'true');
+      await expect(page.getByTestId('tactic-slot-tactic-3')).toContainText('阵型 2 副本');
+      await expect(nameInput).toHaveValue('阵型 2 副本');
+      await expect(page.getByTestId('formation-select')).toHaveValue('classic_3_5_2');
+      await expect(page.getByTestId('lineup-summary')).toHaveAttribute('data-filled', slot2Filled);
+      await page.getByTestId('formation-select').selectOption('classic_4_3_3');
+      await page.getByTestId('lineup-auto-button').click();
+      await expect(page.getByTestId('lineup-summary')).toHaveAttribute('data-filled', '8');
+      await expect(page.getByTestId('tactic-slot-tactic-2')).toHaveAttribute(
+        'data-formation',
+        'classic_3_5_2',
+      );
+      await expect(page.getByTestId('tactic-slot-tactic-2')).toHaveAttribute(
+        'data-filled',
+        slot2Filled,
+      );
+      await page.getByTestId('tactic-slot-tactic-2').click();
+      await expect(page.getByTestId('formation-select')).toHaveValue('classic_3_5_2');
+      await expect(page.getByTestId('lineup-summary')).toHaveAttribute('data-filled', slot2Filled);
+
+      // The fifth slot is the cap; add and duplicate lock once full.
+      await page.getByTestId('tactic-slot-add').click();
+      await page.getByTestId('tactic-slot-add').click();
+      await expect(page.getByTestId('tactic-slot-count')).toHaveText('5 / 5');
+      await expect(slotCards).toHaveCount(5);
+      await expect(page.getByTestId('tactic-slot-add')).toBeDisabled();
+      await expect(page.getByTestId('tactic-slot-duplicate')).toBeDisabled();
+
+      // Deleting the active slot falls back to its neighbour and frees the cap.
+      await expect(page.getByTestId('tactic-slot-tactic-5')).toHaveAttribute('data-active', 'true');
+      await page.getByTestId('tactic-slot-delete').click();
+      await expect(page.getByTestId('tactic-slot-count')).toHaveText('4 / 5');
+      await expect(slotCards).toHaveCount(4);
+      await expect(page.getByTestId('tactic-slot-tactic-4')).toHaveAttribute('data-active', 'true');
+      await expect(page.getByTestId('tactic-slot-add')).toBeEnabled();
+      await expect(page.getByTestId('tactic-slot-duplicate')).toBeEnabled();
+
+      // Clearing the name restores a usable default on blur.
+      await nameInput.fill('   ');
+      await nameInput.blur();
+      await expect(nameInput).not.toHaveValue('');
+
+      // Renderer reload restores every slot and the active selection.
+      await page.reload();
+      await expect(page.getByTestId('app-shell')).toBeVisible();
+      await page.getByTestId('nav-club').click();
+      await expect(page.getByTestId('my-club-page')).toBeVisible();
+      await page.getByTestId('active-import-select').selectOption(EXPERIMENTAL);
+      await expect(page.getByTestId('club-name')).toHaveText('Northbridge United');
+      await expect(page.getByTestId('tactic-slot-count')).toHaveText('4 / 5');
+      await expect(slotCards).toHaveCount(4);
+      await expect(page.getByTestId('tactic-slot-tactic-1')).toContainText('控球 4-3-3');
+      await expect(page.getByTestId('tactic-slot-tactic-1')).toHaveAttribute(
+        'data-formation',
+        'classic_4_3_3',
+      );
+      await expect(page.getByTestId('tactic-slot-tactic-2')).toHaveAttribute(
+        'data-formation',
+        'classic_3_5_2',
+      );
+      await expect(page.getByTestId('tactic-slot-tactic-2')).toHaveAttribute('data-filled', slot2Filled);
+      await expect(page.getByTestId('tactic-slot-tactic-3')).toContainText('阵型 2 副本');
+      await expect(page.getByTestId('tactic-slot-tactic-4')).toHaveAttribute('data-active', 'true');
+      await expect(page.getByTestId('formation-select')).toHaveValue('fm26_4_2_3_1_dm_wide');
+    } finally {
+      await close();
+    }
+  });
+
+  test('legacy single-slot state restores as the first tactic slot', async () => {
+    const { page, close } = await launchApp();
+    try {
+      await openExperimentalMyClub(page);
+      await page.evaluate((key) => {
+        window.localStorage.setItem(
+          key,
+          JSON.stringify({
+            clubUid: 9001,
+            clubName: 'Northbridge United',
+            formationId: 'classic_4_3_3',
+            lineup: {},
+            phase: 'out_of_possession',
+          }),
+        );
+      }, `pitchlens.myclub.v1:${EXPERIMENTAL}`);
+
+      await page.reload();
+      await expect(page.getByTestId('app-shell')).toBeVisible();
+      await page.getByTestId('nav-club').click();
+      await expect(page.getByTestId('my-club-page')).toBeVisible();
+      await page.getByTestId('active-import-select').selectOption(EXPERIMENTAL);
+      await expect(page.getByTestId('club-name')).toHaveText('Northbridge United');
+      await expect(page.getByTestId('tactic-slot-count')).toHaveText('1 / 5');
+      await expect(page.getByTestId('tactic-slot-tactic-1')).toContainText('阵型 1');
+      await expect(page.getByTestId('formation-select')).toHaveValue('classic_4_3_3');
+      await expect(page.getByTestId('phase-oop')).toHaveAttribute('data-active', 'true');
+      await expect(page.getByTestId('lineup-summary')).toHaveAttribute('data-filled', '0');
+    } finally {
+      await close();
+    }
+  });
+
   test('ambiguous search lists matches and the header can switch clubs', async () => {
     const { page, close } = await launchApp();
     try {

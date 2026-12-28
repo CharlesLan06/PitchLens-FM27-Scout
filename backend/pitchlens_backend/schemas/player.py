@@ -10,7 +10,7 @@ Nullability convention: ``T | None`` is nullable, everything else is non-null.
 from __future__ import annotations
 
 from datetime import date
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -361,6 +361,14 @@ class ContractSchema(BaseModel):
         default=None,
         ge=0,
         description="Transfer value in save-stored units (unconverted), or null.",
+    )
+    value_state: Literal["ok", "unset", "placeholder", "zero"] | None = Field(
+        default=None,
+        description=(
+            "How fmsave read the transfer value: ok (a real value), placeholder "
+            "(the 300,000,000 sentinel meaning not for sale), zero (stored 0), or "
+            "unset (not valued yet). Null for legacy rows without the state."
+        ),
     )
     start: date | None = Field(default=None, description="Contract start date, or null.")
     expiry: date | None = Field(

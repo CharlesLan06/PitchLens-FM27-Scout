@@ -219,20 +219,25 @@ test.describe('[mock] verification provenance labels and quality overview', () =
       await expect(changed).toContainText('字段签名变化，需重新对拍');
       await expect(changed).toContainText('player.contract.wage');
 
-      // Open verified field details and page until player rows with sources show.
+      // Open verified field details and page until the user_override row shows.
       await page.getByTestId('quality-verified').click();
       const details = page.getByTestId('quality-field-details');
       await expect(details).toBeVisible();
-      const next = page.getByTestId('quality-details-next');
-      for (let pageIndex = 0; pageIndex < 12; pageIndex += 1) {
-        if ((await details.locator('[data-testid="quality-field-source"]').count()) > 0) break;
-        if (await next.isDisabled()) break;
-        await next.click();
-        await expect(page.getByTestId('quality-details-loading')).toHaveCount(0);
-      }
       const overrideSource = details.locator(
         '[data-testid="quality-field-source"][data-source="user_override"]',
       );
+      // Wait for page 1 to finish loading before checking or advancing; the
+      // pagination footer is only rendered once the page data has arrived.
+      await expect(page.getByTestId('quality-details-page')).toContainText('第 1 /');
+      const next = page.getByTestId('quality-details-next');
+      for (let pageIndex = 0; pageIndex < 12; pageIndex += 1) {
+        if ((await overrideSource.count()) > 0) break;
+        if (await next.isDisabled()) break;
+        await next.click();
+        await expect(page.getByTestId('quality-details-page')).toContainText(
+          `第 ${pageIndex + 2} /`,
+        );
+      }
       await expect(overrideSource.first()).toBeVisible();
       await expect(overrideSource.first()).toContainText('用户指定验证，未人工对拍');
       await expect(overrideSource.first()).toHaveAttribute(

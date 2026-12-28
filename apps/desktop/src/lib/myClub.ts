@@ -32,12 +32,26 @@ export interface LineupSummary {
   oop: number | null;
 }
 
-export interface PersistedMyClubState {
-  clubUid: number;
-  clubName: string;
+export const MAX_TACTIC_SLOTS = 5;
+export const MAX_TACTIC_SLOT_NAME_LENGTH = 24;
+
+export interface TacticSlot {
+  id: string;
+  name: string;
   formationId: string;
   lineup: Lineup;
   phase: TacticsPhase;
+}
+
+export interface PersistedMyClubState {
+  clubUid: number;
+  clubName: string;
+  /** Active slot mirrored for backwards compatibility with the v1 shape. */
+  formationId: string;
+  lineup: Lineup;
+  phase: TacticsPhase;
+  slots: TacticSlot[];
+  activeSlotId: string;
 }
 
 /** Composite weights: position familiarity dominates, roles refine the pick. */
@@ -399,13 +413,135 @@ export function initialFormation(catalog: TacticsCatalog): TacticsFormation {
   );
 }
 
+export function cloneLineup(lineup: Lineup): Lineup {
+  const copy: Lineup = {};
+  for (const [slotId, plan] of Object.entries(lineup)) {
+    copy[slotId] = { ...plan };
+  }
+  return copy;
+}
+
+export function nextTacticSlotId(slots: readonly TacticSlot[]): string {
+  const ids = new Set(slots.map((slot) => slot.id));
+  let max = 0;
+  for (const slot of slots) {
+    const match = /^tactic-(\d+)$/.exec(slot.id);
+    if (match) max = Math.max(max, Number(match[1]));
+  }
+  let next = max + 1;
+  while (ids.has(`tactic-${next}`)) next += 1;
+  return `tactic-${next}`;
+}
+
+export function nextTacticSlotName(slots: readonly TacticSlot[]): string {
+  const names = new Set(slots.map((slot) => slot.name.trim()));
+  let max = 0;
+  for (const name of names) {
+    const match = /^阵型\s*(\d+)$/.exec(name);
+    if (match) max = Math.max(max, Number(match[1]));
+  }
+  for (const slot of slots) {
+    const match = /^tactic-(\d+)$/.exec(slot.id);
+    if (match) max = Math.max(max, Number(match[1]));
+  }
+  let next = max + 1;
+  while (names.has(`阵型 ${next}`)) next += 1;
+  return `阵型 ${next}`;
+}
+
+export function duplicateTacticSlotName(name: string, slots: readonly TacticSlot[]): string {
+  const names = new Set(slots.map((slot) => slot.name.trim()));
+  const base = name.trim() || '阵型';
+  const first = `${base} 副本`;
+  if (!names.has(first) && first.length <= MAX_TACTIC_SLOT_NAME_LENGTH) return first;
+  let suffix = 2;
+  let candidate = first;
+  while (names.has(candidate) || candidate.length > MAX_TACTIC_SLOT_NAME_LENGTH) {
+    const tail = ` 副本 ${suffix}`;
+    candidate = `${base.slice(0, MAX_TACTIC_SLOT_NAME_LENGTH - tail.length)}${tail}`;
+    suffix += 1;
+  }
+  return candidate;
+}
+
+export function createTacticSlot(
+  id: string,
+  name: string,
+  formation: TacticsFormation,
+  squad: SquadPlayer[],
+  phase: TacticsPhase = 'in_possession',
+): TacticSlot {
+  return {
+    id,
+    name: name.trim().slice(0, MAX_TACTIC_SLOT_NAME_LENGTH) || '阵型',
+    formationId: formation.id,
+    lineup: autoPickLineup(formation, squad, defaultLineup(formation)),
+    phase,
+  };
+}
+
+/** Validate persisted slots against the current catalogue and squad. */
+export function restoreTacticSlots(
+  rawSlots: readonly TacticSlot[],
+  catalog: TacticsCatalog,
+  squad: SquadPlayer[],
+): TacticSlot[] {
+  const uids = new Set(squad.map((player) => player.player_uid));
+  const seenIds = new Set<string>();
+  const restored: TacticSlot[] = [];
+  for (const raw of rawSlots) {
+    if (restored.length >= MAX_TACTIC_SLOTS) break;
+    if (!raw || typeof raw !== 'object' || typeof raw.formationId !== 'string') continue;
+    let id =
+      typeof raw.id === 'string' && raw.id.trim()
+        ? raw.id.trim()
+        : `tactic-${restored.length + 1}`;
+    if (seenIds.has(id)) {
+      let suffix = 2;
+      while (seenIds.has(`${id}-${suffix}`)) suffix += 1;
+      id = `${id}-${suffix}`;
+    }
+    seenIds.add(id);
+    const formation = formationById(catalog, raw.formationId) ?? initialFormation(catalog);
+    const lineup =
+      restoreLineup(formation, raw.lineup, uids) ??
+      autoPickLineup(formation, squad, defaultLineup(formation));
+    const trimmed =
+      typeof raw.name === 'string'
+        ? raw.name.trim().slice(0, MAX_TACTIC_SLOT_NAME_LENGTH)
+        : '';
+    restored.push({
+      id,
+      name: trimmed || `阵型 ${restored.length + 1}`,
+      formationId: formation.id,
+      lineup,
+      phase: raw.phase === 'out_of_possession' ? 'out_of_possession' : 'in_possession',
+    });
+  }
+  if (restored.length === 0) {
+    const fallback = initialFormation(catalog);
+    restored.push(createTacticSlot('tactic-1', '阵型 1', fallback, squad));
+  }
+  return restored;
+}
+
 const STORAGE_PREFIX = 'pitchlens.myclub.v1:';
+
+function persistedPhase(value: unknown): TacticsPhase {
+  return value === 'out_of_possession' ? 'out_of_possession' : 'in_possession';
+}
+
+function persistedLineup(value: unknown): Lineup {
+  return value && typeof value === 'object' && !Array.isArray(value)
+    ? (value as Lineup)
+    : {};
+}
 
 export function loadPersistedState(importId: string): PersistedMyClubState | null {
   try {
     const raw = window.localStorage.getItem(`${STORAGE_PREFIX}${importId}`);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<PersistedMyClubState>;
+    const parsed = JSON.parse(raw) as Partial<PersistedMyClubState> & { slots?: unknown };
     if (
       typeof parsed.clubUid !== 'number' ||
       typeof parsed.clubName !== 'string' ||
@@ -413,12 +549,48 @@ export function loadPersistedState(importId: string): PersistedMyClubState | nul
     ) {
       return null;
     }
+    const slots: TacticSlot[] = [];
+    if (Array.isArray(parsed.slots)) {
+      for (const item of parsed.slots) {
+        if (slots.length >= MAX_TACTIC_SLOTS) break;
+        if (!item || typeof item !== 'object') continue;
+        const record = item as Partial<Record<keyof TacticSlot, unknown>>;
+        if (typeof record.formationId !== 'string' || !record.formationId) continue;
+        slots.push({
+          id:
+            typeof record.id === 'string' && record.id.trim()
+              ? record.id.trim()
+              : `tactic-${slots.length + 1}`,
+          name: typeof record.name === 'string' ? record.name : '',
+          formationId: record.formationId,
+          lineup: persistedLineup(record.lineup),
+          phase: persistedPhase(record.phase),
+        });
+      }
+    }
+    if (slots.length === 0) {
+      slots.push({
+        id: 'tactic-1',
+        name: '阵型 1',
+        formationId: parsed.formationId,
+        lineup: persistedLineup(parsed.lineup),
+        phase: persistedPhase(parsed.phase),
+      });
+    }
+    const activeSlotId =
+      typeof parsed.activeSlotId === 'string' &&
+      slots.some((slot) => slot.id === parsed.activeSlotId)
+        ? parsed.activeSlotId
+        : slots[0]!.id;
+    const active = slots.find((slot) => slot.id === activeSlotId) ?? slots[0]!;
     return {
       clubUid: parsed.clubUid,
       clubName: parsed.clubName,
-      formationId: parsed.formationId,
-      lineup: (parsed.lineup ?? {}) as Lineup,
-      phase: parsed.phase === 'out_of_possession' ? 'out_of_possession' : 'in_possession',
+      formationId: active.formationId,
+      lineup: active.lineup,
+      phase: active.phase,
+      slots,
+      activeSlotId: active.id,
     };
   } catch {
     return null;

@@ -8,11 +8,15 @@ import type {
 import {
   ABILITY_LABELS,
   ATTRIBUTE_GROUPS,
+  CONTRACT_KIND_LABELS,
   CONTRACT_LABELS,
   POSITION_FIELD_LABELS,
+  SQUAD_STATUS_LABELS,
   STATUS_META,
   VERIFICATION_SOURCE_SHORT,
   attributeLabel,
+  contractValueText,
+  formatCodedValue,
   formatCompactAmount,
   formatNumber,
   positionGroupLabel,
@@ -59,8 +63,19 @@ function contractFieldText(key: string, field: FieldValueType): string {
     field.status !== 'not_applicable' &&
     field.value !== null &&
     field.value !== undefined;
-  if (key === 'value' && hasValue && typeof field.value === 'number') {
-    return formatCompactAmount(field.value);
+  if (key === 'value') {
+    const special = contractValueText(field);
+    if (special !== null) return special;
+    if (hasValue && typeof field.value === 'number') {
+      return formatCompactAmount(field.value);
+    }
+    return fieldText(field);
+  }
+  if (key === 'squad_status' && hasValue) {
+    return formatCodedValue(field.value, SQUAD_STATUS_LABELS);
+  }
+  if (key === 'kind' && hasValue) {
+    return formatCodedValue(field.value, CONTRACT_KIND_LABELS);
   }
   return fieldText(field);
 }

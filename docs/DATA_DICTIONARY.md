@@ -68,7 +68,7 @@
 | `attributes_json` | JSON | **规范来源**：52 项属性，按 5 组存储 |
 | `quality_status` | TEXT(16) | 该快照的整体质量状态 |
 | `pace`/`passing`/`finishing`/`tackling`/`vision`/`work_rate` | INT | 为高频筛选物化的 6 个属性列，始终由 `attributes_json` 派生 |
-| `contract_json` | JSON | 合同信息；无合同为 NULL |
+| `contract_json` | JSON | 合同信息（含 `value`、`value_state`、`squad_status`、`kind` 等；`value_state` 为 v1.3.1 导入时写入，旧行为空）；无合同为 NULL |
 | `created_at` | DATETIME | 快照写入时间 |
 
 `player.get` / `player.compare` 在读取时把 `attributes_json` 扁平化为 52 个裸属性名，

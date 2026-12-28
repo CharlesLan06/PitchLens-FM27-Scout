@@ -326,7 +326,12 @@ class FmSaveAdapter:
         range_code = _bounded(getattr(ability, "potential_range_code", None), 0, 255) if ability is not None else None
 
         transfer_value = _as_int(getattr(player, "transfer_value", None))
-        contract = self._normalize_contract(player, transfer_value)
+        value_state = getattr(player, "transfer_value_state", None)
+        if value_state is None:
+            value_state_text = "ok" if transfer_value is not None else None
+        else:
+            value_state_text = str(getattr(value_state, "value", value_state)).lower()
+        contract = self._normalize_contract(player, transfer_value, value_state_text)
 
         nation_id = _as_int(getattr(player, "nation_id", None))
         nation = None
@@ -389,7 +394,10 @@ class FmSaveAdapter:
         return normalized
 
     def _normalize_contract(
-        self, player: Any, transfer_value: int | None
+        self,
+        player: Any,
+        transfer_value: int | None,
+        value_state: str | None = None,
     ) -> dict[str, Any] | None:
         contract = getattr(player, "contract", None)
         if contract is None and transfer_value is None:
@@ -397,6 +405,7 @@ class FmSaveAdapter:
         return {
             "wage": _as_int(getattr(contract, "wage", None)) if contract is not None else None,
             "value": transfer_value,
+            "value_state": value_state,
             "start": _as_date(getattr(contract, "start", None)) if contract is not None else None,
             "expiry": _as_date(getattr(contract, "end", None)) if contract is not None else None,
             "squad_status": (

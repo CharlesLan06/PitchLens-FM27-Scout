@@ -3,6 +3,89 @@
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 与
 [语义化版本](https://semver.org/lang/zh-CN/)。版本历史与日期以仓库现有 git 记录和发布文档为准。
 
+## [1.3.1] - 2026-12-28
+
+> 正式版：在 v1.3.0 基础上新增“我的俱乐部”多战术槽位、球员详情队内地位/合同类型解码与
+> 身价状态语义化（非卖品 / 未评估 / 0）。完整发布说明与产物哈希见
+> [docs/RELEASE_NOTES_v1.3.1.md](docs/RELEASE_NOTES_v1.3.1.md)。
+
+### Added（我的俱乐部多战术槽位）
+
+- 每个导入最多保存 5 个独立战术槽位（`MAX_TACTIC_SLOTS = 5`、名称最长 24 字符）：
+  切换、重命名、新增（默认 4-2-3-1 DM Wide 并自动排阵）、复制当前槽位（命名如
+  `阵型 2 副本`，重名追加序号）、删除（至少保留 1 个，删除当前槽位后回退到相邻槽位）；
+  每个槽位独立保存阵型、首发、职责与有球/无球阶段，切换槽位互不影响。
+- 状态持久化到 `localStorage`（`pitchlens.myclub.v1:{importId}`）新增 `slots` 与
+  `activeSlotId` 并保留 v1 旧字段镜像；读取 v1.3.0 单槽位旧状态时自动迁移为第一个槽位
+  （`阵型 1`），活动槽位无效时回退到首个槽位；空名称失焦时恢复默认名。
+- 战术板新增“战术槽位”区：槽位卡片显示迷你球场、名称、阵型、综合契合、已排人数与阶段；
+  新增 `PlusIcon` / `CopyIcon` 与 `tactic-slot-*` 测试标识。
+- 测试：`apps/desktop/tests/e2e/my-club.spec.ts` 新增 2 条用例（多槽位独立性、上限、
+  删除回退、重命名与重载恢复；v1.3.0 单槽位旧状态迁移）。
+
+### Added（合同编码值与身价状态）
+
+- 后端：`ContractSchema` 与 fmsave 适配器持久化身价状态 `value_state`
+  （`ok` / `unset` / `placeholder` / `zero`）；`player.get` 的 `contract.value` 附带
+  `value_state` 字段级说明（`FieldValue.value_state`）。
+- 哨兵身价状态（`placeholder` = 存档 300,000,000 占位值，代表非卖品；`unset` 未评估；
+  `zero` 存储 0）在 `player.get` 中不再按 `missing` 处理：保留导入时字段质量状态（若原状态
+  为 `missing` 则用 `unconfirmed`），并附对应说明文字（`VALUE_STATE_NOTES`）。
+- 前端：`SQUAD_STATUS_LABELS`、`CONTRACT_KIND_LABELS`、`formatCodedValue` 解码
+  `contract.squad_status` / `contract.kind`，不再显示 `[object Object]`；未知代码显示
+  `未知（代码 N）`，旧字符串值直通，空值显示 `—`。`contractValueText` 将 `placeholder` /
+  `unset` / `zero` 分别显示为 `非卖品` / `未评估` / `0`，`ok` 仍按 v1.3.0 的万/亿简写；
+  非卖品不显示 3 亿，哨兵状态不出现在“缺失字段”列表。
+- 演示库：`scripts/seed_demo_db.py` 的 Demo Striker（900002）改为非卖品占位合同
+  （`value=None, value_state="placeholder"`、`squad_status` / `kind` 为 coded 对象）；
+  真实存档验证（2028-02-24，42,491 名球员）：`ok` 33,007、`placeholder` 1,113、
+  `zero` 7,561、`unset` 280、无合同 530；Lamine Yamal 显示「明星球员 / 全职合同 / 非卖品」。
+- 测试：后端 `test_adapter.py` 新增 1 条（四种 `value_state` 与 coded 合同值），
+  `test_player_detail.py` 新增 1 条（coded 对象、`placeholder` 状态与说明、缺失列表）；
+  `apps/desktop/tests/e2e/profile.spec.ts` 新增 3 条（coded 解码、哨兵身价文本、Demo Striker
+  合同行）。
+- 文档：`docs/API.md` 更新版本行与 `player.get` 的 `contract.value` 说明。
+
+### Changed
+
+- `.gitignore` 增加本地实验通道忽略规则（`/scripts/experimental-*.ps1`、
+  `/*实验版*.bat`、`/var/experimental/`），避免本地实验启动脚本与隔离数据被提交或上传。
+- Electron 主进程支持 `PITCHLENS_EXPERIMENTAL=1`：窗口标题显示「PitchLens 实验版」并记录
+  启动日志；默认构建行为不变。
+- 版本：`apps/desktop/package.json` 升至 `1.3.1`；RPC 方法数仍为 24，schema head 仍为
+  `d6a2f7c18e4b`，无数据库迁移。
+- 测试：修正 `verification-provenance.spec.ts` 质量明细分页用例的加载等待（先等待第 1 页
+  加载完成再翻页，避免因加载竞态跳过含 `user_override` 的第 1 页）；仅提高测试稳定性，
+  不改产品代码。
+
+### 打包与发布准备（2026-12-28）
+
+- 后端源码有改动，重新构建 PyInstaller onedir sidecar（`scripts/build-sidecar.ps1`，
+  `--check-bundle`：frozen、5 个 Alembic 迁移、229 条国家映射、fmsave 0.17.0）。
+- 生成 Windows x64 正式版产物（均未签名，位于 gitignored 的
+  `apps/desktop/release-v1.3.1/`）：
+  - NSIS 安装包 `PitchLens-Setup-1.3.1-x64.exe`：141,935,453 B（135.36 MiB），
+    SHA-256 `79ab54d69eb29d695ff807c9aaddfde494561c0ab621cb82e601b015122e8349`；
+  - 免安装包 `PitchLens-1.3.1-win-x64-unpacked.zip`：181,732,161 B（173.31 MiB），
+    SHA-256 `e00bd8c6be832e528e9c1b4cbb4f39e98cb94da966812325f7352664d067e3c7`；
+  - `win-unpacked/` 162 文件 / 418,947,512 B（已移除 NSIS 阶段生成的
+    `resources/elevate.exe`）：`PitchLens.exe` `6038cbfd…`（ProductVersion
+    1.3.1.0 / FileVersion 1.3.1）、`app.asar`
+    `cb3f25dd…`（内嵌版本 1.3.1，仅含 `dist/**` 与 `package.json`）、sidecar exe
+    `29092dcc…`；
+  - 同步写入 `TESTING.txt`、`unpacked-report.json`、`SHA256SUMS.txt`、`release-report.json`
+    与一键启动脚本 `启动 PitchLens v1.3.1.bat`；v1.3.0 及更早产物保留在原目录。
+- 验证（2026-12-28）：`pnpm typecheck`、`pnpm build` 通过；Playwright `--project=mock`
+  **51 passed**（2.6m）；后端非性能用例 **187 passed, 3 skipped**（18.27s，
+  `tests/test_performance.py` 未复跑）；打包 sidecar `verify-sidecar.py` 退出码 0
+  （save.list / role.list 成功，fresh DB 迁移可读）；unpacked 启动冒烟通过（版本号 v1.3.1、
+  5 导航、Demo Anchor 9025万、Demo Striker 明星球员 / 全职合同 / 非卖品、无
+  [object Object]、零控制台/页面错误、无新增残留 sidecar）；ZIP 完整性校验通过（169 条目，
+  解压 162 文件 / 418,947,512 B，无 elevate.exe，关键文件哈希一致）。
+- 尚未推送 `main` 与 tag `v1.3.1`，尚未创建 GitHub Release；未执行代码签名、安装/卸载/升级
+  流程冒烟与完整真实存档 packaged E2E。详细说明见
+  [docs/RELEASE_NOTES_v1.3.1.md](docs/RELEASE_NOTES_v1.3.1.md)。
+
 ## [1.3.0] - 2026-12-23
 
 > 正式版：整合 v1.3.0-beta.1（“我的俱乐部”战术室）与 v1.3.0-beta.2（球员详情属性配色），

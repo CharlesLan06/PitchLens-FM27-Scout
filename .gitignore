@@ -159,6 +159,12 @@ $RECYCLE.BIN/
 # Local research artifacts (downloaded forum pages, one-off mapping inputs)
 /var/
 
+# --- Local experimental channel ---------------------------------------------
+# The experimental launcher and its isolated data are local-only; never publish.
+/scripts/experimental-*.ps1
+/*实验版*.bat
+/var/experimental/
+
 # --- Scratch files ---------------------------------------------------------
 *.tmp
 *.bak

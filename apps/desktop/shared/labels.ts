@@ -1,4 +1,10 @@
-import type { FieldProvenance, FieldStatus, PositionGroup, VerificationSource } from './types';
+import type {
+  ContractValueState,
+  FieldProvenance,
+  FieldStatus,
+  PositionGroup,
+  VerificationSource,
+} from './types';
 
 export interface AttributeGroupDefinition {
   id: string;
@@ -279,6 +285,58 @@ export const CONTRACT_LABELS: Record<string, string> = {
   on_loan: '租借',
 };
 
+/** fmsave SquadStatus labels (lower-case member names). */
+export const SQUAD_STATUS_LABELS: Record<string, string> = {
+  star_player: '明星球员',
+  important_player: '重要球员',
+  regular_starter: '常规首发',
+  squad_player: '一线队球员',
+  impact_sub: '替补奇兵',
+  fringe_player: '边缘球员',
+  emergency_backup: '紧急替补',
+  breakthrough_prospect: '突破性新秀',
+  future_prospect: '未来新星',
+  youngster: '年轻球员',
+  b_team_regular: 'B 队常规球员',
+  first_choice_goalkeeper: '一号门将',
+  cup_goalkeeper: '杯赛门将',
+  domestic_cup_goalkeeper: '国内杯赛门将',
+  continental_cup_goalkeeper: '洲际杯赛门将',
+  backup: '替补门将',
+  goalkeeper_emergency_backup: '门将紧急替补',
+  surplus_to_requirements: '冗余球员',
+};
+
+/** fmsave ContractType labels (lower-case member names). */
+export const CONTRACT_KIND_LABELS: Record<string, string> = {
+  full_time: '全职合同',
+  youth: '青年合同',
+};
+
+/**
+ * Format an fmsave coded value ({label, raw}) into readable text.  Legacy
+ * string values pass through; unknown codes keep their raw number.
+ */
+export function formatCodedValue(value: unknown, labels: Record<string, string>): string {
+  if (value === null || value === undefined) return '—';
+  if (typeof value === 'string') {
+    const text = value.trim();
+    if (!text) return '—';
+    return labels[text.toLowerCase()] ?? text;
+  }
+  if (typeof value === 'number') return String(value);
+  if (typeof value === 'object') {
+    const record = value as { label?: unknown; raw?: unknown };
+    const raw = typeof record.raw === 'number' ? record.raw : null;
+    const label = typeof record.label === 'string' ? record.label.trim() : '';
+    if (label && label.toLowerCase() !== 'unknown') {
+      return labels[label.toLowerCase()] ?? label;
+    }
+    return raw !== null ? `未知（代码 ${raw}）` : '未知';
+  }
+  return '—';
+}
+
 export function attributeLabel(name: string): string {
   return ATTRIBUTE_LABELS[name] ?? name;
 }
@@ -307,6 +365,29 @@ const compactAmountFormatter = new Intl.NumberFormat('zh-CN', {
 export function formatCompactAmount(value: number | null | undefined): string {
   if (value === null || value === undefined || Number.isNaN(value)) return '—';
   return compactAmountFormatter.format(value);
+}
+
+/**
+ * Display text for a sentinel transfer-value state.  The save stores
+ * 300,000,000 for "not for sale", 0 for a zero value, and an unset sentinel
+ * for players not yet valued; none of these are real numeric valuations.
+ */
+export function contractValueText(field: {
+  value: unknown;
+  value_state?: ContractValueState | null;
+}): string | null {
+  switch (field.value_state) {
+    case 'placeholder':
+      return '非卖品';
+    case 'unset':
+      return '未评估';
+    case 'zero':
+      return '0';
+    case 'ok':
+      return typeof field.value === 'number' ? formatCompactAmount(field.value) : null;
+    default:
+      return null;
+  }
 }
 
 export function formatDecimal(value: number | null | undefined, digits = 1): string {

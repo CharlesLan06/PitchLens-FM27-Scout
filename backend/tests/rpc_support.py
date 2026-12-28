@@ -73,6 +73,19 @@ def positions_for(position: str, group: str) -> dict[str, Any]:
 def contract_for(uid: int) -> dict[str, Any] | None:
     if uid == 1005:  # career ending: contract omitted entirely
         return None
+    if uid == 1004:
+        # Real-save shape: coded values are objects and the transfer-value
+        # sentinel state is persisted alongside a null value.
+        return {
+            "wage": 10_004,
+            "value": None,
+            "value_state": "placeholder",
+            "start": "2024-07-01",
+            "expiry": "2027-06-30",
+            "squad_status": {"label": "star_player", "raw": 1},
+            "kind": {"label": "full_time", "raw": 1},
+            "on_loan": False,
+        }
     return {
         "wage": 10_000 + uid,
         "value": 500_000 + uid * 10,

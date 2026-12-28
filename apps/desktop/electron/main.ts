@@ -15,6 +15,7 @@ import { SidecarClient } from './sidecar';
 
 const DEV_SERVER_URL = process.env.VITE_DEV_SERVER_URL?.trim() || null;
 const IS_DEV = !app.isPackaged;
+const IS_EXPERIMENTAL = process.env.PITCHLENS_EXPERIMENTAL === '1';
 
 const DEV_CSP = [
   "default-src 'self'",
@@ -87,7 +88,7 @@ function createWindow(): BrowserWindow {
     minHeight: 680,
     show: false,
     backgroundColor: windowBackgroundColor(),
-    title: 'PitchLens',
+    title: IS_EXPERIMENTAL ? 'PitchLens 实验版' : 'PitchLens',
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, '..', 'preload', 'preload.cjs'),
@@ -105,6 +106,10 @@ function createWindow(): BrowserWindow {
   });
 
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  if (IS_EXPERIMENTAL) {
+    // Keep the experimental label in the window title; the HTML title is "PitchLens".
+    window.on('page-title-updated', (event) => event.preventDefault());
+  }
   window.webContents.on('will-navigate', (event, url) => {
     const allowed = DEV_SERVER_URL ? url.startsWith(DEV_SERVER_URL) : url.startsWith('file://');
     if (!allowed) event.preventDefault();
@@ -193,7 +198,7 @@ function createSidecar(loggerInstance: FileLogger): SidecarClient {
 async function start(): Promise<void> {
   const runtime = resolveRuntimePaths();
   logger = new FileLogger(runtime.logDir, 'main.log');
-  logger.info(`starting PitchLens dev=${IS_DEV} userData=${runtime.userData}`);
+  logger.info(`starting PitchLens dev=${IS_DEV} experimental=${IS_EXPERIMENTAL} userData=${runtime.userData} db=${runtime.dbPath}`);
 
   configureSession();
   Menu.setApplicationMenu(null);

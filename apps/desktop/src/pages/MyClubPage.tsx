@@ -6,7 +6,6 @@ import type {
   ImportStatus,
   SquadPlayer,
   TacticsCatalog,
-  TacticsFormation,
   TacticsPhase,
   TacticsRole,
 } from '@shared/types';
@@ -16,18 +15,27 @@ import {
   autoPickLineup,
   candidateOrder,
   carryLineupToFormation,
+  cloneLineup,
+  createTacticSlot,
   defaultLineup,
+  duplicateTacticSlotName,
   fitBreakdown,
   formationById,
   initialFormation,
   loadPersistedState,
-  restoreLineup,
+  MAX_TACTIC_SLOT_NAME_LENGTH,
+  MAX_TACTIC_SLOTS,
+  nextTacticSlotId,
+  nextTacticSlotName,
+  restoreTacticSlots,
   savePersistedState,
   summariseLineup,
   type Lineup,
+  type PersistedMyClubState,
   type SlotPlan,
+  type TacticSlot,
 } from '../lib/myClub';
-import { SearchIcon } from '../components/icons';
+import { CopyIcon, PlusIcon, SearchIcon, TrashIcon } from '../components/icons';
 import { Alert, Button, EmptyState, ErrorPanel, PageHeader, Spinner, useToast } from '../components/ui';
 import {
   FormationLibrary,
@@ -57,6 +65,9 @@ const SQUAD_FILTERS: Array<{ id: SquadFilter; label: string }> = [
   { id: 'attacker', label: '前锋' },
   { id: 'bench', label: '未上场' },
 ];
+
+const EMPTY_LINEUP: Lineup = {};
+const DEFAULT_FORMATION_ID = 'fm26_4_2_3_1_dm_wide';
 
 function playerInitial(name: string | null): string {
   return (name ?? '?').trim().slice(0, 1).toUpperCase() || '?';
@@ -144,9 +155,8 @@ export function MyClubPage({
   const [squadError, setSquadError] = useState<string | null>(null);
   const [pendingClubUid, setPendingClubUid] = useState<number | null>(null);
 
-  const [formationId, setFormationId] = useState('fm26_4_2_3_1_dm_wide');
-  const [lineup, setLineup] = useState<Lineup>({});
-  const [phase, setPhase] = useState<TacticsPhase>('in_possession');
+  const [slots, setSlots] = useState<TacticSlot[]>([]);
+  const [activeSlotId, setActiveSlotId] = useState<string | null>(null);
   const [selectedSlotId, setSelectedSlotId] = useState<string | null>(null);
   const [formationLibraryOpen, setFormationLibraryOpen] = useState(false);
   const [inspectorSearch, setInspectorSearch] = useState('');
@@ -160,9 +170,7 @@ export function MyClubPage({
       match: { club_uid: number; name: string; short_name: string | null },
       options: {
         cat: TacticsCatalog;
-        formation?: TacticsFormation | null;
-        phase?: TacticsPhase;
-        persistedLineup?: unknown;
+        persisted?: PersistedMyClubState | null;
         silentError?: boolean;
       },
     ): Promise<boolean> => {
@@ -174,27 +182,29 @@ export function MyClubPage({
           clubUid: match.club_uid,
         });
         const cat = options.cat;
-        const nextFormation =
-          options.formation ?? initialFormation(cat);
-        const uids = new Set(result.players.map((player) => player.player_uid));
-        let nextLineup: Lineup;
-        if (options.persistedLineup !== undefined) {
-          nextLineup =
-            restoreLineup(nextFormation, options.persistedLineup, uids) ??
-            autoPickLineup(nextFormation, result.players, defaultLineup(nextFormation));
+        const persisted = options.persisted ?? null;
+        let nextSlots: TacticSlot[];
+        let nextActiveSlotId: string;
+        if (persisted) {
+          nextSlots = restoreTacticSlots(persisted.slots, cat, result.players);
+          nextActiveSlotId = nextSlots.some((slot) => slot.id === persisted.activeSlotId)
+            ? persisted.activeSlotId
+            : nextSlots[0]!.id;
         } else {
-          nextLineup = autoPickLineup(
-            nextFormation,
-            result.players,
-            defaultLineup(nextFormation),
-          );
+          const freshFormation = initialFormation(cat);
+          const fresh = createTacticSlot('tactic-1', '阵型 1', freshFormation, result.players);
+          nextSlots = [fresh];
+          nextActiveSlotId = fresh.id;
         }
+        const nextActive =
+          nextSlots.find((slot) => slot.id === nextActiveSlotId) ?? nextSlots[0]!;
+        const nextFormation =
+          formationById(cat, nextActive.formationId) ?? initialFormation(cat);
         setClub(result.club);
         setSquad(result.players);
         setSquadWarnings(result.warnings);
-        setFormationId(nextFormation.id);
-        setLineup(nextLineup);
-        setPhase(options.phase ?? 'in_possession');
+        setSlots(nextSlots);
+        setActiveSlotId(nextActive.id);
         setSelectedSlotId(nextFormation.slots[0]?.id ?? null);
         setQuery(match.short_name || match.name);
         setMatches(null);
@@ -222,7 +232,9 @@ export function MyClubPage({
     setSquadLoading(false);
     setClub(null);
     setSquad([]);
-    setLineup({});
+    setSlots([]);
+    setActiveSlotId(null);
+    setSelectedSlotId(null);
     setMatches(null);
     setQuery('');
     (async () => {
@@ -236,16 +248,12 @@ export function MyClubPage({
         setSuggestions(suggestionResult.matches);
         const persisted = loadPersistedState(importId);
         if (persisted) {
-          const restoredFormation =
-            formationById(cat, persisted.formationId) ?? initialFormation(cat);
           if (active && bootRef.current === bootId) setSquadLoading(true);
           await loadClubData(
             { club_uid: persisted.clubUid, name: persisted.clubName, short_name: null },
             {
               cat,
-              formation: restoredFormation,
-              phase: persisted.phase,
-              persistedLineup: persisted.lineup,
+              persisted,
               silentError: true,
             },
           );
@@ -260,10 +268,19 @@ export function MyClubPage({
     };
   }, [importId, loadClubData, catalogReloadKey]);
 
-  const formation = useMemo(
-    () => (catalog ? formationById(catalog, formationId) ?? initialFormation(catalog) : null),
-    [catalog, formationId],
+  const activeSlot = useMemo(
+    () => slots.find((slot) => slot.id === activeSlotId) ?? slots[0] ?? null,
+    [slots, activeSlotId],
   );
+  const formation = useMemo(() => {
+    if (!catalog) return null;
+    return (
+      formationById(catalog, activeSlot?.formationId ?? DEFAULT_FORMATION_ID) ??
+      initialFormation(catalog)
+    );
+  }, [catalog, activeSlot?.formationId]);
+  const lineup = activeSlot?.lineup ?? EMPTY_LINEUP;
+  const phase = activeSlot?.phase ?? 'in_possession';
 
   const rolesByKey = useMemo(
     () => new Map<string, TacticsRole>((catalog?.roles ?? []).map((role) => [role.key, role])),
@@ -284,17 +301,32 @@ export function MyClubPage({
     return map;
   }, [formation, lineup]);
 
-  // Persist the experiment for this import so returning to the page resumes it.
+  // Persist every slot for this import so returning to the page resumes them.
   useEffect(() => {
-    if (!club || !formation || !catalog) return;
+    if (!club || !activeSlot) return;
     savePersistedState(importId, {
       clubUid: club.club_uid,
       clubName: club.name,
-      formationId: formation.id,
-      lineup,
-      phase,
+      formationId: activeSlot.formationId,
+      lineup: activeSlot.lineup,
+      phase: activeSlot.phase,
+      slots,
+      activeSlotId: activeSlot.id,
     });
-  }, [importId, club, formation, catalog, lineup, phase]);
+  }, [importId, club, activeSlot, slots]);
+
+  const slotCards = useMemo(() => {
+    if (!catalog) return [];
+    return slots.map((slot) => {
+      const slotFormation =
+        formationById(catalog, slot.formationId) ?? initialFormation(catalog);
+      return {
+        slot,
+        formation: slotFormation,
+        summary: summariseLineup(slotFormation, playersByUid, slot.lineup),
+      };
+    });
+  }, [catalog, slots, playersByUid]);
 
   const selectedSlot = formation?.slots.find((slot) => slot.id === selectedSlotId) ?? null;
   const selectedPlan: SlotPlan | null =
@@ -410,8 +442,10 @@ export function MyClubPage({
     setClub(null);
     setSquad([]);
     setSquadWarnings([]);
-    setLineup({});
+    setSlots([]);
+    setActiveSlotId(null);
     setSelectedSlotId(null);
+    setFormationLibraryOpen(false);
     setMatches(null);
     setSquadError(null);
     setSearchError(null);
@@ -419,16 +453,43 @@ export function MyClubPage({
     window.setTimeout(() => searchInputRef.current?.focus(), 0);
   };
 
+  const patchActiveSlot = (
+    patch:
+      | Partial<Pick<TacticSlot, 'name' | 'formationId' | 'lineup' | 'phase'>>
+      | ((slot: TacticSlot) => TacticSlot),
+  ) => {
+    const targetId = activeSlot?.id;
+    if (!targetId) return;
+    setSlots((previous) =>
+      previous.map((slot) => {
+        if (slot.id !== targetId) return slot;
+        return typeof patch === 'function' ? patch(slot) : { ...slot, ...patch };
+      }),
+    );
+  };
+
   const updatePlan = (slotId: string, patch: Partial<SlotPlan>) => {
-    setLineup((previous) => {
-      const slot = formation?.slots.find((item) => item.id === slotId);
-      const current: SlotPlan =
-        previous[slotId] ??
-        (slot
-          ? { playerUid: null, ipRole: slot.default_ip_role, oopRole: slot.default_oop_role }
-          : { playerUid: null, ipRole: '', oopRole: '' });
-      return { ...previous, [slotId]: { ...current, ...patch } };
-    });
+    const targetId = activeSlot?.id;
+    if (!targetId) return;
+    setSlots((previous) =>
+      previous.map((slot) => {
+        if (slot.id !== targetId) return slot;
+        const formationSlot = formation?.slots.find((item) => item.id === slotId);
+        const current: SlotPlan =
+          slot.lineup[slotId] ??
+          (formationSlot
+            ? {
+                playerUid: null,
+                ipRole: formationSlot.default_ip_role,
+                oopRole: formationSlot.default_oop_role,
+              }
+            : { playerUid: null, ipRole: '', oopRole: '' });
+        return {
+          ...slot,
+          lineup: { ...slot.lineup, [slotId]: { ...current, ...patch } },
+        };
+      }),
+    );
   };
 
   const handleRoleChange = (slotId: string, kind: 'ip' | 'oop', value: string) => {
@@ -436,7 +497,7 @@ export function MyClubPage({
   };
 
   const handleAssignPlayer = (slotId: string, uid: number) => {
-    if (!formation) return;
+    if (!formation || !activeSlot) return;
     const slot = formation.slots.find((item) => item.id === slotId);
     if (!slot) return;
     const player = playersByUid.get(uid);
@@ -448,23 +509,27 @@ export function MyClubPage({
       const occupant = occupantUid !== null ? playersByUid.get(occupantUid) : undefined;
       swappedName = occupant?.name ?? null;
     }
-    setLineup((previous) => {
-      const next: Lineup = { ...previous };
-      const target: SlotPlan = {
-        ...(next[slotId] ?? {
-          playerUid: null,
-          ipRole: slot.default_ip_role,
-          oopRole: slot.default_oop_role,
-        }),
-      };
-      const occupantUid = target.playerUid;
-      if (otherSlotId && next[otherSlotId]) {
-        next[otherSlotId] = { ...next[otherSlotId]!, playerUid: occupantUid };
-      }
-      target.playerUid = uid;
-      next[slotId] = target;
-      return next;
-    });
+    const targetSlotId = activeSlot.id;
+    setSlots((previous) =>
+      previous.map((item) => {
+        if (item.id !== targetSlotId) return item;
+        const next: Lineup = { ...item.lineup };
+        const target: SlotPlan = {
+          ...(next[slotId] ?? {
+            playerUid: null,
+            ipRole: slot.default_ip_role,
+            oopRole: slot.default_oop_role,
+          }),
+        };
+        const occupantUid = target.playerUid;
+        if (otherSlotId && next[otherSlotId]) {
+          next[otherSlotId] = { ...next[otherSlotId]!, playerUid: occupantUid };
+        }
+        target.playerUid = uid;
+        next[slotId] = target;
+        return { ...item, lineup: next };
+      }),
+    );
     if (otherSlotId) {
       const otherSlot = formation.slots.find((item) => item.id === otherSlotId);
       pushToast(
@@ -483,9 +548,9 @@ export function MyClubPage({
   };
 
   const handleAutoPick = () => {
-    if (!formation) return;
-    const next = autoPickLineup(formation, squad, lineup);
-    setLineup(next);
+    if (!formation || !activeSlot) return;
+    const next = autoPickLineup(formation, squad, activeSlot.lineup);
+    patchActiveSlot({ lineup: next });
     const filled = Object.values(next).filter((plan) => plan.playerUid !== null).length;
     pushToast(
       'success',
@@ -495,12 +560,12 @@ export function MyClubPage({
 
   const handleClearLineup = () => {
     if (!formation) return;
-    setLineup(defaultLineup(formation));
+    patchActiveSlot({ lineup: defaultLineup(formation) });
     pushToast('info', '已清空场上球员，职责选择保留为默认配置。');
   };
 
   const handleSelectFormation = (nextId: string) => {
-    if (!catalog || !formation) return;
+    if (!catalog || !formation || !activeSlot) return;
     const nextFormation = formationById(catalog, nextId);
     if (!nextFormation || nextId === formation.id) {
       setFormationLibraryOpen(false);
@@ -508,14 +573,101 @@ export function MyClubPage({
     }
     const nextLineup = carryLineupToFormation(formation, lineup, nextFormation);
     const carried = Object.values(nextLineup).filter((plan) => plan.playerUid !== null).length;
-    setFormationId(nextId);
-    setLineup(nextLineup);
+    const slotName = activeSlot.name;
+    patchActiveSlot({ formationId: nextId, lineup: nextLineup });
     setSelectedSlotId(nextFormation.slots[0]?.id ?? null);
     setFormationLibraryOpen(false);
     pushToast(
       'info',
-      `已切换为 ${nextFormation.name}：${carried} 名球员完成落位，其余位置可手动调整。`,
+      `已为「${slotName}」切换为 ${nextFormation.name}：${carried} 名球员完成落位，其余位置可手动调整。`,
     );
+  };
+
+  const handleSelectSlot = (slotId: string) => {
+    if (!catalog || slotId === activeSlot?.id) return;
+    const target = slots.find((slot) => slot.id === slotId);
+    if (!target) return;
+    const targetFormation =
+      formationById(catalog, target.formationId) ?? initialFormation(catalog);
+    setActiveSlotId(target.id);
+    setSelectedSlotId(targetFormation.slots[0]?.id ?? null);
+    setInspectorSearch('');
+    setFormationLibraryOpen(false);
+  };
+
+  const handleAddSlot = () => {
+    if (!catalog || slots.length >= MAX_TACTIC_SLOTS) return;
+    const nextFormation = initialFormation(catalog);
+    const fresh = createTacticSlot(
+      nextTacticSlotId(slots),
+      nextTacticSlotName(slots),
+      nextFormation,
+      squad,
+    );
+    const filled = Object.values(fresh.lineup).filter((plan) => plan.playerUid !== null).length;
+    setSlots((previous) => [...previous, fresh]);
+    setActiveSlotId(fresh.id);
+    setSelectedSlotId(nextFormation.slots[0]?.id ?? null);
+    setInspectorSearch('');
+    setFormationLibraryOpen(false);
+    pushToast(
+      'success',
+      `已新增战术槽位「${fresh.name}」（${nextFormation.name}），自动排阵 ${filled}/${nextFormation.slots.length} 人。`,
+    );
+  };
+
+  const handleDuplicateSlot = () => {
+    if (!activeSlot || slots.length >= MAX_TACTIC_SLOTS) return;
+    const copy: TacticSlot = {
+      ...activeSlot,
+      id: nextTacticSlotId(slots),
+      name: duplicateTacticSlotName(activeSlot.name, slots),
+      lineup: cloneLineup(activeSlot.lineup),
+    };
+    setSlots((previous) => [...previous, copy]);
+    setActiveSlotId(copy.id);
+    setInspectorSearch('');
+    setFormationLibraryOpen(false);
+    pushToast(
+      'success',
+      `已复制「${activeSlot.name}」为「${copy.name}」，可独立调整阵型、首发与职责。`,
+    );
+  };
+
+  const handleDeleteSlot = () => {
+    if (!catalog || !activeSlot || slots.length <= 1) return;
+    const index = slots.findIndex((slot) => slot.id === activeSlot.id);
+    const remaining = slots.filter((slot) => slot.id !== activeSlot.id);
+    const nextActive = remaining[Math.min(index, remaining.length - 1)] ?? remaining[0]!;
+    const nextFormation =
+      formationById(catalog, nextActive.formationId) ?? initialFormation(catalog);
+    setSlots(remaining);
+    setActiveSlotId(nextActive.id);
+    setSelectedSlotId(nextFormation.slots[0]?.id ?? null);
+    setInspectorSearch('');
+    setFormationLibraryOpen(false);
+    pushToast(
+      'info',
+      `已删除战术槽位「${activeSlot.name}」，当前切换到「${nextActive.name}」。`,
+    );
+  };
+
+  const handleRenameSlot = (value: string) => {
+    patchActiveSlot({ name: value.slice(0, MAX_TACTIC_SLOT_NAME_LENGTH) });
+  };
+
+  const handleSlotNameBlur = () => {
+    if (!activeSlot) return;
+    const trimmed = activeSlot.name.trim();
+    if (!trimmed) {
+      patchActiveSlot({ name: nextTacticSlotName(slots) });
+    } else if (trimmed !== activeSlot.name) {
+      patchActiveSlot({ name: trimmed });
+    }
+  };
+
+  const handlePhaseChange = (nextPhase: TacticsPhase) => {
+    patchActiveSlot({ phase: nextPhase });
   };
 
   const quickFormation = catalog ? initialFormation(catalog) : null;
@@ -901,6 +1053,157 @@ export function MyClubPage({
             <p className="mt-2.5 text-11 leading-5 text-text-muted">{formation.description}</p>
           </section>
 
+          {/* ---- tactic slots ---- */}
+          <section className="card p-4 lg:p-5" data-testid="tactic-slots" aria-label="战术阵型槽位">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
+                <h2 className="eyebrow">战术槽位</h2>
+                <span
+                  className="rounded-chip border border-line-subtle bg-surface-2 px-2 py-0.5 font-mono text-10 font-bold tabular-nums leading-4 text-text-secondary"
+                  data-testid="tactic-slot-count"
+                >
+                  {slots.length} / {MAX_TACTIC_SLOTS}
+                </span>
+                <div className="flex items-center gap-2">
+                  <label
+                    htmlFor="tactic-slot-name"
+                    className="text-11 font-semibold text-text-secondary"
+                  >
+                    当前槽位
+                  </label>
+                  <input
+                    id="tactic-slot-name"
+                    type="text"
+                    className="input h-8 w-[168px] text-11 font-semibold"
+                    data-testid="tactic-slot-name-input"
+                    aria-label="当前槽位名称"
+                    maxLength={MAX_TACTIC_SLOT_NAME_LENGTH}
+                    value={activeSlot?.name ?? ''}
+                    onChange={(event) => handleRenameSlot(event.currentTarget.value)}
+                    onBlur={handleSlotNameBlur}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === 'Escape') {
+                        event.currentTarget.blur();
+                      }
+                    }}
+                  />
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  variant="secondary"
+                  className="h-8 px-3 text-11"
+                  onClick={handleDuplicateSlot}
+                  disabled={!activeSlot || slots.length >= MAX_TACTIC_SLOTS}
+                  title={
+                    slots.length >= MAX_TACTIC_SLOTS
+                      ? `最多保存 ${MAX_TACTIC_SLOTS} 个战术槽位`
+                      : '复制当前槽位的阵型、首发、职责与阶段'
+                  }
+                  data-testid="tactic-slot-duplicate"
+                >
+                  <CopyIcon size={14} />
+                  复制当前
+                </Button>
+                <Button
+                  variant="secondary"
+                  className="h-8 px-3 text-11"
+                  onClick={handleAddSlot}
+                  disabled={slots.length >= MAX_TACTIC_SLOTS}
+                  title={
+                    slots.length >= MAX_TACTIC_SLOTS
+                      ? `最多保存 ${MAX_TACTIC_SLOTS} 个战术槽位`
+                      : '新增一个独立槽位并自动排阵'
+                  }
+                  data-testid="tactic-slot-add"
+                >
+                  <PlusIcon size={14} />
+                  新增槽位
+                </Button>
+                <button
+                  type="button"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-control border border-line-subtle bg-surface-1 text-text-secondary transition-colors hover:border-danger/40 hover:text-danger disabled:cursor-not-allowed disabled:opacity-40"
+                  onClick={handleDeleteSlot}
+                  disabled={slots.length <= 1}
+                  title={
+                    slots.length <= 1
+                      ? '至少保留一个战术槽位'
+                      : `删除当前槽位「${activeSlot?.name ?? ''}」`
+                  }
+                  aria-label="删除当前战术槽位"
+                  data-testid="tactic-slot-delete"
+                >
+                  <TrashIcon size={15} />
+                </button>
+              </div>
+            </div>
+
+            <div
+              className="mt-3 flex flex-wrap gap-2.5"
+              role="group"
+              aria-label="选择战术槽位"
+              data-testid="tactic-slot-list"
+            >
+              {slotCards.map(({ slot, formation: slotFormation, summary: slotSummary }) => {
+                const active = slot.id === activeSlot?.id;
+                return (
+                  <button
+                    key={slot.id}
+                    type="button"
+                    onClick={() => handleSelectSlot(slot.id)}
+                    aria-pressed={active}
+                    data-testid={`tactic-slot-${slot.id}`}
+                    data-slot-id={slot.id}
+                    data-active={active}
+                    data-formation={slotFormation.id}
+                    data-filled={slotSummary.filled}
+                    className={`flex min-h-[84px] min-w-[196px] max-w-[320px] flex-1 items-stretch gap-2.5 rounded-panel border p-2.5 text-left transition-colors ${
+                      active
+                        ? 'border-accent bg-accent-subtle'
+                        : 'border-line-subtle bg-surface-2/50 hover:border-line-strong hover:bg-surface-2'
+                    }`}
+                  >
+                    <MiniPitch formation={slotFormation} className="w-[42px] shrink-0 self-center" />
+                    <span className="flex min-w-0 flex-1 flex-col justify-center">
+                      <span className="flex items-center justify-between gap-1.5">
+                        <span
+                          className="truncate text-12 font-bold leading-4 text-text-primary"
+                          title={slot.name}
+                        >
+                          {slot.name}
+                        </span>
+                        {active ? (
+                          <span className="shrink-0 rounded-chip bg-accent px-1.5 py-0.5 text-[9px] font-bold leading-none text-text-inverse">
+                            当前
+                          </span>
+                        ) : null}
+                      </span>
+                      <span
+                        className="mt-0.5 truncate text-10 font-semibold leading-4 text-text-secondary"
+                        title={`${slotFormation.name} · ${slotFormation.subtitle}`}
+                      >
+                        {slotFormation.name}
+                      </span>
+                      <span className="mt-1 flex items-center gap-x-1 whitespace-nowrap font-mono text-10 leading-4 tabular-nums text-text-muted">
+                        <span className={`font-bold ${badgeToneFit(slotSummary.combined)}`}>
+                          {formatFit(slotSummary.combined)}
+                        </span>
+                        <span>/20</span>
+                        <span>
+                          · {slotSummary.filled}/{slotSummary.slots} 人
+                        </span>
+                        <span>· {slot.phase === 'in_possession' ? '有球' : '无球'}</span>
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-2.5 text-10 leading-4 text-text-muted">
+              每个槽位独立自动保存阵型、首发、职责与编辑阶段；切换槽位不会影响其他槽位。
+            </p>
+          </section>
+
           {squadWarnings.map((warning) => (
             <Alert key={warning} tone="info">
               {warning}
@@ -983,7 +1286,7 @@ export function MyClubPage({
                         aria-pressed={active}
                         data-testid={item.testId}
                         data-active={active}
-                        onClick={() => setPhase(item.id)}
+                        onClick={() => handlePhaseChange(item.id)}
                         className={`inline-flex h-8 items-center gap-1.5 rounded-chip px-3 text-11 font-semibold transition-colors ${
                           active
                             ? 'bg-accent text-text-inverse'

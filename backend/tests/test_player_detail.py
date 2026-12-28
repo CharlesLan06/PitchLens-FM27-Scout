@@ -76,6 +76,21 @@ def test_contract_end_is_exposed_from_canonical_expiry_with_evidence(rpc_app) ->
     assert data["contract_status"] == "unconfirmed"
 
 
+def test_contract_coded_values_and_not_for_sale_state_are_exposed(rpc_app) -> None:
+    data = _get(rpc_app, 1004)
+    contract = data["contract"]
+    # Coded fmsave values keep their object shape for the UI to decode.
+    assert contract["squad_status"]["value"] == {"label": "star_player", "raw": 1}
+    assert contract["kind"]["value"] == {"label": "full_time", "raw": 1}
+    # The 300M sentinel is published data ("not for sale"), never a missing value.
+    value = contract["value"]
+    assert value["value"] is None
+    assert value["value_state"] == "placeholder"
+    assert value["status"] == "unconfirmed"
+    assert "not for sale" in value["note"]
+    assert "contract.value" not in data["missing_fields"]
+
+
 def test_identity_statuses_are_backend_driven(rpc_app) -> None:
     data = _get(rpc_app, 1001)
     statuses = data["data_quality"]["field_statuses"]

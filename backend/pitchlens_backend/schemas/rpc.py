@@ -79,6 +79,9 @@ class FieldValue(StrictModel):
     value: Any = None
     status: FieldStatus
     note: str | None = None
+    # How a sentinel transfer value was read from the save (contract.value only).
+    # ``placeholder`` means not for sale, ``zero`` stored 0, ``unset`` not yet valued.
+    value_state: str | None = None
     # Provenance behind ``verified`` (absent for unverified fields / legacy
     # rows that predate the verification ledger).  Does not add a fifth state.
     verification_source: str | None = None

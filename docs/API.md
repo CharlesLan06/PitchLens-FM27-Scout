@@ -4,14 +4,14 @@ PitchLens 的桌面进程（Electron main）与 Python sidecar 之间使用 **st
 一行一个 JSON 对象，stdout 只承载协议消息，日志全部写入 stderr。完整实现契约见
 [`docs/rpc_contract.md`](rpc_contract.md)；本文件是面向使用者的方法清单与调用示例。
 
-- 版本：PitchLens v1.3.0（契约与 v1.3.0-beta.1/beta.2 相同：在 v1.2 基础上新增只读的战术目录与俱乐部查询方法）
+- 版本：PitchLens v1.3.1（契约与 v1.3.0 相同：24 个 RPC 方法、无新迁移；`player.get` 的 `contract.value` 新增 `value_state` 字段级说明，见 §3.2）
 - 入口：`pitchlens-rpc --db <path> [--export-dir DIR] [--workers N]`
 - 默认数据库：`%PITCHLENS_DB%`，未设置时为当前目录 `pitchlens.db`
 - 最大并发：线程池（默认 4；桌面应用以 `--workers 2` 启动）
 
-> **方法数量说明**：v1.3.0 实际注册 **24 个 RPC 方法**（`handlers.method_names()`）：
-> v1.2 的 21 个，加 `tactics.catalog`、`club.search` 与 `club.squad`。这里以实际注册表为准，
-> 不虚构方法。
+> **方法数量说明**：v1.3.1 仍实际注册 **24 个 RPC 方法**（`handlers.method_names()`）：
+> v1.2 的 21 个，加 v1.3.0 新增的 `tactics.catalog`、`club.search` 与 `club.squad`；v1.3.1
+> 未新增方法。这里以实际注册表为准，不虚构方法。
 > 进度通知 `progress` 与取消消息 `cancel` 不是请求方法，单独列在 §4。
 
 ## 1. 消息格式
@@ -84,7 +84,7 @@ PitchLens 的桌面进程（Electron main）与 Python sidecar 之间使用 **st
 | 方法 | 参数 | 返回 |
 | --- | --- | --- |
 | `player.search` | 分页 `page`（≥1）、`page_size`（1–200，默认 50）；筛选/排序见 §5 | `{import_id,total,page,page_size,page_count,items,elapsed_ms,warnings}` |
-| `player.get` | `player_uid`；可选 `import_id` | 字段级视图：52 项属性 + CA/PA + 位置 + 合同（含 nullable `contract_end_date`），每项 `{value,status,note}`；`position_scores` 为后端 15 个位置评分，与角色评分分开 |
+| `player.get` | `player_uid`；可选 `import_id` | 字段级视图：52 项属性 + CA/PA + 位置 + 合同（含 nullable `contract_end_date`），每项 `{value,status,note}`；`contract.value` 另带 `value_state`（`ok`/`placeholder` 非卖品/`zero`/`unset` 未评估）；`position_scores` 为后端 15 个位置评分，与角色评分分开 |
 | `player.compare` | `player_uids`（2–6）；可选 `weights`（属性→权重）或 `role_profile` | 标准化指标、缺失/未验证字段、加权得分、能力对照、`attribute_groups` 与逐属性 `min_value/max_value/mean/spread/ranks/leader_uids/low_uids`（均排除 missing/N/A）、位置评分、雷达与角色评分所需数据、`elapsed_ms`；不再返回热力图色块矩阵 |
 
 ### 3.3 收藏夹（v1.0 只有后端 API，无 UI）
