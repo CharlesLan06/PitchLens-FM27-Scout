@@ -1,7 +1,7 @@
 # 已知限制（v1.3.1）
 
 本文件列出 v1.3.1 源码与正式版构建**明确保留**的限制。v1.3.1 是 v1.3.0 之后的正式版；
-产物未做代码签名，本地构建完成并等待维护者推送到 GitHub Release。
+产物未做代码签名，已于 2026-12-28 发布到 GitHub Release。
 v1.2.0 的发布记录见 [`RELEASE_NOTES_v1.2.0.md`](RELEASE_NOTES_v1.2.0.md)，v1.3.0 的正式版
 说明见 [`RELEASE_NOTES_v1.3.0.md`](RELEASE_NOTES_v1.3.0.md)，本轮正式版说明见
 [`RELEASE_NOTES_v1.3.1.md`](RELEASE_NOTES_v1.3.1.md)。v1.3.1 在 v1.3.0 基础上新增

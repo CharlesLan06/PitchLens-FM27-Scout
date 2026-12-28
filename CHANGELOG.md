@@ -82,8 +82,10 @@
   5 导航、Demo Anchor 9025万、Demo Striker 明星球员 / 全职合同 / 非卖品、无
   [object Object]、零控制台/页面错误、无新增残留 sidecar）；ZIP 完整性校验通过（169 条目，
   解压 162 文件 / 418,947,512 B，无 elevate.exe，关键文件哈希一致）。
-- 尚未推送 `main` 与 tag `v1.3.1`，尚未创建 GitHub Release；未执行代码签名、安装/卸载/升级
-  流程冒烟与完整真实存档 packaged E2E。详细说明见
+- 2026-12-28 已推送 `main` 与 tag `v1.3.1`（提交 `a5749c0`）到 GitHub，并创建 GitHub Release
+  <https://github.com/CharlesLan06/PitchLens-FM27-Scout/releases/tag/v1.3.1>，上传安装包、
+  免安装 ZIP 与 `PitchLens-1.3.1-SHA256SUMS.txt`。未执行：代码签名、安装/卸载/升级流程
+  冒烟与完整真实存档 packaged E2E。详细说明见
   [docs/RELEASE_NOTES_v1.3.1.md](docs/RELEASE_NOTES_v1.3.1.md)。
 
 ## [1.3.0] - 2026-12-23
